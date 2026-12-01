@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken";
-import { createUser, findUserByEmail } from "../repositories/auth.respository.ts";
-import type { AuthResponse, JWTUser, LoginDTO, RegisterDTO } from "../types/auth.types.ts";
+import { createUser, findUserByEmail, findUserId } from "../repositories/auth.respository.ts";
+import type { AuthResponse, JWTUser, LoginDTO, RegisterDTO, safeUser } from "../types/auth.types.ts";
 import envConfig from "../../../config/envConfig.ts";
 
 const signToken = (payload: JWTUser) => {
@@ -45,3 +45,11 @@ export const loginUser = async (data: LoginDTO) => {
     const token = signToken({ userId: user.id, email: user.email });
     return { user: rest, token };
 }
+
+export const getCurrentUser = async (userId: string): Promise<safeUser> => {
+    const user = await findUserId(userId);
+    if (!user) {
+        throw new Error("User not found");
+    }
+    return user;
+};

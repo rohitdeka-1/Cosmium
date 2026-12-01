@@ -23,6 +23,19 @@ npm run dev
 
 Check the database connection at `http://localhost:8080/health/database`.
 
+### PostgreSQL browser UI
+
+Adminer runs with the Docker stack at `http://localhost:8081`. Sign in with:
+
+- System: `PostgreSQL`
+- Server: `postgres`
+- Username: `cosmium_app`
+- Password: the `POSTGRES_PASSWORD` value from the root `.env`
+- Database: `cosmium`
+
+The server name must be `postgres` inside Adminer because both containers share
+the same Docker network.
+
 After adding models to `server/prisma/schema.prisma`, create a migration with:
 
 ```bash
