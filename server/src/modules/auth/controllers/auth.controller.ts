@@ -1,6 +1,7 @@
 import type { Request, Response } from "express"
 import { loginSchema, registerSchema } from "../schemas/auth.schema.ts"
-import { loginUser, registerUser } from "../services/auth.services.ts";
+import { getCurrentUser, loginUser, registerUser } from "../services/auth.services.ts";
+import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 
 export const register = async (req: Request, res: Response): Promise<void> => {
 
@@ -53,6 +54,33 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     } catch (err) {
         console.error(err)
+    }
+
+}
+
+export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
+    if (!req.user) {
+        res.status(401).json({
+            success: false,
+            message: "Unauthorized",
+        })
+        return;
+    }
+
+    try {
+        const user = await getCurrentUser(req.user.userId);
+        res.status(200).json({
+            success: true,
+            message: "User fetched successfully",
+            data: req.user,
+        })
+    } catch (err) {
+        const message = err instanceof Error ? err.message : "User not found";
+
+        res.status(404).json({
+            success: true,
+            message,
+        })
     }
 
 }

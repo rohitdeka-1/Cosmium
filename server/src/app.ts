@@ -1,4 +1,5 @@
 import express, { type Express, type Request, type Response } from "express";
+import apiRoutes from "./routes/route.ts";
 import prisma from "./config/database.ts";
 
 const app: Express = express();
@@ -14,7 +15,9 @@ app.get("/", (req: Request, res: Response) => {
     })
 })
 
-app.get("/health/database", async (_req: Request, res: Response) => {
+app.use("/api/v1", apiRoutes);
+
+app.get("/health/database", async (_elreq: Request, res: Response) => {
     try {
         await prisma.$queryRaw`SELECT 1`;
         res.json({ status: "ok", database: "connected" });
