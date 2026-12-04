@@ -18,5 +18,12 @@ export const stuckSchema = z.object({
   terminalOutput: z.string().max(10000).optional(),
 });
 
+export const stepGuidanceSchema = z.object({
+  overview: z.string().min(1),
+  concepts: z.array(z.object({ term: z.string().min(1), explanation: z.string().min(1) })).max(4),
+  actions: z.array(z.object({ title: z.string().min(1), instruction: z.string().min(1), code: z.string().nullish(), codeExplanation: z.string().nullish() })).min(1).max(6),
+  check: z.string().min(1),
+});
+
 export type SetupInput = z.infer<typeof setupSchema>;
 export type StuckInput = z.infer<typeof stuckSchema>;

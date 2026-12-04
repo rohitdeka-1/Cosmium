@@ -4,9 +4,28 @@ import { projectIdParamSchema } from "../../projects/schemas/projects.schema.ts"
 import { setupSchema, stuckSchema } from "../schemas/ai.schema.ts";
 import {
   generateClarifyingQuestions,
+  generateStepGuidance,
   setupProjectWorkspace,
   streamStuckHelp,
 } from "../services/ai.service.ts";
+
+export const guidance = async (req: AuthRequest, res: Response): Promise<void> => {
+  if (!req.user) { res.status(401).json({ success: false, message: "Unauthorized" }); return; }
+  const params = projectIdParamSchema.safeParse(req.params);
+  if (!params.success) { res.status(400).json({ success: false, message: "Invalid project ID" }); return; }
+  try {
+    const data = await generateStepGuidance(params.data.projectId, req.user.userId);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    if (message === "Project not found" || message === "Current step not found") {
+      res.status(404).json({ success: false, message });
+    } else {
+      console.error("Failed to generate step guidance", err);
+      res.status(502).json({ success: false, message: "Couldn't prepare the step-by-step guide. Please try again." });
+    }
+  }
+};
 
 const writeSseEvent = (res: Response, event: string, data: unknown) => {
   res.write(`event: ${event}\n`);
