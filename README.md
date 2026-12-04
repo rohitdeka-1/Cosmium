@@ -51,3 +51,19 @@ docker compose down --volumes       # stop it and delete local database data
 cd server && npm run db:studio      # open Prisma Studio
 cd server && npm run db:deploy      # apply committed migrations
 ```
+
+### Frontend
+
+The React + TypeScript client uses Vite and Tailwind CSS. With the API running on
+port 8080, start the client in a second terminal:
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite. Development requests to `/api` are proxied
+to the backend. For a separately hosted API, set `VITE_API_BASE_URL` to its
+`/api/v1` URL and configure the backend to allow that origin. Code execution
+is not available yet; the workspace can edit and save files and request AI help.

@@ -119,25 +119,39 @@ export const stuck = async (
     return;
   }
 
-  // Initialize SSE stream
-  res.setHeader("Content-Type", "text/event-stream");
-  res.setHeader("Cache-Control", "no-cache");
-  res.setHeader("Connection", "keep-alive");
-  res.flushHeaders();
+  const startStream = () => {
+    if (!res.headersSent) {
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+      res.flushHeaders();
+    }
+  };
 
   try {
     const fullReply = await streamStuckHelp(
       parsedParams.data.projectId,
       req.user.userId,
       parsedBody.data,
-      (token) => writeSseEvent(res, "token", { token })
+      (token) => {
+        startStream();
+        writeSseEvent(res, "token", { token });
+      }
     );
 
+    startStream();
     writeSseEvent(res, "done", { content: fullReply });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to stream AI response";
-    writeSseEvent(res, "error", { message });
+    if (!res.headersSent) {
+      res.status(message === "Project not found" ? 404 : 502).json({
+        success: false,
+        message: message === "Project not found" ? message : "Failed to stream AI response",
+      });
+    } else {
+      writeSseEvent(res, "error", { message: "Failed to stream AI response" });
+    }
   } finally {
     res.end();
   }

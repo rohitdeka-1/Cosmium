@@ -1,6 +1,6 @@
 import type { Request, Response } from "express"
 import { loginSchema, registerSchema } from "../schemas/auth.schema.ts"
-import { getCurrentUser, loginUser, registerUser } from "../services/auth.services.ts";
+import { getCurrentUser, InvalidCredentialsError, loginUser, registerUser, UserAlreadyExistsError } from "../services/auth.services.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -25,6 +25,10 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         })
 
     } catch (err) {
+        if (err instanceof UserAlreadyExistsError) {
+            res.status(409).json({ success: false, message: err.message });
+            return;
+        }
         console.error(err)
         res.status(500).json({
             success: false,
@@ -57,6 +61,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
         })
 
     } catch (err) {
+        if (err instanceof InvalidCredentialsError) {
+            res.status(401).json({ success: false, message: err.message });
+            return;
+        }
         console.error(err)
         res.status(500).json({
             success: false,

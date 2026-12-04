@@ -92,7 +92,6 @@ export const deleteProjectEntry = async (
   return { deletedPath: path };
 };
 
-// Internal VFS helpers for the AI Orchestrator (Milestone 5)
 export const vfsService = {
   getSnapshot: (projectId: string) => listWorkspaceFiles(projectId),
   writeFile: (

@@ -28,10 +28,21 @@ import {
 } from "./ai.prompts.ts";
 
 const getAiClient = (): GoogleGenAI => {
-  if (!envConfig.GEMINI_API_KEY) {
-    throw new Error("GEMINI_API_KEY is not configured");
+  if (envConfig.GOOGLE_CLOUD_PROJECT) {
+    return new GoogleGenAI({
+      vertexai: true,
+      project: envConfig.GOOGLE_CLOUD_PROJECT,
+      location: envConfig.GOOGLE_CLOUD_LOCATION,
+    });
   }
-  return new GoogleGenAI({ apiKey: envConfig.GEMINI_API_KEY });
+
+  if (envConfig.GEMINI_API_KEY) {
+    return new GoogleGenAI({ apiKey: envConfig.GEMINI_API_KEY });
+  }
+
+  throw new Error(
+    "Neither GOOGLE_CLOUD_PROJECT (Vertex AI) nor GEMINI_API_KEY is configured"
+  );
 };
 
 const parseJsonResponse = <T>(raw: string | undefined): T => {

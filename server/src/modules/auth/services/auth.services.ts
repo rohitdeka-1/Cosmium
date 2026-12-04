@@ -4,6 +4,9 @@ import { createUser, findUserByEmail, findUserId } from "../repositories/auth.re
 import type { AuthResponse, JWTUser, LoginDTO, RegisterDTO, safeUser } from "../types/auth.types.ts";
 import envConfig from "../../../config/envConfig.ts";
 
+export class UserAlreadyExistsError extends Error {}
+export class InvalidCredentialsError extends Error {}
+
 const signToken = (payload: JWTUser) => {
     return jwt.sign(payload, envConfig.JWT_SECRET!, { expiresIn: envConfig.JWT_EXPIRES_IN } as jwt.SignOptions);
 }
@@ -11,17 +14,22 @@ const signToken = (payload: JWTUser) => {
 export const registerUser = async (data: RegisterDTO): Promise<AuthResponse> => {
     const existingUser = await findUserByEmail(data.email);
     if (existingUser) {
-        throw new Error("User already Exists");
+        throw new UserAlreadyExistsError("User already exists");
     }
 
     const SALT = 10;
     const passwordHash = await bcrypt.hash(data.password, SALT);
 
-    const user = await createUser({
-        name: data.name,
-        email: data.email,
-        passwordHash: passwordHash,
-    })
+    let user;
+    try {
+        user = await createUser({ name: data.name, email: data.email, passwordHash });
+    } catch (err) {
+        // Another request may have registered the email after the initial lookup.
+        if (typeof err === "object" && err !== null && "code" in err && err.code === "P2002") {
+            throw new UserAlreadyExistsError("User already exists");
+        }
+        throw err;
+    }
 
     const token = signToken({ userId: user.id, email: user.email });
     return { user, token };
@@ -31,13 +39,13 @@ export const loginUser = async (data: LoginDTO) => {
     const user = await findUserByEmail(data.email);
 
     if (!user) {
-        throw new Error("Invalid Email or Password");
+        throw new InvalidCredentialsError("Invalid email or password");
     }
 
     const isMatch = await bcrypt.compare(data.password, user.passwordHash);
 
     if (!isMatch) {
-        throw new Error("Invalid Email or Password");
+        throw new InvalidCredentialsError("Invalid email or password");
     }
 
     const { passwordHash: _, ...rest } = user;
