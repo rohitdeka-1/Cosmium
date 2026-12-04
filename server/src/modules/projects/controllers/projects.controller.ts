@@ -1,0 +1,144 @@
+import type { Response } from "express";
+import type { ProjectState } from "../../../generated/prisma/enums.ts";
+import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
+import {
+  createProjectSchema,
+  projectIdParamSchema,
+  updateProjectStateSchema,
+} from "../schemas/projects.schema.ts";
+import {
+  createStudentProject,
+  getStudentProjectById,
+  getStudentProjects,
+  transitionProjectState,
+} from "../services/projects.service.ts";
+
+export const create = async (req: AuthRequest, res: Response): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const parsed = createProjectSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const project = await createStudentProject({
+      userId: req.user.userId,
+      ...parsed.data,
+    });
+    res.status(201).json({ success: true, data: project });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to create project";
+    res.status(500).json({ success: false, message });
+  }
+};
+
+export const list = async (req: AuthRequest, res: Response): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  try {
+    const projects = await getStudentProjects(req.user.userId);
+    res.status(200).json({ success: true, data: projects });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to fetch projects";
+    res.status(500).json({ success: false, message });
+  }
+};
+
+export const getById = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const parsedParams = projectIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid project ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const project = await getStudentProjectById(
+      parsedParams.data.projectId,
+      req.user.userId
+    );
+    res.status(200).json({ success: true, data: project });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Project not found";
+    const status = message === "Project not found" ? 404 : 500;
+    res.status(status).json({ success: false, message });
+  }
+};
+
+export const updateState = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const parsedParams = projectIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid project ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const parsedBody = updateProjectStateSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsedBody.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const updated = await transitionProjectState(
+      parsedParams.data.projectId,
+      req.user.userId,
+      {
+        state: parsedBody.data.state as ProjectState,
+        currentStepIndex: parsedBody.data.currentStepIndex,
+      }
+    );
+    res.status(200).json({ success: true, data: updated });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to update project state";
+    const status =
+      message === "Project not found"
+        ? 404
+        : message.startsWith("Invalid state transition") ||
+            message.startsWith("Step index")
+          ? 400
+          : 500;
+    res.status(status).json({ success: false, message });
+  }
+};

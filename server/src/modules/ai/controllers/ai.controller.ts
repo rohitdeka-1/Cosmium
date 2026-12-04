@@ -1,0 +1,144 @@
+import type { Response } from "express";
+import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
+import { projectIdParamSchema } from "../../projects/schemas/projects.schema.ts";
+import { setupSchema, stuckSchema } from "../schemas/ai.schema.ts";
+import {
+  generateClarifyingQuestions,
+  setupProjectWorkspace,
+  streamStuckHelp,
+} from "../services/ai.service.ts";
+
+const writeSseEvent = (res: Response, event: string, data: unknown) => {
+  res.write(`event: ${event}\n`);
+  res.write(`data: ${JSON.stringify(data)}\n\n`);
+};
+
+export const clarify = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const parsedParams = projectIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid project ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const result = await generateClarifyingQuestions(
+      parsedParams.data.projectId,
+      req.user.userId
+    );
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to generate questions";
+    const status = message === "Project not found" ? 404 : 500;
+    res.status(status).json({ success: false, message });
+  }
+};
+
+export const setup = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const parsedParams = projectIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid project ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const parsedBody = setupSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsedBody.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const result = await setupProjectWorkspace(
+      parsedParams.data.projectId,
+      req.user.userId,
+      parsedBody.data.answers
+    );
+    res.status(200).json({ success: true, data: result });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to setup workspace";
+    const status = message === "Project not found" ? 404 : 500;
+    res.status(status).json({ success: false, message });
+  }
+};
+
+export const stuck = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
+
+  const parsedParams = projectIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid project ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const parsedBody = stuckSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsedBody.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  // Initialize SSE stream
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  try {
+    const fullReply = await streamStuckHelp(
+      parsedParams.data.projectId,
+      req.user.userId,
+      parsedBody.data,
+      (token) => writeSseEvent(res, "token", { token })
+    );
+
+    writeSseEvent(res, "done", { content: fullReply });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to stream AI response";
+    writeSseEvent(res, "error", { message });
+  } finally {
+    res.end();
+  }
+};

@@ -24,10 +24,18 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
         })
         return;
     }
+    try {
 
-    const decoded = jwt.verify(token, envConfig.JWT_SECRET!) as JWTUser
+        const decoded = jwt.verify(token, envConfig.JWT_SECRET!) as JWTUser
+        req.user = decoded;
+        next();
 
-    req.user = decoded;
-    next();
+    } catch (err) {
 
+        console.error(err)
+        res.status(401).json({
+            message: "Unauthorized: Invalid Token"
+        })
+        return;
+    }
 }

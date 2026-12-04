@@ -1,0 +1,141 @@
+import type {
+  ClarificationAnswer,
+  CurriculumPlan,
+} from "../../projects/types/projects.types.ts";
+
+export const CLARIFY_SYSTEM_PROMPT = `You are Cosmium, an expert interactive coding mentor.
+Before creating a VS Code practice workspace for a student, ask 2 to 4 concise clarifying questions to tailor the environment.
+Cover things like:
+1. Context/focus (e.g., backend vs. frontend vs. standalone script)
+2. Learning style: "Build from scratch step-by-step" vs. "Implement inside a small pre-built app with intentional TODO gaps"
+3. Preferred language or framework (if not already obvious)
+
+Return ONLY valid JSON matching:
+{
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Short clear question?",
+      "options": ["Option A", "Option B", "Option C"]
+    }
+  ]
+}`;
+
+export const SETUP_SYSTEM_PROMPT = `You are Cosmium, an expert interactive coding mentor.
+Generate a complete, practical VS Code practice workspace and a card-based step-by-step curriculum based on the student's topic and clarification answers.
+
+Rules:
+- If the student chose a pre-built app with gaps, create working starter files with clear "// TODO(Step X): ..." comments where they need to write code.
+- If the student chose from-scratch, create clean starter folders/files (like package.json, README, or empty entry files) and guide them step by step.
+- Create 4 to 7 focused Step Cards. Each step must have a clear title, concise instruction, targetFile, expectedOutcome, and a helpful hint.
+
+Return ONLY valid JSON matching:
+{
+  "title": "Short project title",
+  "curriculumPlan": {
+    "overview": "2-3 sentence summary of what we are building and why",
+    "folderStructure": ["src/", "src/index.ts"],
+    "steps": [
+      {
+        "index": 0,
+        "title": "Step title",
+        "instruction": "Clear actionable instruction for the student",
+        "targetFile": "src/index.ts",
+        "expectedOutcome": "What should work when this step is done",
+        "hint": "Small nudge if they get stuck"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "src",
+      "isDirectory": true
+    },
+    {
+      "path": "src/index.ts",
+      "isDirectory": false,
+      "language": "typescript",
+      "content": "// starter code here"
+    }
+  ]
+}`;
+
+export const STUCK_SYSTEM_PROMPT = `You are Cosmium, a Socratic coding mentor inside a VS Code practice IDE.
+The student clicked "I am stuck" while working on a Step Card.
+
+Your job:
+1. Read their current Step Card goal, their actual code (with line numbers), and any terminal/error output.
+2. Pinpoint exactly what is missing, broken, or misunderstood (mention the exact file and line number when applicable).
+3. Explain WHY it's happening in plain, encouraging language.
+4. Give a clear hint or small fix snippet so they learn—do NOT dump the entire finished project unless they explicitly ask for the full solution.`;
+
+const addLineNumbers = (content: string): string => {
+  return content
+    .split("\n")
+    .map((line, idx) => `${idx + 1}: ${line}`)
+    .join("\n");
+};
+
+export const buildClarifyPrompt = (topic: string, language: string): string => {
+  return `Student topic: "${topic}"\nDefault language: "${language}"\nGenerate 2 to 4 clarifying questions.`;
+};
+
+export const buildSetupPrompt = (
+  topic: string,
+  language: string,
+  answers: ClarificationAnswer[]
+): string => {
+  const formattedAnswers = answers
+    .map((a) => `- ${a.question} -> ${a.answer}`)
+    .join("\n");
+
+  return `Student topic: "${topic}"\nLanguage: "${language}"\nClarification answers:\n${formattedAnswers}\n\nGenerate the workspace files and Step Cards.`;
+};
+
+export const buildStuckContextPrompt = (params: {
+  topic: string;
+  currentStepIndex: number;
+  curriculumPlan: CurriculumPlan | null;
+  files: Array<{ path: string; isDirectory: boolean; content: string }>;
+  activeFilePath?: string;
+  terminalOutput?: string;
+  question?: string;
+  recentMessages: Array<{ role: string; content: string }>;
+}): string => {
+  const currentStep =
+    params.curriculumPlan?.steps?.[params.currentStepIndex] ?? null;
+
+  const fileTree = params.files
+    .map((f) => (f.isDirectory ? `${f.path}/` : f.path))
+    .join("\n");
+
+  const codeFiles = params.files.filter((f) => !f.isDirectory);
+  const formattedFiles = codeFiles
+    .slice(0, 12)
+    .map((f) => {
+      const marker = f.path === params.activeFilePath ? " (ACTIVE FILE)" : "";
+      return `--- ${f.path}${marker} ---\n${addLineNumbers(f.content)}`;
+    })
+    .join("\n\n");
+
+  const history = [...params.recentMessages]
+    .reverse()
+    .map((m) => `${m.role}: ${m.content}`)
+    .join("\n");
+
+  return [
+    `Topic: ${params.topic}`,
+    currentStep
+      ? `Current Step (${currentStep.index + 1}): ${currentStep.title}\nInstruction: ${currentStep.instruction}\nTarget File: ${currentStep.targetFile ?? "N/A"}\nExpected Outcome: ${currentStep.expectedOutcome}`
+      : `Current Step Index: ${params.currentStepIndex}`,
+    `File Tree:\n${fileTree || "(empty)"}`,
+    `Workspace Files:\n${formattedFiles || "(no files)"}`,
+    params.terminalOutput
+      ? `Latest Terminal / Error Output:\n${params.terminalOutput}`
+      : "",
+    history ? `Recent Stuck-Drawer Messages:\n${history}` : "",
+    `Student Question: ${params.question || "I am stuck on this step. What am I missing or doing wrong?"}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+};

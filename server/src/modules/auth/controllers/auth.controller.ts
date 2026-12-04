@@ -25,7 +25,11 @@ export const register = async (req: Request, res: Response): Promise<void> => {
         })
 
     } catch (err) {
-        console.error(err);
+        console.error(err)
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        })
     }
 
 };
@@ -54,6 +58,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     } catch (err) {
         console.error(err)
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        })
     }
 
 }
@@ -72,7 +80,7 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
         res.status(200).json({
             success: true,
             message: "User fetched successfully",
-            data: req.user,
+            data: user,
         })
     } catch (err) {
         const message = err instanceof Error ? err.message : "User not found";
@@ -82,5 +90,4 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
             message,
         })
     }
-
 }

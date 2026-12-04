@@ -1,0 +1,71 @@
+import { ProjectState } from "../../../generated/prisma/enums.ts";
+
+import {
+  createProject,
+  findProjectById,
+  findProjectsByUserId,
+  updateProjectState,
+} from "../repositories/projects.repository.ts";
+
+
+import type {
+  CreateProjectDTO,
+  CurriculumPlan,
+  UpdateProjectStateDTO,
+} from "../types/projects.types.ts";
+
+const ALLOWED_TRANSITIONS: Record<ProjectState, ProjectState[]> = {
+  [ProjectState.CLARIFYING]: [ProjectState.PLANNING, ProjectState.SCAFFOLDING],
+  [ProjectState.PLANNING]: [ProjectState.SCAFFOLDING, ProjectState.GUIDED_STEP],
+  [ProjectState.SCAFFOLDING]: [ProjectState.GUIDED_STEP],
+  [ProjectState.GUIDED_STEP]: [
+    ProjectState.CHECKING,
+    ProjectState.COMPLETED,
+    ProjectState.GUIDED_STEP,
+  ],
+  [ProjectState.CHECKING]: [ProjectState.GUIDED_STEP, ProjectState.COMPLETED],
+  [ProjectState.COMPLETED]: [],
+};
+
+export const createStudentProject = async (data: CreateProjectDTO) => {
+  return createProject(data);
+};
+
+export const getStudentProjects = async (userId: string) => {
+  return findProjectsByUserId(userId);
+};
+
+export const getStudentProjectById = async (
+  projectId: string,
+  userId: string
+) => {
+  const project = await findProjectById(projectId, userId);
+  if (!project) {
+    throw new Error("Project not found");
+  }
+  return project;
+};
+
+export const transitionProjectState = async (
+  projectId: string,
+  userId: string,
+  data: UpdateProjectStateDTO
+) => {
+  const project = await getStudentProjectById(projectId, userId);
+
+  const allowedNext = ALLOWED_TRANSITIONS[project.state];
+  if (!allowedNext.includes(data.state)) {
+    throw new Error(
+      `Invalid state transition from ${project.state} to ${data.state}`
+    );
+  }
+
+  if (data.currentStepIndex !== undefined && project.curriculumPlan) {
+    const plan = project.curriculumPlan as unknown as CurriculumPlan;
+    if (plan.steps && data.currentStepIndex >= plan.steps.length) {
+      throw new Error("Step index exceeds curriculum plan length");
+    }
+  }
+
+  return updateProjectState(projectId, data);
+};

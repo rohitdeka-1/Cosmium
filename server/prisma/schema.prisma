@@ -7,13 +7,79 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ProjectState {
+  PLANNING
+  SCAFFOLDING
+  GUIDED_STEP
+  CHECKING
+  COMPLETED
+  CLARIFYING
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+  TOOL
+}
+
 model User {
-  id           String   @id @default(uuid())
+  id           String    @id @default(uuid())
   name         String
-  email        String   @unique
+  email        String    @unique
   passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  projects     Project[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   @@map("users")
+}
+
+model Project {
+  id               String          @id @default(uuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title            String
+  topic            String
+  language         String          @default("typescript")
+  state             ProjectState    @default(CLARIFYING)
+  clarificationData Json?
+  curriculumPlan    Json?
+  currentStepIndex Int             @default(0)
+  files            WorkspaceFile[]
+  messages         Message[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model WorkspaceFile {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  path        String
+  isDirectory Boolean  @default(false)
+  content     String   @default("")
+  language    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([projectId, path])
+  @@map("workspace_files")
+}
+
+model Message {
+  id        String      @id @default(uuid())
+  projectId String
+  project   Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  role      MessageRole
+  content   String
+  toolCalls Json?
+  stepIndex Int?
+  createdAt DateTime    @default(now())
+
+  @@index([projectId, createdAt])
+  @@map("messages")
 }
