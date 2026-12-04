@@ -25,5 +25,12 @@ export const stepGuidanceSchema = z.object({
   check: z.string().min(1),
 });
 
+export const projectWalkthroughSchema = z.object({
+  overview: z.string().min(1),
+  starter: z.string().min(1),
+  files: z.array(z.object({ path: z.string().min(1), explanation: z.string().min(1) })).max(20),
+  yourWork: z.array(z.object({ feature: z.string().min(1), path: z.string().nullish(), description: z.string().min(1) })).min(1).max(8),
+});
+
 export type SetupInput = z.infer<typeof setupSchema>;
 export type StuckInput = z.infer<typeof stuckSchema>;
