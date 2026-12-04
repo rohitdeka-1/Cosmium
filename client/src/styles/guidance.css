@@ -1,0 +1,220 @@
+/* Detailed beginner guidance */
+.step-guide {
+  margin-top: 25px;
+}
+.guide-label,
+.guide-check > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c5b5f4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.guide-intro {
+  padding: 15px;
+  border: 1px solid #49415b;
+  background: #292637;
+  border-radius: 9px;
+}
+.guide-intro p,
+.guide-check p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #d2d1dd;
+  margin-top: 9px;
+  white-space: pre-wrap;
+}
+.guide-concepts {
+  margin-top: 13px;
+  border: 1px solid #3d404b;
+  border-radius: 9px;
+  background: #252830;
+}
+.guide-concepts summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px;
+  cursor: pointer;
+  color: #ddd9e9;
+  font-size: 13px;
+  font-weight: 700;
+  list-style: none;
+}
+.guide-concepts summary::-webkit-details-marker {
+  display: none;
+}
+.guide-concepts summary span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide-concepts[open] summary > svg {
+  transform: rotate(180deg);
+}
+.guide-concepts > div {
+  padding: 0 13px 13px;
+}
+.guide-concepts p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b6b8c5;
+  margin: 9px 0 0;
+}
+.guide-concepts p strong {
+  display: block;
+  color: #e6e2f1;
+}
+.guide-actions-heading {
+  margin: 27px 0 16px;
+}
+.guide-actions-heading span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #b9a8ed;
+  font-weight: 700;
+}
+.guide-actions-heading p {
+  font-size: 13px;
+  color: #a4a8b6;
+  line-height: 1.5;
+  margin-top: 7px;
+}
+.guide-actions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.guide-actions li {
+  display: grid;
+  grid-template-columns: 27px minmax(0, 1fr);
+  gap: 10px;
+  position: relative;
+  padding-bottom: 22px;
+}
+.guide-actions li:not(:last-child):before {
+  content: "";
+  position: absolute;
+  top: 27px;
+  bottom: 3px;
+  left: 12px;
+  width: 1px;
+  background: #4c485b;
+}
+.guide-action-number {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  background: #39314d;
+  color: #dfd5fb;
+  border: 1px solid #665582;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+}
+.guide-actions h3 {
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: #f0edf7;
+}
+.guide-actions li > div > p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #bfc1cd;
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guide-example {
+  background: #14161c;
+  border: 1px solid #3b3e49;
+  border-radius: 8px;
+  margin-top: 11px;
+  padding: 11px;
+}
+.guide-example > span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #a99bd2;
+}
+.guide-example pre {
+  font:
+    12px/1.6 "SFMono-Regular",
+    Consolas,
+    monospace;
+  color: #d6c4a8;
+  overflow: auto;
+  margin: 9px 0 0;
+  white-space: pre;
+}
+.guide-example p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: #afb1bd;
+  margin-top: 10px;
+  white-space: pre-wrap;
+}
+.guide-check {
+  background: #1d2928;
+  border: 1px solid #344640;
+  border-radius: 9px;
+  padding: 14px;
+}
+.guide-check > span {
+  color: #a7d1b7;
+}
+.guide-help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 15px;
+  padding: 11px;
+  background: #2d293c;
+  border: 1px solid #504767;
+  color: #d7c9ff;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.guide-loading,
+.guide-error {
+  margin-top: 23px;
+  border: 1px solid #444153;
+  border-radius: 9px;
+  padding: 14px;
+  background: #272632;
+  color: #c9c3dc;
+}
+.guide-loading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.guide-loading svg {
+  flex: none;
+  color: #bca9f2;
+}
+.guide-loading strong {
+  font-size: 13px;
+}
+.guide-loading p,
+.guide-error p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a9aaba;
+  margin-top: 5px;
+}
+.guide-error button {
+  background: none;
+  color: #c4b1ff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 10px 0 0;
+}

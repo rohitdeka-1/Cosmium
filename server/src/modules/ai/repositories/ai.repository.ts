@@ -6,6 +6,26 @@ import type {
   CurriculumPlan,
 } from "../../projects/types/projects.types.ts";
 
+// Update only this step and only while the plan is still the one we read.
+export const saveStepGuidance = async (
+  projectId: string,
+  stepIndex: number,
+  originalStep: unknown,
+  guidance: unknown,
+) => {
+  const rows = await prisma.$queryRaw<Array<{ guidance: unknown }>>`
+    UPDATE "projects"
+    SET "curriculumPlan" = jsonb_set(
+      "curriculumPlan", ARRAY['steps', ${String(stepIndex)}, 'guidance'],
+      ${JSON.stringify(guidance)}::jsonb, true
+    )
+    WHERE "id" = ${projectId}
+      AND "curriculumPlan"->'steps'->${stepIndex}::int = ${JSON.stringify(originalStep)}::jsonb
+    RETURNING "curriculumPlan"->'steps'->${stepIndex}::int->'guidance' AS "guidance"
+  `;
+  return rows[0]?.guidance;
+};
+
 export const findOwnedProjectWithContext = async (
   projectId: string,
   userId: string

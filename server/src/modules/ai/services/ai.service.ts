@@ -13,6 +13,7 @@ import {
   findOwnedProjectWithContext,
   saveClarificationData,
   saveGeneratedSetup,
+  saveStepGuidance,
 } from "../repositories/ai.repository.ts";
 import type {
   ClarifyResponse,
@@ -78,12 +79,23 @@ export const generateProjectWalkthrough = async (projectId: string, userId: stri
   return { ...result, files: result.files.filter((file) => actualPaths.has(file.path)), yourWork: result.yourWork.map((item) => ({ ...item, path: item.path && actualPaths.has(item.path) ? item.path : null })) };
 };
 
+// Share an in-progress request so concurrent page loads do not start duplicate AI calls.
+const guidanceInProgress = new Map<string, Promise<unknown>>();
+
 export const generateStepGuidance = async (projectId: string, userId: string) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) throw new Error("Project not found");
   const plan = project.curriculumPlan as unknown as CurriculumPlan | null;
   const step = plan?.steps?.[project.currentStepIndex];
   if (!step) throw new Error("Current step not found");
+  const saved = stepGuidanceSchema.safeParse((step as { guidance?: unknown }).guidance);
+  if (saved.success) return saved.data;
+
+  const key = `${projectId}:${project.currentStepIndex}:${JSON.stringify(step)}`;
+  const existingRequest = guidanceInProgress.get(key);
+  if (existingRequest) return existingRequest;
+
+  const generate = async () => {
   const file = project.files.find((entry) => entry.path === step.targetFile && !entry.isDirectory);
   const client = getAiClient();
   const request = {
@@ -95,15 +107,29 @@ export const generateStepGuidance = async (projectId: string, userId: string) =>
     },
   };
   const response = await client.models.generateContent(request);
-  const guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(response.text));
-  if (guide.actions.length >= 2) return guide;
+  let guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(response.text));
   // Even a small task benefits from an explicit sequence for a beginner.
-  try {
-    const retry = await client.models.generateContent({ ...request, contents: `${request.contents}\nGive at least two distinct, concrete actions for this step.` });
-    return stepGuidanceSchema.parse(parseJsonResponse<unknown>(retry.text));
-  } catch {
-    return guide;
+  if (guide.actions.length < 2) {
+    try {
+      const retry = await client.models.generateContent({ ...request, contents: `${request.contents}\nGive at least two distinct, concrete actions for this step.` });
+      guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(retry.text));
+    } catch {
+      // The first valid guide is still useful if the retry fails.
+    }
   }
+  const stored = await saveStepGuidance(projectId, project.currentStepIndex, step, guide);
+  if (stored) return stepGuidanceSchema.parse(stored);
+  // Another request may have saved first, or the plan may have changed.
+  const latest = await findOwnedProjectWithContext(projectId, userId);
+  const latestPlan = latest?.curriculumPlan as unknown as CurriculumPlan | null;
+  const latestStep = latestPlan?.steps?.[project.currentStepIndex];
+  const latestGuide = stepGuidanceSchema.safeParse((latestStep as { guidance?: unknown } | undefined)?.guidance);
+  if (latestGuide.success) return latestGuide.data;
+  throw new Error("Learning plan changed while preparing guidance; please retry");
+  };
+  const pending = generate();
+  guidanceInProgress.set(key, pending);
+  try { return await pending; } finally { guidanceInProgress.delete(key); }
 };
 
 export const generateClarifyingQuestions = async (

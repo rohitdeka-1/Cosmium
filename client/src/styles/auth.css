@@ -1,0 +1,267 @@
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+}
+.auth-main {
+  padding: 38px 7%;
+  display: flex;
+  flex-direction: column;
+}
+.auth-header,
+.auth-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auth-header > span,
+.auth-footer,
+.art-top,
+.art-bottom > span,
+.art-bottom > div {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  color: #777b8d;
+}
+.tiny-star {
+  color: #a994ed;
+  margin-left: 8px;
+}
+.auth-content {
+  width: min(100%, 500px);
+  margin: auto;
+}
+.auth-content h1 {
+  font-size: clamp(42px, 4vw, 60px);
+  line-height: 1.12;
+  margin: 24px 0 18px;
+}
+.auth-content h1 span,
+.welcome-row h1 span,
+.clarify-heading h1 span {
+  color: #b5a1f8;
+}
+.auth-lead {
+  color: #979baa;
+  line-height: 1.7;
+  max-width: 460px;
+  font-size: 16px;
+}
+.auth-card {
+  background: #141821;
+  border: 1px solid #292d3a;
+  border-radius: 15px;
+  padding: 25px;
+  margin-top: 30px;
+}
+.auth-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auth-card-head h2 {
+  font-size: 21px;
+}
+.auth-card-head p,
+.auth-switch {
+  font-size: 14px;
+  color: #9296a5;
+  margin-top: 7px;
+}
+.auth-spark,
+.journey-icon {
+  display: grid;
+  place-items: center;
+  background: #29243f;
+  color: #bcabff;
+  border: 1px solid #3d3457;
+  border-radius: 11px;
+  width: 42px;
+  height: 42px;
+}
+.auth-form {
+  display: grid;
+  gap: 15px;
+  margin-top: 22px;
+}
+.auth-form label,
+.custom-answer {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c9cbd5;
+}
+.auth-form input,
+.custom-answer input {
+  width: 100%;
+  background: #0e1119;
+  border: 1px solid #303440;
+  border-radius: 8px;
+  padding: 12px 13px;
+  color: #fff;
+  outline: none;
+}
+.auth-form input:focus,
+.custom-answer input:focus {
+  border-color: #a899ed;
+}
+.auth-form input::placeholder,
+.custom-answer input::placeholder {
+  color: #666b7c;
+}
+.auth-submit {
+  width: 100%;
+  margin-top: 4px;
+}
+.auth-submit span {
+  margin-left: auto;
+}
+.auth-switch {
+  text-align: center;
+  margin-top: 19px;
+}
+.auth-switch button {
+  background: none;
+  color: #b9a7ff;
+  font-weight: 700;
+}
+.auth-footer {
+  padding-top: 34px;
+}
+.auth-art {
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #333052 0,
+    #1b1d30 38%,
+    #141724 76%
+  );
+  border-left: 1px solid #303043;
+  overflow: hidden;
+  position: relative;
+  min-height: 700px;
+  padding: 40px;
+}
+.art-top {
+  display: flex;
+  justify-content: space-between;
+  color: #a9a5bd;
+}
+.art-top span:last-child {
+  font-size: 25px;
+  color: #baa7ff;
+}
+.orbital {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 440px;
+  height: 440px;
+  transform: translate(-50%, -50%);
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #7770913b;
+  border-radius: 50%;
+}
+.orbit-two {
+  inset: 38px;
+}
+.orbit-three {
+  inset: 78px;
+}
+.planet {
+  position: absolute;
+  inset: 112px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 30% 22%, #d9d0ff, #8e76d6 54%, #4b3b7a);
+  box-shadow:
+    0 0 100px #8a70dc40,
+    inset -18px -20px 35px #30265066;
+}
+.planet span {
+  font-size: 80px;
+  color: #eee9ff;
+}
+.orbit-star {
+  position: absolute;
+  color: #c8b8ff;
+}
+.star-one {
+  left: 40px;
+  top: 90px;
+}
+.star-two {
+  right: 48px;
+  bottom: 80px;
+  font-size: 25px;
+}
+.star-three {
+  right: 40px;
+  top: 40px;
+}
+.floating-card {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #252839ed;
+  border: 1px solid #515069;
+  border-radius: 11px;
+  padding: 12px 16px;
+  box-shadow: 0 15px 30px #0003;
+  min-width: 220px;
+}
+.float-one {
+  left: -54px;
+  top: 115px;
+}
+.float-two {
+  right: -85px;
+  bottom: 100px;
+}
+.float-icon {
+  display: grid;
+  place-items: center;
+  background: #3a3158;
+  color: #c3b4ff;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+.float-icon.peach {
+  background: #4a383e;
+  color: #edb4a7;
+}
+.floating-card b,
+.floating-card small {
+  display: block;
+}
+.floating-card b {
+  font-size: 13px;
+}
+.floating-card small {
+  font-size: 11px;
+  color: #a7a7b5;
+  margin-top: 4px;
+}
+.art-bottom {
+  position: absolute;
+  bottom: 52px;
+  left: 50px;
+}
+.art-bottom p {
+  font:
+    700 35px/1.2 Manrope,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 15px 0 22px;
+}
+.art-bottom p span,
+.art-bottom > div span {
+  color: #bba5ff;
+}

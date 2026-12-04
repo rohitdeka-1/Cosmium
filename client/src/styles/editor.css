@@ -1,0 +1,328 @@
+/* Code workspace */
+.workspace {
+  background: #181a20;
+}
+.workspace-header {
+  background: #202229;
+  border-bottom: 1px solid #353740;
+}
+.workspace-header-actions {
+  gap: 10px;
+}
+.fullscreen-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #454852;
+  border-radius: 7px;
+  background: #2b2e37;
+  color: #d7d9e2;
+  font-size: 13px;
+}
+.fullscreen-button:hover {
+  background: #383b46;
+}
+.workspace-grid {
+  border-top: 0;
+  grid-template-columns: 220px minmax(250px, 1fr) 310px;
+}
+.explorer {
+  background: #202229;
+  border-color: #353740;
+}
+.explorer-heading {
+  color: #b8bbc5;
+  letter-spacing: 0.08em;
+}
+.explorer-root {
+  background: #292b33;
+  padding: 9px 12px;
+}
+.file-row {
+  font-size: 13px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.file-row:hover {
+  background: #2b2e39;
+}
+.file-row.active-file {
+  background: #373348;
+  border-left: 2px solid #b5a0fa;
+}
+.editor {
+  background: #1b1d23;
+}
+.editor-tab {
+  height: 42px;
+  background: #25272f;
+  border-bottom: 1px solid #363842;
+  padding: 0 16px;
+  align-self: stretch;
+  color: #e3e2ea;
+}
+.editor-tab:before {
+  content: "";
+  position: absolute;
+  align-self: flex-start;
+  height: 2px;
+  width: 130px;
+  background: #b7a3f5;
+}
+.editor-breadcrumb {
+  background: #1b1d23;
+  height: 36px;
+  padding: 0 18px;
+  color: #a3a6b2;
+  font-size: 12px;
+}
+.code-editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #1b1d23;
+  font:
+    14px/22px "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    monospace;
+  font-variant-ligatures: none;
+}
+.code-gutter {
+  flex: none;
+  overflow: hidden;
+  text-align: right;
+  color: #777d8a;
+  padding: 12px 14px 12px 18px;
+  min-width: 52px;
+  user-select: none;
+  border-right: 1px solid #292c34;
+}
+.code-gutter > div {
+  height: 22px;
+}
+.code-gutter .current-line-number {
+  color: #ececf1;
+}
+.code-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.code-highlight,
+.code-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  padding: 12px 18px;
+  font: inherit;
+  line-height: 22px;
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  box-sizing: border-box;
+}
+.code-highlight {
+  pointer-events: none;
+  color: #d9dce7;
+  scrollbar-width: none;
+}
+.code-highlight::-webkit-scrollbar {
+  display: none;
+}
+.code-input {
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: #f4f3ff;
+  -webkit-text-fill-color: transparent;
+}
+.code-input::selection {
+  background: #7564a766;
+}
+.code-input:focus-visible {
+  outline: none;
+}
+.code-comment {
+  color: #82967b;
+}
+.code-string {
+  color: #d5ad88;
+}
+.code-number {
+  color: #b3d4a5;
+}
+.code-keyword {
+  color: #c99ddc;
+}
+.editor-status {
+  height: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #39304e;
+  color: #e9e3fa;
+  padding: 0 12px;
+  font-size: 11px;
+}
+.editor-status > div {
+  display: flex;
+  gap: 17px;
+}
+.terminal-bar {
+  background: #23252d;
+  border-top: 1px solid #393b45;
+  min-height: 42px;
+}
+.lesson-panel {
+  background: #202229;
+  border-color: #353740;
+}
+.app-shell:fullscreen {
+  display: flex;
+  background: #181a20;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+.app-shell:fullscreen .sidebar,
+.app-shell:fullscreen .topbar,
+.app-shell:fullscreen .mobile-menu {
+  display: none;
+}
+.app-shell:fullscreen .main {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.app-shell:fullscreen .workspace {
+  height: 100%;
+  min-height: 0;
+  flex: 1;
+}
+.app-shell:fullscreen .workspace-header {
+  padding: 12px 20px;
+}
+.app-shell:fullscreen .workspace-title {
+  margin-top: 7px;
+}
+.app-shell:fullscreen .workspace-grid {
+  min-height: 0;
+}
+.app-shell:fullscreen .global-error {
+  margin: 5px;
+}
+.app-shell:fullscreen .help-drawer {
+  height: 100%;
+}
+@media (max-width: 1100px) {
+  .workspace-grid {
+    grid-template-columns: 180px minmax(250px, 1fr) 280px;
+  }
+}
+@media (max-width: 800px) {
+  .workspace-grid {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+  .editor-status > div {
+    gap: 9px;
+  }
+  .app-shell:fullscreen .workspace {
+    overflow: auto;
+  }
+  .app-shell:fullscreen .workspace-grid {
+    min-height: 600px;
+  }
+  .app-shell:fullscreen .workspace-header-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .fullscreen-button span {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .workspace-grid {
+    grid-template-columns: 110px minmax(0, 1fr);
+  }
+  .editor-status > div span:nth-child(2),
+  .editor-status > div span:nth-child(3) {
+    display: none;
+  }
+  .code-editor {
+    font-size: 13px;
+  }
+  .workspace-header-actions {
+    gap: 6px;
+  }
+  .fullscreen-button {
+    padding: 10px;
+  }
+  .app-shell:fullscreen .workspace-header {
+    padding: 10px;
+  }
+  .app-shell:fullscreen .workspace-header-actions {
+    justify-content: flex-end;
+  }
+}
+@media (min-width: 801px) {
+  .workspace-grid {
+    grid-template-columns: 220px minmax(250px, 1fr) 7px var(
+        --lesson-width,
+        310px
+      );
+  }
+  .lesson-resize {
+    position: relative;
+    z-index: 2;
+    background: #30323b;
+    cursor: col-resize;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .lesson-resize span {
+    width: 2px;
+    height: 38px;
+    background: #747080;
+    border-radius: 2px;
+    opacity: 0.65;
+  }
+  .lesson-resize:hover,
+  .lesson-resize:focus-visible {
+    background: #7865a5;
+    outline: none;
+  }
+  .lesson-resize:hover span,
+  .lesson-resize:focus-visible span {
+    background: #ddd3ff;
+    opacity: 1;
+  }
+  .lesson-panel {
+    border-left: 0;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .workspace-grid {
+    grid-template-columns: 180px minmax(250px, 1fr) 7px var(
+        --lesson-width,
+        310px
+      );
+  }
+}
+@media (max-width: 800px) {
+  .lesson-resize {
+    display: none;
+  }
+}
