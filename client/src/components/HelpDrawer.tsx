@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { ArrowLeft, CircleHelp, Send, Sparkles } from "lucide-react";
-import type { Message } from "../api";
+import type { Message, SelectedCode } from "../api";
 import { Spinner } from "./Shared";
 import ChatResponse from "./ChatResponse";
 type Props = {
@@ -10,6 +10,8 @@ type Props = {
   ask: (e: FormEvent) => Promise<void>;
   helpText: string;
   setHelpText: Dispatch<SetStateAction<string>>;
+  selectedCode: SelectedCode | null;
+  setSelectedCode: Dispatch<SetStateAction<SelectedCode | null>>;
 };
 
 export default function HelpDrawer({
@@ -19,9 +21,15 @@ export default function HelpDrawer({
   ask,
   helpText,
   setHelpText,
+  selectedCode,
+  setSelectedCode,
 }: Props) {
   const messagesRef = useRef<HTMLDivElement>(null);
+  const questionRef = useRef<HTMLTextAreaElement>(null);
   const followMessages = useRef(true);
+  useLayoutEffect(() => {
+    if (selectedCode) questionRef.current?.focus();
+  }, [selectedCode]);
   useLayoutEffect(() => {
     const container = messagesRef.current;
     if (container && followMessages.current) container.scrollTop = container.scrollHeight;
@@ -76,9 +84,14 @@ export default function HelpDrawer({
           ))}
         </div>
         <form className="chat-form" onSubmit={ask}>
+          {selectedCode && <div className="chat-selection">
+            <div><strong>Selected code</strong><span title={selectedCode.path}>{selectedCode.path}</span><button type="button" onClick={() => setSelectedCode(null)} aria-label="Remove selected code">×</button></div>
+            <pre>{selectedCode.code}</pre>
+          </div>}
           <label htmlFor="help-question">WHAT’S ON YOUR MIND?</label>
           <div>
             <textarea
+              ref={questionRef}
               id="help-question"
               value={helpText}
               onChange={(e) => setHelpText(e.target.value)}

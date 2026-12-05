@@ -15,7 +15,11 @@ export const setupSchema = z.object({
 export const stuckSchema = z.object({
   question: z.string().trim().max(2000).optional(),
   activeFilePath: z.string().trim().max(300).optional(),
+  selectedCode: z.string().max(12000).optional(),
   terminalOutput: z.string().max(10000).optional(),
+});
+export const guidanceRequestSchema = z.object({
+  stepIndex: z.number().int().nonnegative().optional(),
 });
 
 export const stepGuidanceSchema = z.object({

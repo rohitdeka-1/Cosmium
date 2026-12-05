@@ -101,16 +101,19 @@ export const generateProjectWalkthrough = async (projectId: string, userId: stri
 // Share an in-progress request so concurrent page loads do not start duplicate AI calls.
 const guidanceInProgress = new Map<string, Promise<unknown>>();
 
-export const generateStepGuidance = async (projectId: string, userId: string) => {
+export const generateStepGuidance = async (projectId: string, userId: string, requestedStepIndex?: number) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) throw new Error("Project not found");
   const plan = project.curriculumPlan as unknown as CurriculumPlan | null;
-  const step = plan?.steps?.[project.currentStepIndex];
+  const stepIndex = requestedStepIndex ?? project.currentStepIndex;
+  if (stepIndex > project.currentStepIndex) throw new Error("Current step not found");
+  const step = plan?.steps?.[stepIndex];
   if (!step) throw new Error("Current step not found");
   const saved = stepGuidanceSchema.safeParse((step as { guidance?: unknown }).guidance);
   if (saved.success) return saved.data;
+  if (stepIndex !== project.currentStepIndex || project.state === "COMPLETED") return null;
 
-  const key = `${projectId}:${project.currentStepIndex}:${JSON.stringify(step)}`;
+  const key = `${projectId}:${stepIndex}:${JSON.stringify(step)}`;
   const existingRequest = guidanceInProgress.get(key);
   if (existingRequest) return existingRequest;
 
@@ -127,12 +130,12 @@ export const generateStepGuidance = async (projectId: string, userId: string) =>
   };
   const response = await client.models.generateContent(request);
   const guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(response.text));
-  const stored = await saveStepGuidance(projectId, project.currentStepIndex, step, guide);
+  const stored = await saveStepGuidance(projectId, stepIndex, step, guide);
   if (stored) return stepGuidanceSchema.parse(stored);
   // Another request may have saved first, or the plan may have changed.
   const latest = await findOwnedProjectWithContext(projectId, userId);
   const latestPlan = latest?.curriculumPlan as unknown as CurriculumPlan | null;
-  const latestStep = latestPlan?.steps?.[project.currentStepIndex];
+  const latestStep = latestPlan?.steps?.[stepIndex];
   const latestGuide = stepGuidanceSchema.safeParse((latestStep as { guidance?: unknown } | undefined)?.guidance);
   if (latestGuide.success) return latestGuide.data;
   throw new Error("Learning plan changed while preparing guidance; please retry");
@@ -265,7 +268,7 @@ export const streamStuckHelp = async (
   await createChatMessage({
     projectId,
     role: MessageRole.USER,
-    content: userQuestion,
+    content: input.selectedCode ? `${userQuestion}\n\nSelected code from ${input.activeFilePath || "the editor"}:\n${input.selectedCode}` : userQuestion,
     stepIndex: project.currentStepIndex,
   });
 
@@ -275,6 +278,7 @@ export const streamStuckHelp = async (
     curriculumPlan: project.curriculumPlan as unknown as CurriculumPlan | null,
     files: project.files,
     activeFilePath: input.activeFilePath,
+    selectedCode: input.selectedCode,
     terminalOutput: input.terminalOutput,
     question: userQuestion,
     recentMessages: project.messages.map((m) => ({

@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   BookOpen,
   Check,
@@ -26,7 +26,7 @@ type Props = {
 export default function LessonPanel({
   project,
   steps,
-  step,
+  step: currentStep,
   files,
   selectFile,
   token,
@@ -36,8 +36,19 @@ export default function LessonPanel({
   loading,
   nextStep,
 }: Props) {
+  const openHelp = useCallback(() => setHelpOpen(true), [setHelpOpen]);
+  const [reviewIndex, setReviewIndex] = useState<number | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const stepIndex = reviewIndex ?? project.currentStepIndex;
+  const reviewing = reviewIndex !== null;
+  const step = reviewing ? steps[stepIndex] : currentStep;
+  function showStep(index: number | null) {
+    setReviewIndex(index);
+    setHintOpen(false);
+    panelRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+  }
   return (
-    <aside className="lesson-panel">
+    <aside className="lesson-panel" ref={panelRef}>
       <div className="lesson-top">
         <span>YOUR LEARNING PATH</span>
         <BookOpen size={16} />
@@ -58,7 +69,7 @@ export default function LessonPanel({
           }}
         />
       </div>
-      {project.state === "COMPLETED" ? (
+      {project.state === "COMPLETED" && !reviewing ? (
         <div className="complete-card">
           <CheckCircle2 size={30} />
           <h2>Look what you built.</h2>
@@ -70,10 +81,10 @@ export default function LessonPanel({
       ) : step ? (
         <div className="lesson-content">
           <div className="step-tag">
-            <span /> CURRENT STEP
+            <span /> {reviewing ? "REVIEWING STEP" : "CURRENT STEP"}
           </div>
           <div className="step-number">
-            STEP {String(project.currentStepIndex + 1).padStart(2, "0")}{" "}
+            STEP {String(stepIndex + 1).padStart(2, "0")}{" "}
             <span> / {String(steps.length).padStart(2, "0")}</span>
           </div>
           <h2>{step.title}</h2>
@@ -92,12 +103,12 @@ export default function LessonPanel({
             </div>
           )}
           <StepGuide
-            key={`${project.id}:${project.currentStepIndex}`}
+            key={`${project.id}:${stepIndex}`}
             projectId={project.id}
-            stepIndex={project.currentStepIndex}
+            stepIndex={stepIndex}
             token={token}
             initialGuide={step.guidance}
-            openHelp={() => setHelpOpen(true)}
+            openHelp={openHelp}
           />
           <div className="outcome">
             <span>
@@ -114,7 +125,11 @@ export default function LessonPanel({
               {hintOpen && <p>{step.hint}</p>}
             </div>
           )}
-          <button
+          {reviewing ? (
+            <button className="review-return" onClick={() => showStep(null)}>
+              {project.state === "COMPLETED" ? "Back to overview" : "Back to current step"}
+            </button>
+          ) : <><button
             className="primary next-button"
             disabled={loading}
             onClick={() => void nextStep()}
@@ -131,7 +146,7 @@ export default function LessonPanel({
           <p className="step-footnote">
             Mark complete when you feel ready. Your code is not checked
             automatically.
-          </p>
+          </p></> }
         </div>
       ) : (
         <div className="lesson-content">
@@ -139,10 +154,14 @@ export default function LessonPanel({
         </div>
       )}
       <div className="lesson-list">
-        <span>THE PATH AHEAD</span>
+        <span>YOUR LEARNING PATH</span>
         {steps.map((s, i) => (
-          <div
-            className={i === project.currentStepIndex ? "current" : ""}
+          <button
+            type="button"
+            className={i === stepIndex && (project.state !== "COMPLETED" || reviewing) ? "current" : ""}
+            disabled={i > project.currentStepIndex && project.state !== "COMPLETED"}
+            aria-current={i === stepIndex && (project.state !== "COMPLETED" || reviewing) ? "step" : undefined}
+            onClick={() => showStep(i === project.currentStepIndex && project.state !== "COMPLETED" ? null : i)}
             key={i}
           >
             <span>
@@ -153,7 +172,7 @@ export default function LessonPanel({
               )}
             </span>
             <p>{s.title}</p>
-          </div>
+          </button>
         ))}
       </div>
     </aside>

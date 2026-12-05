@@ -21,7 +21,7 @@ import FileExplorer from "./FileExplorer";
 import LessonPanel from "./LessonPanel";
 import EditorTabs from "./EditorTabs";
 import HelpDrawer from "./HelpDrawer";
-import type { FileEntry, Message, Project, Step } from "../api";
+import type { FileEntry, Message, Project, SelectedCode, Step } from "../api";
 type Props = {
   project: Project;
   goHome: () => Promise<void>;
@@ -39,6 +39,9 @@ type Props = {
   ask: (event: FormEvent) => Promise<void>;
   helpText: string;
   setHelpText: Dispatch<SetStateAction<string>>;
+  selectedCode: SelectedCode | null;
+  setSelectedCode: Dispatch<SetStateAction<SelectedCode | null>>;
+  askAboutSelection: (path: string, code: string) => void;
   workspaceGridRef: RefObject<HTMLDivElement | null>;
   lessonWidth: number;
   setFiles: Dispatch<SetStateAction<FileEntry[]>>;
@@ -77,6 +80,9 @@ export default function WorkspacePage({
   ask,
   helpText,
   setHelpText,
+  selectedCode,
+  setSelectedCode,
+  askAboutSelection,
   workspaceGridRef,
   lessonWidth,
   setFiles,
@@ -188,7 +194,7 @@ export default function WorkspacePage({
                 if (!file) return null;
                 return (
                   <div className="editor-code-pane" key={path} hidden={path !== activePath}>
-                    <CodeEditor path={path} value={path === activePath ? draft : file.content} onChange={edit} />
+                    <CodeEditor path={path} value={path === activePath ? draft : file.content} onChange={edit} onAskSelection={askAboutSelection} />
                   </div>
                 );
               })}
@@ -230,8 +236,9 @@ export default function WorkspacePage({
           <span />
         </div>
         {helpOpen ? (
-          <HelpDrawer setHelpOpen={setHelpOpen} messages={messages} asking={asking} ask={ask} helpText={helpText} setHelpText={setHelpText} />
+          <HelpDrawer setHelpOpen={setHelpOpen} messages={messages} asking={asking} ask={ask} helpText={helpText} setHelpText={setHelpText} selectedCode={selectedCode} setSelectedCode={setSelectedCode} />
         ) : <LessonPanel
+          key={project.id}
           project={project}
           steps={steps}
           step={step}

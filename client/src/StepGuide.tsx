@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -15,7 +15,7 @@ type Props = {
   openHelp: () => void;
   initialGuide?: StepGuidance;
 };
-export default function StepGuide({
+function StepGuide({
   projectId,
   stepIndex,
   token,
@@ -36,7 +36,7 @@ export default function StepGuide({
     setGuide(null);
     setError("");
     setLoading(true);
-    api<StepGuidance>(`/projects/${projectId}/ai/guidance`, token, "POST", {})
+    api<StepGuidance | null>(`/projects/${projectId}/ai/guidance`, token, "POST", { stepIndex })
       .then((data) => {
         if (current) setGuide(data);
       })
@@ -71,7 +71,7 @@ export default function StepGuide({
         <button onClick={openHelp}>Ask your mentor</button>
       </div>
     );
-  if (!guide) return null;
+  if (!guide) return <p className="guide-unavailable">No detailed guide was saved for this step. The original instructions are shown above.</p>;
   return (
     <div className="step-guide">
       <section className="guide-intro">
@@ -133,3 +133,5 @@ export default function StepGuide({
     </div>
   );
 }
+
+export default memo(StepGuide);

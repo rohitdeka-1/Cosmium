@@ -59,6 +59,9 @@ export function useAppController() {
     setMessages,
     asking,
     ask,
+    selectedCode,
+    setSelectedCode,
+    askAboutSelection,
   } = useProjectHelp(project, token, activePath, flush, setError);
   const refreshProjects = useCallback(async () => {
     if (!token) return;
@@ -110,6 +113,7 @@ export function useAppController() {
     }
   }
   function loadWorkspace(p: Project) {
+    setSelectedCode(null);
     setProject(p);
     loadFiles(p.files || []);
     setMessages(
@@ -277,6 +281,9 @@ export function useAppController() {
     messages,
     asking,
     ask,
+    selectedCode,
+    setSelectedCode,
+    askAboutSelection,
     hintOpen,
     setHintOpen,
     sidebarOpen,

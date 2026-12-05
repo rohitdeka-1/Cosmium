@@ -1,4 +1,4 @@
-import { isValidElement, useState, type ReactNode } from "react";
+import { isValidElement, memo, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -33,7 +33,7 @@ function CodeBlock({ children }: { children?: ReactNode }) {
   );
 }
 
-export default function ChatResponse({ content }: { content: string }) {
+function ChatResponse({ content }: { content: string }) {
   return (
     <div className="chat-response">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ pre: ({ children }) => <CodeBlock>{children}</CodeBlock> }}>
@@ -42,3 +42,5 @@ export default function ChatResponse({ content }: { content: string }) {
     </div>
   );
 }
+
+export default memo(ChatResponse);

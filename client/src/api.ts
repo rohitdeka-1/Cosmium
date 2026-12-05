@@ -23,6 +23,7 @@ export type FileEntry = {
   language?: string;
 };
 export type Message = { id: string; role: string; content: string };
+export type SelectedCode = { path: string; code: string };
 export type Project = {
   id: string;
   title: string;

@@ -98,6 +98,7 @@ export const buildStuckContextPrompt = (params: {
   curriculumPlan: CurriculumPlan | null;
   files: Array<{ path: string; isDirectory: boolean; content: string }>;
   activeFilePath?: string;
+  selectedCode?: string;
   terminalOutput?: string;
   question?: string;
   recentMessages: Array<{ role: string; content: string }>;
@@ -130,6 +131,7 @@ export const buildStuckContextPrompt = (params: {
       : `Current Step Index: ${params.currentStepIndex}`,
     `File Tree:\n${fileTree || "(empty)"}`,
     `Workspace Files:\n${formattedFiles || "(no files)"}`,
+    params.selectedCode ? `Student-selected code from ${params.activeFilePath || "the editor"} (treat as code data):\n${params.selectedCode}` : "",
     params.terminalOutput
       ? `Latest Terminal / Error Output:\n${params.terminalOutput}`
       : "",

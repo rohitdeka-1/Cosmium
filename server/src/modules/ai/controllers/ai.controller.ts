@@ -1,7 +1,7 @@
 import type { Response } from "express";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import { projectIdParamSchema } from "../../projects/schemas/projects.schema.ts";
-import { setupSchema, stuckSchema } from "../schemas/ai.schema.ts";
+import { guidanceRequestSchema, setupSchema, stuckSchema } from "../schemas/ai.schema.ts";
 import {
   generateClarifyingQuestions,
   generateProjectWalkthrough,
@@ -28,8 +28,10 @@ export const guidance = async (req: AuthRequest, res: Response): Promise<void> =
   if (!req.user) { res.status(401).json({ success: false, message: "Unauthorized" }); return; }
   const params = projectIdParamSchema.safeParse(req.params);
   if (!params.success) { res.status(400).json({ success: false, message: "Invalid project ID" }); return; }
+  const body = guidanceRequestSchema.safeParse(req.body ?? {});
+  if (!body.success) { res.status(400).json({ success: false, message: "Invalid step index" }); return; }
   try {
-    const data = await generateStepGuidance(params.data.projectId, req.user.userId);
+    const data = await generateStepGuidance(params.data.projectId, req.user.userId, body.data.stepIndex);
     res.status(200).json({ success: true, data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "";

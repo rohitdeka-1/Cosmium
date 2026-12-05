@@ -226,3 +226,5 @@
   font-weight: 700;
   padding: 10px 10px 0 0;
 }
+
+.guide-unavailable { margin-top: 20px; color: #a9aaba; font-size: 13px; line-height: 1.5; }

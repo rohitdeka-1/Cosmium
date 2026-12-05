@@ -28,5 +28,6 @@ export interface SetupGeneratedPayload {
 export interface StuckRequestDTO {
   question?: string;
   activeFilePath?: string;
+  selectedCode?: string;
   terminalOutput?: string;
 }

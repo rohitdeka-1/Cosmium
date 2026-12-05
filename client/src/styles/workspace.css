@@ -4,6 +4,11 @@
   flex-direction: column;
   min-height: 0;
 }
+.workspace-loading {
+  padding: 28px;
+  color: #a9aaba;
+  font-size: 14px;
+}
 .workspace-header {
   display: flex;
   justify-content: space-between;
@@ -465,15 +470,19 @@
 .lesson-list > span {
   margin-bottom: 15px;
 }
-.lesson-list > div {
+.lesson-list > button {
   display: flex;
   align-items: center;
   gap: 10px;
   color: #777d8c;
   margin: 13px 0;
   font-size: 12px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: transparent;
 }
-.lesson-list > div > span {
+.lesson-list > button > span {
   display: grid;
   place-items: center;
   width: 20px;
@@ -634,6 +643,16 @@
   padding: 20px 24px 25px;
   border-top: 1px solid #30333d;
 }
+.chat-form .chat-selection {
+  margin: 0 0 12px;
+  border: 1px solid #4c435f;
+  border-radius: 8px;
+  background: #1e1c29;
+}
+.chat-selection > div { display: flex; align-items: center; gap: 8px; padding: 8px 10px; font-size: 11px; color: #cbbced; }
+.chat-selection > div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a9a6b7; }
+.chat-form .chat-selection button { position: static; width: 22px; height: 22px; margin-left: auto; background: transparent; color: #bcb9c9; font-size: 17px; }
+.chat-selection pre { max-height: 100px; overflow: auto; margin: 0; padding: 0 10px 10px; color: #d6c4a8; white-space: pre; font: 11px/1.5 "SFMono-Regular", Consolas, monospace; scrollbar-width: thin; scrollbar-color: #605a70 transparent; }
 .chat-form label {
   font-size: 10px;
   color: #9295a3;
@@ -679,3 +698,7 @@
 .mobile-close {
   display: none;
 }
+
+.lesson-list > button:not(:disabled):hover { color: #eee7ff; }
+.lesson-list > button:disabled { opacity: 0.65; }
+.review-return { width: 100%; margin-top: 25px; padding: 10px; border: 1px solid #665582; border-radius: 8px; color: #ddd2fb; background: #302a3e; }

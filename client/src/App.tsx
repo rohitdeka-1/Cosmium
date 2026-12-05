@@ -1,13 +1,14 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { ChevronRight, Menu, PanelLeftOpen, X } from "lucide-react";
 import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
 import ClarifyPage from "./components/ClarifyPage";
-import WorkspacePage from "./components/WorkspacePage";
 import { initials } from "./components/Shared";
 import ProjectWalkthrough from "./ProjectWalkthrough";
 import { useAppController } from "./hooks/useAppController";
+
+const WorkspacePage = lazy(() => import("./components/WorkspacePage"));
 
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -42,6 +43,9 @@ export default function App() {
     messages,
     asking,
     ask,
+    selectedCode,
+    setSelectedCode,
+    askAboutSelection,
     hintOpen,
     setHintOpen,
     sidebarOpen,
@@ -179,6 +183,7 @@ export default function App() {
           />
         )}
         {view === "workspace" && project && (
+          <Suspense fallback={<div className="workspace-loading" role="status">Opening workspace…</div>}>
           <WorkspacePage
             project={project}
             goHome={goHome}
@@ -196,6 +201,9 @@ export default function App() {
             ask={ask}
             helpText={helpText}
             setHelpText={setHelpText}
+            selectedCode={selectedCode}
+            setSelectedCode={setSelectedCode}
+            askAboutSelection={askAboutSelection}
             workspaceGridRef={workspaceGridRef}
             lessonWidth={lessonWidth}
             setFiles={setFiles}
@@ -216,6 +224,7 @@ export default function App() {
             loading={loading}
             nextStep={nextStep}
           />
+          </Suspense>
         )}
       </main>
     </div>

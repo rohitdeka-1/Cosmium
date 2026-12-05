@@ -11,7 +11,7 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { json } from "@codemirror/lang-json";
 
-type Props = { path: string; value: string; onChange: (value: string) => void };
+type Props = { path: string; value: string; onChange: (value: string) => void; onAskSelection: (path: string, code: string) => void };
 
 const editorHighlight = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.modifier], color: "#c99ddc" },
@@ -38,12 +38,13 @@ function languageFor(path: string) {
   }
 }
 
-export default function CodeEditor({ path, value, onChange }: Props) {
+export default function CodeEditor({ path, value, onChange, onAskSelection }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
+  const [selected, setSelected] = useState("");
 
   useEffect(() => {
     if (!container.current) return;
@@ -64,6 +65,8 @@ export default function CodeEditor({ path, value, onChange }: Props) {
               onChangeRef.current(update.state.doc.toString());
             }
             if (update.selectionSet || update.docChanged) {
+              const selection = update.state.selection.main;
+              setSelected(selection.empty ? "" : update.state.sliceDoc(selection.from, selection.to));
               const position = update.state.selection.main.head;
               const line = update.state.doc.lineAt(position);
               setCursor({ line: line.number, column: position - line.from + 1 });
@@ -88,7 +91,10 @@ export default function CodeEditor({ path, value, onChange }: Props) {
   const language = path.split(".").pop()?.toLowerCase() || "text";
   return (
     <>
-      <div className="code-editor" ref={container} />
+      <div className="code-editor-area">
+        <div className="code-editor" ref={container} />
+        {selected && <button type="button" className="ask-selection" onMouseDown={(event) => event.preventDefault()} onClick={() => onAskSelection(path, selected)}>✳ Ask about selection</button>}
+      </div>
       <div className="editor-status">
         <span>✳ &nbsp; COSMIUM WORKSPACE</span>
         <div><span>Ln {cursor.line}, Col {cursor.column}</span><span>Spaces: 2</span><span>UTF-8</span><span>{language.toUpperCase()}</span></div>
