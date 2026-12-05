@@ -1,6 +1,15 @@
 import type { Request, Response } from "express"
-import { loginSchema, registerSchema } from "../schemas/auth.schema.ts"
-import { getCurrentUser, InvalidCredentialsError, loginUser, registerUser, UserAlreadyExistsError } from "../services/auth.services.ts";
+import { loginSchema, refreshTokenSchema, registerSchema } from "../schemas/auth.schema.ts"
+import {
+    getCurrentUser,
+    InvalidCredentialsError,
+    loginUser,
+    logoutUser,
+    refreshUserToken,
+    registerUser,
+    SessionExpiredError,
+    UserAlreadyExistsError,
+} from "../services/auth.services.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -94,8 +103,68 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
         const message = err instanceof Error ? err.message : "User not found";
 
         res.status(404).json({
-            success: true,
+            success: false,
             message,
         })
     }
 }
+
+export const refresh = async (req: Request, res: Response): Promise<void> => {
+    const parsed = refreshTokenSchema.safeParse(req.body);
+    if (!parsed.success) {
+        res.status(400).json({
+            success: false,
+            message: "Validation failed",
+            errors: parsed.error.flatten().fieldErrors,
+        });
+        return;
+    }
+
+    try {
+        const result = await refreshUserToken(parsed.data.refreshToken);
+        res.status(200).json({
+            success: true,
+            message: "Token refreshed successfully",
+            data: result,
+        });
+    } catch (err) {
+        if (err instanceof SessionExpiredError) {
+            res.status(401).json({
+                success: false,
+                code: "SESSION_EXPIRED",
+                logout: true,
+                message: err.message,
+            });
+            return;
+        }
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
+    }
+};
+
+export const logout = async (req: AuthRequest, res: Response): Promise<void> => {
+    if (!req.user) {
+        res.status(401).json({
+            success: false,
+            message: "Unauthorized",
+        });
+        return;
+    }
+
+    try {
+        await logoutUser(req.user.userId);
+        res.status(200).json({
+            success: true,
+            message: "Logged out successfully",
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({
+            success: false,
+            message: "Internal server error",
+        });
+    }
+};

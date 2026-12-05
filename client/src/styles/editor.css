@@ -54,22 +54,67 @@
 .editor {
   background: #1b1d23;
 }
-.editor-tab {
+.editor-tabs {
+  display: flex;
+  flex: none;
   height: 42px;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #605a70 #25272f;
   background: #25272f;
   border-bottom: 1px solid #363842;
-  padding: 0 16px;
-  align-self: stretch;
+}
+.editor-tab {
+  position: relative;
+  flex: none;
+  height: 100%;
+  gap: 0;
+  padding: 0 8px 0 0;
+  border: 0;
+  border-right: 1px solid #363842;
+  color: #a3a6b2;
+}
+.editor-tab.active {
+  background: #1b1d23;
   color: #e3e2ea;
 }
-.editor-tab:before {
+.editor-tab.active:before {
   content: "";
   position: absolute;
-  align-self: flex-start;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  width: 130px;
   background: #b7a3f5;
 }
+.editor-tab-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 200px;
+  height: 100%;
+  padding: 0 10px 0 14px;
+  color: inherit;
+  background: transparent;
+}
+.editor-tab-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.editor-tab-select svg { flex: none; }
+.editor-tab-close {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border-radius: 4px;
+  color: #9293a0;
+  background: transparent;
+}
+.editor-tab-close:hover { background: #454553; color: #fff; }
 .editor-breadcrumb {
   background: #1b1d23;
   height: 36px;
@@ -90,6 +135,41 @@
     monospace;
   font-variant-ligatures: none;
 }
+.editor-code-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.editor-code-pane[hidden] {
+  display: none;
+}
+.code-editor .cm-editor {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  color: #d9dce7;
+}
+.code-editor .cm-editor.cm-focused { outline: none; }
+.code-editor .cm-scroller {
+  overflow: auto;
+  font: inherit;
+  scrollbar-width: none;
+}
+.code-editor .cm-scroller::-webkit-scrollbar { display: none; }
+.code-editor .cm-content { padding: 12px 0; caret-color: #f4f3ff; }
+.code-editor .cm-line { padding: 0 18px; }
+.code-editor .cm-gutters {
+  background: #1b1d23;
+  color: #777d8a;
+  border-right: 1px solid #292c34;
+  padding: 12px 0;
+}
+.code-editor .cm-lineNumbers .cm-gutterElement { padding: 0 14px 0 18px; min-width: 52px; }
+.code-editor .cm-activeLineGutter { background: #242630; color: #ececf1; }
+.code-editor .cm-activeLine { background: #ffffff08; }
+.code-editor .cm-selectionBackground, .code-editor .cm-focused .cm-selectionBackground { background: #7564a766 !important; }
+.code-editor .cm-cursor { border-left-color: #f4f3ff; }
 .code-gutter {
   flex: none;
   overflow: hidden;
@@ -132,8 +212,12 @@
 .code-highlight {
   pointer-events: none;
   color: #d9dce7;
+}
+.code-input,
+.code-highlight {
   scrollbar-width: none;
 }
+.code-input::-webkit-scrollbar,
 .code-highlight::-webkit-scrollbar {
   display: none;
 }
@@ -276,11 +360,33 @@
   }
 }
 @media (min-width: 801px) {
+  .workspace-main {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+  }
+  .workspace-main > .topbar,
+  .workspace-main > .global-error {
+    flex: none;
+  }
+  .workspace-main > .workspace {
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
   .workspace-grid {
-    grid-template-columns: 220px minmax(250px, 1fr) 7px var(
-        --lesson-width,
-        310px
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: 220px minmax(250px, 1fr) 7px min(
+        var(--lesson-width, 310px),
+        max(260px, calc(100% - 477px))
       );
+  }
+  .workspace-grid > .explorer,
+  .workspace-grid > .editor,
+  .workspace-grid > .lesson-panel {
+    min-height: 0;
   }
   .lesson-resize {
     position: relative;
@@ -315,9 +421,9 @@
 }
 @media (min-width: 801px) and (max-width: 1100px) {
   .workspace-grid {
-    grid-template-columns: 180px minmax(250px, 1fr) 7px var(
-        --lesson-width,
-        310px
+    grid-template-columns: 180px minmax(250px, 1fr) 7px min(
+        var(--lesson-width, 310px),
+        max(260px, calc(100% - 437px))
       );
   }
 }

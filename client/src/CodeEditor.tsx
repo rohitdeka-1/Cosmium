@@ -1,157 +1,97 @@
-import {
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type UIEvent,
-} from "react";
+import { useEffect, useRef, useState } from "react";
+import { EditorState, Transaction } from "@codemirror/state";
+import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { HighlightStyle, indentOnInput, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
+import { searchKeymap } from "@codemirror/search";
+import { javascript } from "@codemirror/lang-javascript";
+import { python } from "@codemirror/lang-python";
+import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
+import { json } from "@codemirror/lang-json";
 
 type Props = { path: string; value: string; onChange: (value: string) => void };
 
-// Tokenize the visible text without inserting HTML into the document.
-function highlight(source: string) {
-  const token =
-    /(\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|#[^\n]*|<!--(?:[\s\S]*?-->|[\s\S]*$)|(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\b(?:const|let|var|function|return|import|export|from|default|class|extends|new|if|else|for|while|async|await|try|catch|throw|interface|type|public|private|def|self|None|True|False|in|and|or|not|return|const|true|false|null|undefined)\b|\b\d+(?:\.\d+)?\b)/g;
-  const output: React.ReactNode[] = [];
-  let end = 0;
-  let match: RegExpExecArray | null;
-  while ((match = token.exec(source))) {
-    if (match.index > end) output.push(source.slice(end, match.index));
-    const value = match[0];
-    const kind =
-      value.startsWith("//") ||
-      value.startsWith("/*") ||
-      value.startsWith("#") ||
-      value.startsWith("<!--")
-        ? "comment"
-        : /^["'`]/.test(value)
-          ? "string"
-          : /^\d/.test(value)
-            ? "number"
-            : "keyword";
-    output.push(
-      <span className={`code-${kind}`} key={match.index}>
-        {value}
-      </span>,
-    );
-    end = token.lastIndex;
+const editorHighlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.modifier], color: "#c99ddc" },
+  { tag: [tags.string, tags.special(tags.string)], color: "#d5ad88" },
+  { tag: [tags.comment, tags.docComment], color: "#91a68a" },
+  { tag: [tags.number, tags.bool, tags.null], color: "#b3d4a5" },
+  { tag: [tags.typeName, tags.className], color: "#8ccfc9" },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: "#a9bff0" },
+  { tag: [tags.variableName, tags.propertyName], color: "#d9dce7" },
+  { tag: [tags.operator, tags.punctuation], color: "#bfc2ce" },
+  { tag: tags.invalid, color: "#ff9393" },
+]);
+
+function languageFor(path: string) {
+  const extension = path.split(".").pop()?.toLowerCase();
+  switch (extension) {
+    case "ts": case "tsx": return javascript({ typescript: true, jsx: extension === "tsx" });
+    case "js": case "jsx": case "mjs": case "cjs": return javascript({ jsx: extension === "jsx" });
+    case "py": return python();
+    case "html": return html();
+    case "css": return css();
+    case "json": return json();
+    default: return [];
   }
-  output.push(source.slice(end));
-  return output;
 }
 
 export default function CodeEditor({ path, value, onChange }: Props) {
-  const input = useRef<HTMLTextAreaElement>(null);
-  const mirror = useRef<HTMLPreElement>(null);
-  const gutter = useRef<HTMLDivElement>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const editor = useRef<EditorView | null>(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
-  const [selection, setSelection] = useState<number | null>(null);
-  useLayoutEffect(() => {
-    if (selection !== null && input.current) {
-      input.current.selectionStart = selection;
-      input.current.selectionEnd = selection;
-      setSelection(null);
-      updateCursor();
-    }
-  }, [value, selection]);
-  useLayoutEffect(() => {
-    setCursor({ line: 1, column: 1 });
-    if (input.current) {
-      input.current.scrollTop = 0;
-      input.current.scrollLeft = 0;
-    }
-    if (mirror.current) {
-      mirror.current.scrollTop = 0;
-      mirror.current.scrollLeft = 0;
-    }
-    if (gutter.current) gutter.current.scrollTop = 0;
-  }, [path]);
-  function updateCursor() {
-    const element = input.current;
-    if (!element) return;
-    const before = element.value.slice(0, element.selectionStart).split("\n");
-    setCursor({
-      line: before.length,
-      column: before[before.length - 1].length + 1,
+
+  useEffect(() => {
+    if (!container.current) return;
+    const view = new EditorView({
+      parent: container.current,
+      state: EditorState.create({
+        doc: value,
+        extensions: [
+          EditorState.allowMultipleSelections.of(true),
+          EditorState.tabSize.of(2),
+          EditorView.contentAttributes.of({ "aria-label": `Edit ${path}`, spellcheck: "false" }),
+          lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(),
+          history(), indentOnInput(), syntaxHighlighting(editorHighlight),
+          languageFor(path),
+          keymap.of([...searchKeymap, ...historyKeymap, indentWithTab, ...defaultKeymap]),
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged && !update.transactions.some((transaction) => transaction.annotation(Transaction.remote))) {
+              onChangeRef.current(update.state.doc.toString());
+            }
+            if (update.selectionSet || update.docChanged) {
+              const position = update.state.selection.main.head;
+              const line = update.state.doc.lineAt(position);
+              setCursor({ line: line.number, column: position - line.from + 1 });
+            }
+          }),
+        ],
+      }),
     });
-  }
-  function scroll(e: UIEvent<HTMLTextAreaElement>) {
-    if (mirror.current) {
-      mirror.current.scrollTop = e.currentTarget.scrollTop;
-      mirror.current.scrollLeft = e.currentTarget.scrollLeft;
+    editor.current = view;
+    return () => { editor.current = null; view.destroy(); };
+    // Each editor is mounted for one file; value changes are synchronized below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path]);
+
+  useEffect(() => {
+    const view = editor.current;
+    if (view && view.state.doc.toString() !== value) {
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value }, annotations: [Transaction.remote.of(true), Transaction.addToHistory.of(false)] });
     }
-    if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop;
-  }
-  function keyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key !== "Tab" && e.key !== "Enter") return;
-    const start = e.currentTarget.selectionStart,
-      end = e.currentTarget.selectionEnd;
-    if (e.key === "Tab") {
-      if (e.shiftKey) return;
-      e.preventDefault();
-      onChange(value.slice(0, start) + "  " + value.slice(end));
-      setSelection(start + 2);
-    } else {
-      const line = value.slice(0, start).split("\n").pop() || "";
-      const indent = line.match(/^\s*/)?.[0] || "";
-      if (!indent) return;
-      e.preventDefault();
-      onChange(value.slice(0, start) + "\n" + indent + value.slice(end));
-      setSelection(start + indent.length + 1);
-    }
-  }
+  }, [value]);
+
   const language = path.split(".").pop()?.toLowerCase() || "text";
   return (
     <>
-      <div className="code-editor">
-        <div className="code-gutter" ref={gutter} aria-hidden="true">
-          {value.split("\n").map((_, i) => (
-            <div
-              key={i}
-              className={i + 1 === cursor.line ? "current-line-number" : ""}
-            >
-              {i + 1}
-            </div>
-          ))}
-        </div>
-        <div className="code-input-wrap">
-          <pre ref={mirror} className="code-highlight" aria-hidden="true">
-            <code>
-              {highlight(value)}
-              {"\n"}
-            </code>
-          </pre>
-          <textarea
-            ref={input}
-            className="code-input"
-            aria-label={`Edit ${path}`}
-            value={value}
-            onChange={(e) => {
-              onChange(e.target.value);
-              updateCursor();
-            }}
-            onScroll={scroll}
-            onKeyDown={keyDown}
-            onClick={updateCursor}
-            onKeyUp={updateCursor}
-            onSelect={updateCursor}
-            spellCheck={false}
-            autoCapitalize="off"
-            autoCorrect="off"
-            wrap="off"
-          />
-        </div>
-      </div>
+      <div className="code-editor" ref={container} />
       <div className="editor-status">
         <span>✳ &nbsp; COSMIUM WORKSPACE</span>
-        <div>
-          <span>
-            Ln {cursor.line}, Col {cursor.column}
-          </span>
-          <span>Spaces: 2</span>
-          <span>UTF-8</span>
-          <span>{language.toUpperCase()}</span>
-        </div>
+        <div><span>Ln {cursor.line}, Col {cursor.column}</span><span>Spaces: 2</span><span>UTF-8</span><span>{language.toUpperCase()}</span></div>
       </div>
     </>
   );

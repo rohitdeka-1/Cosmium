@@ -10,6 +10,7 @@ export function useWorkspaceFiles(
 ) {
   const [files, setFiles] = useState<FileEntry[]>([]);
   const [activePath, setActivePath] = useState("");
+  const [openPaths, setOpenPaths] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
   const [saveState, setSaveState] = useState<"saved" | "saving" | "unsaved">(
     "saved",
@@ -18,12 +19,20 @@ export function useWorkspaceFiles(
   const latestDraft = useRef("");
   const savedDraft = useRef("");
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const activePathRef = useRef("");
+  const filesRef = useRef<FileEntry[]>([]);
+  const transition = useRef(0);
+  filesRef.current = files;
 
   function loadFiles(nextFiles: FileEntry[]) {
     const firstFile = nextFiles.find((file) => !file.isDirectory);
     const content = firstFile?.content || "";
+    transition.current++;
+    filesRef.current = nextFiles;
     setFiles(nextFiles);
     setActivePath(firstFile?.path || "");
+    activePathRef.current = firstFile?.path || "";
+    setOpenPaths(firstFile ? [firstFile.path] : []);
     setDraft(content);
     latestDraft.current = content;
     savedDraft.current = content;
@@ -44,10 +53,13 @@ export function useWorkspaceFiles(
     saveQueue.current = operation;
     operation
       .then(() => {
-        if (activePath === path) {
+        if (activePathRef.current === path) {
           savedDraft.current = content;
           setSaveState(latestDraft.current === content ? "saved" : "unsaved");
         }
+        filesRef.current = filesRef.current.map((f) =>
+          f.path === path ? { ...f, content } : f,
+        );
         setFiles((prev) =>
           prev.map((f) => (f.path === path ? { ...f, content } : f)),
         );
@@ -65,7 +77,8 @@ export function useWorkspaceFiles(
     if (saveTimer.current) clearTimeout(saveTimer.current);
     const path = activePath;
     saveTimer.current = setTimeout(() => {
-      void queueSave(path, value);
+      saveTimer.current = null;
+      void queueSave(path, value).catch(() => {});
     }, 800);
   }
   async function flush() {
@@ -73,21 +86,58 @@ export function useWorkspaceFiles(
       clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
-    if (activePath && latestDraft.current !== savedDraft.current)
-      await queueSave(activePath, latestDraft.current);
-    else await saveQueue.current;
+    if (latestDraft.current === savedDraft.current) await saveQueue.current;
+    while (activePathRef.current && latestDraft.current !== savedDraft.current) {
+      await queueSave(activePathRef.current, latestDraft.current);
+    }
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
   }
   async function selectFile(file: FileEntry) {
-    if (file.isDirectory || file.path === activePath) return;
+    if (file.isDirectory) return;
+    const request = ++transition.current;
+    if (file.path === activePathRef.current) return;
     try {
       await flush();
-      setActivePath(file.path);
-      setDraft(file.content);
-      latestDraft.current = file.content;
-      savedDraft.current = file.content;
+      if (request !== transition.current) return;
+      const current = filesRef.current.find((f) => f.path === file.path);
+      if (!current || current.isDirectory) return;
+      setOpenPaths((paths) => paths.includes(current.path) ? paths : [...paths, current.path]);
+      activePathRef.current = current.path;
+      setActivePath(current.path);
+      setDraft(current.content);
+      latestDraft.current = current.content;
+      savedDraft.current = current.content;
       setSaveState("saved");
     } catch {
       /* keep current file open on failed save */
+    }
+  }
+
+  async function closeFile(path: string) {
+    const request = ++transition.current;
+    if (path !== activePathRef.current) {
+      setOpenPaths((paths) => paths.filter((item) => item !== path));
+      return;
+    }
+    try {
+      await flush();
+      if (request !== transition.current) return;
+      const index = openPaths.indexOf(path);
+      const remaining = openPaths.filter((item) => item !== path);
+      const nextPath = remaining[Math.min(index, remaining.length - 1)] || "";
+      const content = filesRef.current.find((f) => f.path === nextPath)?.content || "";
+      setOpenPaths(remaining);
+      activePathRef.current = nextPath;
+      setActivePath(nextPath);
+      setDraft(content);
+      latestDraft.current = content;
+      savedDraft.current = content;
+      setSaveState("saved");
+    } catch {
+      /* Keep the tab open if saving fails. */
     }
   }
 
@@ -95,6 +145,8 @@ export function useWorkspaceFiles(
     files,
     setFiles,
     activePath,
+    openPaths,
+    closeFile,
     draft,
     saveState,
     loadFiles,

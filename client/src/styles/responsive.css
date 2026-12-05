@@ -52,7 +52,7 @@
     place-items: center;
     position: fixed;
     z-index: 9;
-    top: 20px;
+    top: 9px;
     left: 15px;
     color: #d5cee6;
     background: #222332;
@@ -63,6 +63,9 @@
   .mobile-close {
     display: grid;
     margin-left: auto;
+  }
+  .sidebar-collapse {
+    display: none;
   }
   .sidebar-top {
     display: flex;
@@ -100,7 +103,7 @@
   }
   .workspace {
     height: auto;
-    min-height: calc(100vh - 69px);
+    min-height: calc(100vh - var(--topbar-height));
   }
   .workspace-header {
     padding: 20px;
@@ -116,10 +119,14 @@
     grid-template-columns: 150px minmax(0, 1fr);
     min-height: 600px;
   }
-  .lesson-panel {
+  .lesson-panel,
+  .help-drawer {
     grid-column: 1/-1;
     border-left: 0;
     border-top: 1px solid #2b2d38;
+  }
+  .help-drawer {
+    min-height: 500px;
   }
   .editor {
     min-height: 500px;

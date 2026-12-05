@@ -25,4 +25,10 @@ export type JWTUser = {
 export interface AuthResponse {
     user: safeUser;
     token: string;
+    refreshToken: string;
+}
+
+export interface RefreshResponse {
+    token: string;
+    refreshToken: string;
 }

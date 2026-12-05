@@ -31,9 +31,18 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
         next();
 
     } catch (err) {
+        if (err instanceof jwt.TokenExpiredError) {
+            res.status(401).json({
+                success: false,
+                code: "TOKEN_EXPIRED",
+                message: "Unauthorized: Token Expired"
+            })
+            return;
+        }
 
-        console.error(err)
         res.status(401).json({
+            success: false,
+            code: "INVALID_TOKEN",
             message: "Unauthorized: Invalid Token"
         })
         return;

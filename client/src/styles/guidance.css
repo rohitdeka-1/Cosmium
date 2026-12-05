@@ -148,9 +148,17 @@
     Consolas,
     monospace;
   color: #d6c4a8;
-  overflow: auto;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   margin: 9px 0 0;
+  padding-bottom: 6px;
   white-space: pre;
+}
+.guide-example pre:focus-visible {
+  outline: 2px solid #a99bd2;
+  outline-offset: 3px;
+  border-radius: 2px;
 }
 .guide-example p {
   font-size: 13px;

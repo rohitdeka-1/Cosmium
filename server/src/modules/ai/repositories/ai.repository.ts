@@ -6,6 +6,18 @@ import type {
   CurriculumPlan,
 } from "../../projects/types/projects.types.ts";
 
+// Store the first tour alongside the plan without overwriting other plan updates.
+export const saveProjectWalkthrough = async (projectId: string, walkthrough: unknown, previous: unknown) => {
+  const rows = await prisma.$queryRaw<Array<{ walkthrough: unknown }>>`
+    UPDATE "projects"
+    SET "curriculumPlan" = jsonb_set("curriculumPlan", '{walkthrough}', ${JSON.stringify(walkthrough)}::jsonb, true)
+    WHERE "id" = ${projectId} AND "curriculumPlan" IS NOT NULL
+      AND (NOT ("curriculumPlan" ? 'walkthrough') OR "curriculumPlan"->'walkthrough' = ${JSON.stringify(previous ?? null)}::jsonb)
+    RETURNING "curriculumPlan"->'walkthrough' AS "walkthrough"
+  `;
+  return rows[0]?.walkthrough;
+};
+
 // Update only this step and only while the plan is still the one we read.
 export const saveStepGuidance = async (
   projectId: string,

@@ -13,6 +13,7 @@ import {
   findOwnedProjectWithContext,
   saveClarificationData,
   saveGeneratedSetup,
+  saveProjectWalkthrough,
   saveStepGuidance,
 } from "../repositories/ai.repository.ts";
 import type {
@@ -60,11 +61,20 @@ const parseJsonResponse = <T>(raw: string | undefined): T => {
   return JSON.parse(cleaned) as T;
 };
 
+const walkthroughInProgress = new Map<string, Promise<unknown>>();
+const clarificationInProgress = new Map<string, Promise<ClarifyResponse>>();
+const setupInProgress = new Map<string, Promise<unknown>>();
+
 export const generateProjectWalkthrough = async (projectId: string, userId: string) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) throw new Error("Project not found");
   const plan = project.curriculumPlan as unknown as CurriculumPlan | null;
   if (!plan?.steps?.length) throw new Error("Learning plan not found");
+  const saved = projectWalkthroughSchema.safeParse((plan as CurriculumPlan & { walkthrough?: unknown }).walkthrough);
+  if (saved.success) return saved.data;
+  const existing = walkthroughInProgress.get(projectId);
+  if (existing) return existing;
+  const generate = async () => {
   const files = project.files.slice(0, 20).map((file) => ({ path: file.path, isDirectory: file.isDirectory, content: file.isDirectory ? "" : file.content.slice(0, 5000) }));
   const response = await getAiClient().models.generateContent({
     model: envConfig.GEMINI_MODEL,
@@ -76,7 +86,16 @@ export const generateProjectWalkthrough = async (projectId: string, userId: stri
   });
   const result = projectWalkthroughSchema.parse(parseJsonResponse<unknown>(response.text));
   const actualPaths = new Set(files.map((file) => file.path));
-  return { ...result, files: result.files.filter((file) => actualPaths.has(file.path)), yourWork: result.yourWork.map((item) => ({ ...item, path: item.path && actualPaths.has(item.path) ? item.path : null })) };
+  const walkthrough = { ...result, files: result.files.filter((file) => actualPaths.has(file.path)), yourWork: result.yourWork.map((item) => ({ ...item, path: item.path && actualPaths.has(item.path) ? item.path : null })) };
+  const stored = await saveProjectWalkthrough(projectId, walkthrough, (plan as CurriculumPlan & { walkthrough?: unknown }).walkthrough);
+  if (stored) return projectWalkthroughSchema.parse(stored);
+  const latest = await findOwnedProjectWithContext(projectId, userId);
+  const latestPlan = latest?.curriculumPlan as (CurriculumPlan & { walkthrough?: unknown }) | null;
+  return projectWalkthroughSchema.parse(latestPlan?.walkthrough);
+  };
+  const pending = generate();
+  walkthroughInProgress.set(projectId, pending);
+  try { return await pending; } finally { walkthroughInProgress.delete(projectId); }
 };
 
 // Share an in-progress request so concurrent page loads do not start duplicate AI calls.
@@ -107,16 +126,7 @@ export const generateStepGuidance = async (projectId: string, userId: string) =>
     },
   };
   const response = await client.models.generateContent(request);
-  let guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(response.text));
-  // Even a small task benefits from an explicit sequence for a beginner.
-  if (guide.actions.length < 2) {
-    try {
-      const retry = await client.models.generateContent({ ...request, contents: `${request.contents}\nGive at least two distinct, concrete actions for this step.` });
-      guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(retry.text));
-    } catch {
-      // The first valid guide is still useful if the retry fails.
-    }
-  }
+  const guide = stepGuidanceSchema.parse(parseJsonResponse<unknown>(response.text));
   const stored = await saveStepGuidance(projectId, project.currentStepIndex, step, guide);
   if (stored) return stepGuidanceSchema.parse(stored);
   // Another request may have saved first, or the plan may have changed.
@@ -141,6 +151,12 @@ export const generateClarifyingQuestions = async (
     throw new Error("Project not found");
   }
 
+  const saved = project.clarificationData as unknown as ClarificationData | null;
+  if (saved?.questions?.length) return { questions: saved.questions };
+  const existing = clarificationInProgress.get(projectId);
+  if (existing) return existing;
+
+  const generate = async () => {
   const ai = getAiClient();
   const response = await ai.models.generateContent({
     model: envConfig.GEMINI_MODEL,
@@ -155,6 +171,10 @@ export const generateClarifyingQuestions = async (
   await saveClarificationData(projectId, { questions: parsed.questions });
 
   return parsed;
+  };
+  const pending = generate();
+  clarificationInProgress.set(projectId, pending);
+  try { return await pending; } finally { clarificationInProgress.delete(projectId); }
 };
 
 export const setupProjectWorkspace = async (
@@ -167,6 +187,12 @@ export const setupProjectWorkspace = async (
     throw new Error("Project not found");
   }
 
+  const plan = project.curriculumPlan as unknown as CurriculumPlan | null;
+  if (plan?.steps?.length) return { project, files: project.files };
+  const existing = setupInProgress.get(projectId);
+  if (existing) return existing;
+
+  const generate = async () => {
   const ai = getAiClient();
   const response = await ai.models.generateContent({
     model: envConfig.GEMINI_MODEL,
@@ -216,6 +242,10 @@ export const setupProjectWorkspace = async (
     project: updatedProject,
     files: savedFiles,
   };
+  };
+  const pending = generate();
+  setupInProgress.set(projectId, pending);
+  try { return await pending; } finally { setupInProgress.delete(projectId); }
 };
 
 export const streamStuckHelp = async (

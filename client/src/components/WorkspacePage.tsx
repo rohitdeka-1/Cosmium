@@ -1,6 +1,7 @@
 import type {
   CSSProperties,
   Dispatch,
+  FormEvent,
   PointerEvent,
   RefObject,
   SetStateAction,
@@ -10,7 +11,6 @@ import {
   BookOpen,
   ChevronRight,
   Code2,
-  FileCode2,
   Maximize2,
   Minimize2,
   Sparkles,
@@ -19,7 +19,9 @@ import {
 import CodeEditor from "../CodeEditor";
 import FileExplorer from "./FileExplorer";
 import LessonPanel from "./LessonPanel";
-import type { FileEntry, Project, Step } from "../api";
+import EditorTabs from "./EditorTabs";
+import HelpDrawer from "./HelpDrawer";
+import type { FileEntry, Message, Project, Step } from "../api";
 type Props = {
   project: Project;
   goHome: () => Promise<void>;
@@ -31,12 +33,20 @@ type Props = {
   isFullscreen: boolean;
   toggleFullscreen: () => Promise<void>;
   setHelpOpen: Dispatch<SetStateAction<boolean>>;
+  helpOpen: boolean;
+  messages: Message[];
+  asking: boolean;
+  ask: (event: FormEvent) => Promise<void>;
+  helpText: string;
+  setHelpText: Dispatch<SetStateAction<string>>;
   workspaceGridRef: RefObject<HTMLDivElement | null>;
   lessonWidth: number;
   setFiles: Dispatch<SetStateAction<FileEntry[]>>;
   token: string;
   setError: Dispatch<SetStateAction<string>>;
   activePath: string;
+  openPaths: string[];
+  closeFile: (path: string) => Promise<void>;
   selectFile: (file: FileEntry) => Promise<void>;
   draft: string;
   edit: (value: string) => void;
@@ -61,12 +71,20 @@ export default function WorkspacePage({
   isFullscreen,
   toggleFullscreen,
   setHelpOpen,
+  helpOpen,
+  messages,
+  asking,
+  ask,
+  helpText,
+  setHelpText,
   workspaceGridRef,
   lessonWidth,
   setFiles,
   token,
   setError,
   activePath,
+  openPaths,
+  closeFile,
   selectFile,
   draft,
   edit,
@@ -155,11 +173,7 @@ export default function WorkspacePage({
           selectFile={selectFile}
         />
         <section className="editor">
-          <div className="editor-tab">
-            <FileCode2 size={16} />
-            <span>{activePath || "No file selected"}</span>
-            {activePath && <span className="tab-close">×</span>}
-          </div>
+          <EditorTabs paths={openPaths} activePath={activePath} files={files} selectFile={selectFile} closeFile={closeFile} />
           {activePath ? (
             <>
               <div className="editor-breadcrumb">
@@ -169,12 +183,15 @@ export default function WorkspacePage({
                   </span>
                 ))}
               </div>
-              <CodeEditor
-                key={activePath}
-                path={activePath}
-                value={draft}
-                onChange={edit}
-              />
+              {openPaths.map((path) => {
+                const file = files.find((entry) => entry.path === path);
+                if (!file) return null;
+                return (
+                  <div className="editor-code-pane" key={path} hidden={path !== activePath}>
+                    <CodeEditor path={path} value={path === activePath ? draft : file.content} onChange={edit} />
+                  </div>
+                );
+              })}
             </>
           ) : (
             <div className="editor-empty">
@@ -212,7 +229,9 @@ export default function WorkspacePage({
         >
           <span />
         </div>
-        <LessonPanel
+        {helpOpen ? (
+          <HelpDrawer setHelpOpen={setHelpOpen} messages={messages} asking={asking} ask={ask} helpText={helpText} setHelpText={setHelpText} />
+        ) : <LessonPanel
           project={project}
           steps={steps}
           step={step}
@@ -224,7 +243,7 @@ export default function WorkspacePage({
           setHintOpen={setHintOpen}
           loading={loading}
           nextStep={nextStep}
-        />
+        />}
       </div>
     </div>
   );

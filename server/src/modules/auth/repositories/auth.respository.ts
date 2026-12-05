@@ -30,3 +30,25 @@ export const createUser = async (data: { name: string, email: string, passwordHa
         select: safeUserSelect,
     });
 };
+
+export const updateUserRefreshToken = async (
+    userId: string,
+    refreshTokenHash: string | null
+) => {
+    return prisma.user.update({
+        where: { id: userId },
+        data: { refreshTokenHash },
+        select: { id: true },
+    });
+};
+
+export const findUserWithRefreshTokenById = async (id: string) => {
+    return prisma.user.findUnique({
+        where: { id },
+        select: {
+            id: true,
+            email: true,
+            refreshTokenHash: true,
+        },
+    });
+};

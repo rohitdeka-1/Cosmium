@@ -1,10 +1,11 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Code2, LogOut, Plus, Sparkles, X } from "lucide-react";
+import { Code2, LogOut, PanelLeftClose, Plus, Sparkles, X } from "lucide-react";
 import type { Project, User } from "../api";
 import { Logo, initials } from "./Shared";
 type Props = {
   sidebarOpen: boolean;
   setSidebarOpen: Dispatch<SetStateAction<boolean>>;
+  onCollapse: () => void;
   view: string;
   projects: Project[];
   project: Project | null;
@@ -17,6 +18,7 @@ type Props = {
 export default function Sidebar({
   sidebarOpen,
   setSidebarOpen,
+  onCollapse,
   view,
   projects,
   project,
@@ -26,9 +28,12 @@ export default function Sidebar({
   logout,
 }: Props) {
   return (
-    <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
+    <aside id="app-sidebar" className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
       <div className="sidebar-top">
         <Logo />
+        <button className="icon-btn sidebar-collapse" onClick={onCollapse} aria-label="Hide sidebar" aria-controls="app-sidebar" aria-expanded={true} title="Hide sidebar">
+          <PanelLeftClose size={19} />
+        </button>
         <button
           className="icon-btn mobile-close"
           onClick={() => setSidebarOpen(false)}

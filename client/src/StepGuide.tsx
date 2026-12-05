@@ -111,7 +111,7 @@ export default function StepGuide({
               {action.code && (
                 <div className="guide-example">
                   <span>EXAMPLE</span>
-                  <pre>
+                  <pre tabIndex={0} aria-label="Code example">
                     <code>{action.code}</code>
                   </pre>
                   {action.codeExplanation && <p>{action.codeExplanation}</p>}

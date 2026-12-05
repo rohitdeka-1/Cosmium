@@ -1,5 +1,5 @@
 import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { Code2, Sparkles } from "lucide-react";
+import { ArrowRight, Code2, MessageCircle } from "lucide-react";
 import { Logo, Spinner } from "./Shared";
 type Props = {
   authMode: "login" | "register";
@@ -23,39 +23,37 @@ export default function AuthPage({
       <div className="auth-main">
         <header className="auth-header">
           <Logo />
-          <span>
-            YOUR SPACE TO FIGURE IT OUT <span className="tiny-star">✦</span>
-          </span>
+          <span>LEARN TO CODE, BY CODING</span>
         </header>
         <div className="auth-content">
           <div className="eyebrow">
             <span className="eyebrow-dot" /> LEARN BY BUILDING
           </div>
           <h1>
-            Big ideas start
+            Learn to <span className="auth-rotating-word" aria-label="code, think, rethink, and create"><span aria-hidden="true"><span>code.</span><span>think.</span><span>rethink.</span><span>create.</span></span></span>
             <br />
-            <span>with small steps.</span>
+            <span>Build as you go.</span>
           </h1>
           <p className="auth-lead">
-            Your personal coding workspace, shaped around what you want to
-            learn. Get guidance when you need it, and room to figure things out.
+            Pick a project and work through it step by step, with a code editor
+            and guidance in one place.
           </p>
           <div className="auth-card">
             <div className="auth-card-head">
               <div>
                 <h2>
                   {authMode === "register"
-                    ? "Start your journey"
+                    ? "Create your account"
                     : "Welcome back"}
                 </h2>
                 <p>
                   {authMode === "register"
-                    ? "Make a little space for your next big idea."
-                    : "Pick up right where you left off."}
+                    ? "Start building your first project."
+                    : "Sign in to continue your projects."}
                 </p>
               </div>
-              <span className="auth-spark">
-                <Sparkles size={20} />
+              <span className="auth-spark" aria-hidden="true">
+                <Code2 size={20} />
               </span>
             </div>
             <form onSubmit={auth} className="auth-form">
@@ -109,7 +107,7 @@ export default function AuthPage({
                 ) : (
                   "Sign in"
                 )}{" "}
-                <span>✦</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
             </form>
             <p className="auth-switch text-center">
@@ -128,14 +126,13 @@ export default function AuthPage({
           </div>
         </div>
         <footer className="auth-footer">
-          <span>MADE FOR CURIOUS MINDS</span>
-          <span>LEARN AT YOUR OWN PACE ✳</span>
+          <span>BUILT FOR LEARNING BY DOING</span>
+          <span>YOUR PROJECTS, YOUR PACE</span>
         </footer>
       </div>
       <aside className="auth-art">
         <div className="art-top">
-          <span>THE COSMIUM APPROACH</span>
-          <span>✳</span>
+          <span>HOW COSMIUM WORKS</span>
         </div>
         <div className="orbital">
           <div className="orbit orbit-one" />
@@ -144,38 +141,33 @@ export default function AuthPage({
           <div className="planet">
             <span>✳</span>
           </div>
-          <span className="orbit-star star-one">✦</span>
-          <span className="orbit-star star-two">✧</span>
-          <span className="orbit-star star-three">✳</span>
           <div className="floating-card float-one">
             <span className="float-icon">
               <Code2 size={17} />
             </span>
             <div>
-              <b>Build something real</b>
-              <small>Learn by doing, not watching.</small>
+              <b>Work on a project</b>
+              <small>Write code as you learn.</small>
             </div>
           </div>
           <div className="floating-card float-two">
             <span className="float-icon peach">
-              <Sparkles size={17} />
+              <MessageCircle size={17} />
             </span>
             <div>
-              <b>A little help, right on time</b>
-              <small>Your mentor is here when you need it.</small>
+              <b>Get help when you need it</b>
+              <small>Ask questions as you build.</small>
             </div>
           </div>
         </div>
         <div className="art-bottom">
-          <span>01 / A BETTER WAY TO LEARN</span>
+          <span>FROM IDEA TO WORKING CODE</span>
           <p>
-            Curiosity is
+            Make progress
             <br />
-            your superpower<span>.</span>
+            one line at a time<span>.</span>
           </p>
-          <div>
-            ONE STEP AT A TIME <span>✦</span>
-          </div>
+          <div>LEARN / BUILD / REPEAT</div>
         </div>
       </aside>
     </div>

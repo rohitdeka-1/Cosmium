@@ -24,10 +24,6 @@
   font-weight: 700;
   color: #777b8d;
 }
-.tiny-star {
-  color: #a994ed;
-  margin-left: 8px;
-}
 .auth-content {
   width: min(100%, 500px);
   margin: auto;
@@ -41,6 +37,33 @@
 .welcome-row h1 span,
 .clarify-heading h1 span {
   color: #b5a1f8;
+}
+.auth-content h1 .auth-rotating-word {
+  display: inline-grid;
+  vertical-align: bottom;
+  color: inherit;
+  overflow: hidden;
+}
+.auth-rotating-word > span {
+  display: grid;
+}
+.auth-rotating-word > span > span {
+  grid-area: 1 / 1;
+  color: inherit;
+  opacity: 0;
+  animation: auth-word-cycle 10s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.auth-rotating-word > span > span:nth-child(2) { animation-delay: 2.5s; }
+.auth-rotating-word > span > span:nth-child(3) { animation-delay: 5s; }
+.auth-rotating-word > span > span:nth-child(4) { animation-delay: 7.5s; }
+@keyframes auth-word-cycle {
+  0%, 2% { opacity: 0; transform: translateY(65%); }
+  6%, 20% { opacity: 1; transform: translateY(0); }
+  25%, 100% { opacity: 0; transform: translateY(-65%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-rotating-word > span > span { animation: none; }
+  .auth-rotating-word > span > span:first-child { opacity: 1; }
 }
 .auth-lead {
   color: #979baa;
@@ -115,7 +138,7 @@
   width: 100%;
   margin-top: 4px;
 }
-.auth-submit span {
+.auth-submit > svg {
   margin-left: auto;
 }
 .auth-switch {
@@ -147,10 +170,6 @@
   display: flex;
   justify-content: space-between;
   color: #a9a5bd;
-}
-.art-top span:last-child {
-  font-size: 25px;
-  color: #baa7ff;
 }
 .orbital {
   position: absolute;
@@ -186,23 +205,6 @@
 .planet span {
   font-size: 80px;
   color: #eee9ff;
-}
-.orbit-star {
-  position: absolute;
-  color: #c8b8ff;
-}
-.star-one {
-  left: 40px;
-  top: 90px;
-}
-.star-two {
-  right: 48px;
-  bottom: 80px;
-  font-size: 25px;
-}
-.star-three {
-  right: 40px;
-  top: 40px;
 }
 .floating-card {
   position: absolute;

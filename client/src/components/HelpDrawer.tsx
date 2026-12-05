@@ -1,7 +1,8 @@
-import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { CircleHelp, Send, Sparkles, X } from "lucide-react";
+import { useLayoutEffect, useRef, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { ArrowLeft, CircleHelp, Send, Sparkles } from "lucide-react";
 import type { Message } from "../api";
 import { Spinner } from "./Shared";
+import ChatResponse from "./ChatResponse";
 type Props = {
   setHelpOpen: Dispatch<SetStateAction<boolean>>;
   messages: Message[];
@@ -19,9 +20,14 @@ export default function HelpDrawer({
   helpText,
   setHelpText,
 }: Props) {
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const followMessages = useRef(true);
+  useLayoutEffect(() => {
+    const container = messagesRef.current;
+    if (container && followMessages.current) container.scrollTop = container.scrollHeight;
+  }, [messages, asking]);
   return (
-    <div className="drawer-backdrop" onClick={() => setHelpOpen(false)}>
-      <aside className="help-drawer" onClick={(e) => e.stopPropagation()}>
+      <aside className="help-drawer" aria-label="Learning companion chat">
         <div className="drawer-header">
           <div>
             <span className="drawer-icon">
@@ -33,29 +39,39 @@ export default function HelpDrawer({
             </div>
           </div>
           <button
-            className="icon-btn"
+            className="help-back"
             onClick={() => setHelpOpen(false)}
-            aria-label="Close help"
+            aria-label="Back to learning path"
+            title="Back to learning path"
           >
-            <X size={19} />
+            <ArrowLeft size={16} /> <span>Learning path</span>
           </button>
         </div>
-        <div className="drawer-intro">
+        <div className="chat-messages" ref={messagesRef} onScroll={(event) => {
+          const container = event.currentTarget;
+          followMessages.current = container.scrollHeight - container.scrollTop - container.clientHeight < 48;
+        }}>
+        {messages.length === 0 && <div className="drawer-intro">
           <span>✳</span>
           <h3>Let’s figure it out together.</h3>
           <p>
             Tell me where you’re stuck. I’ll take a look at your current step
             and code, and help you find your way.
           </p>
-        </div>
-        <div className="chat-messages">
+        </div>}
           {messages.map((m) => (
             <div
               className={`chat-message ${m.role === "USER" ? "user-message" : "assistant-message"}`}
               key={m.id}
             >
               <span>{m.role === "USER" ? "YOU" : "COSMIUM"}</span>
-              <p>{m.content || (asking ? "Thinking..." : "")}</p>
+              {m.role === "USER" ? (
+                <p>{m.content}</p>
+              ) : m.content ? (
+                <ChatResponse content={m.content} />
+              ) : asking ? (
+                <p className="chat-thinking">Thinking...</p>
+              ) : null}
             </div>
           ))}
         </div>
@@ -81,6 +97,5 @@ export default function HelpDrawer({
           </p>
         </form>
       </aside>
-    </div>
   );
 }

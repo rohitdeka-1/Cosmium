@@ -1,20 +1,20 @@
 .workspace {
-  height: calc(100vh - 69px);
+  height: calc(100vh - var(--topbar-height));
   display: flex;
   flex-direction: column;
-  min-height: 600px;
+  min-height: 0;
 }
 .workspace-header {
   display: flex;
   justify-content: space-between;
   align-items: end;
-  padding: 22px 28px 20px;
+  padding: 14px 28px 12px;
 }
 .workspace-title {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 15px;
+  margin-top: 9px;
 }
 .workspace-title h1 {
   font-size: 19px;
@@ -47,16 +47,49 @@
   background: #e2b379;
 }
 .help-button {
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: #342b4d;
-  border: 1px solid #5b4b7b;
+  background: linear-gradient(#342b4d, #342b4d) padding-box,
+    linear-gradient(110deg, #81aaff, #b799ff, #f18cbd, #f5c877, #81aaff) border-box;
+  background-size: 100% 100%, 300% 100%;
+  border: 1px solid transparent;
   color: #dacfff;
   border-radius: 8px;
   padding: 10px 14px;
   font-size: 13px;
   font-weight: 700;
+  animation: help-border-flow 5s linear infinite;
+}
+.help-button::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(110deg, #81aaff, #b799ff, #f18cbd, #f5c877, #81aaff);
+  background-size: 300% 100%;
+  filter: blur(8px);
+  opacity: 0.35;
+  animation: help-glow-flow 5s linear infinite;
+  pointer-events: none;
+}
+.help-button:hover::before {
+  opacity: 0.6;
+}
+@keyframes help-border-flow {
+  to { background-position: 0 0, 150% 0; }
+}
+@keyframes help-glow-flow {
+  to { background-position: 150% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .help-button,
+  .help-button::before {
+    animation: none;
+  }
 }
 .workspace-grid {
   display: grid;
@@ -255,6 +288,29 @@
   border-left: 1px solid #2b2d38;
   overflow: auto;
 }
+.lesson-panel,
+.guide-example pre {
+  scrollbar-width: thin;
+  scrollbar-color: #605a70 transparent;
+}
+.lesson-panel::-webkit-scrollbar,
+.guide-example pre::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.lesson-panel::-webkit-scrollbar-thumb,
+.guide-example pre::-webkit-scrollbar-thumb {
+  background: #605a70;
+  border-radius: 999px;
+}
+.lesson-panel::-webkit-scrollbar-thumb:hover,
+.guide-example pre::-webkit-scrollbar-thumb:hover {
+  background: #827795;
+}
+.lesson-panel::-webkit-scrollbar-track,
+.guide-example pre::-webkit-scrollbar-track {
+  background: transparent;
+}
 .lesson-top {
   border-bottom: 1px solid #2b2d38;
 }
@@ -442,23 +498,24 @@
 .complete-card p {
   color: #aaaebc;
 }
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: #05060aaa;
-  z-index: 30;
-  display: flex;
-  justify-content: flex-end;
-}
 .help-drawer {
-  width: min(440px, 100%);
-  height: 100%;
+  min-width: 0;
+  min-height: 0;
   background: #161922;
   border-left: 1px solid #3b3748;
   display: flex;
   flex-direction: column;
-  box-shadow: -20px 0 60px #0005;
 }
+.help-back {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px;
+  background: transparent;
+  color: #b8a9e8;
+  font-size: 12px;
+}
+.help-back:hover { color: #eee7ff; }
 .drawer-header {
   display: flex;
   align-items: center;
@@ -470,6 +527,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 .drawer-icon {
   display: grid;
@@ -489,7 +547,7 @@
   margin-top: 4px;
 }
 .drawer-intro {
-  padding: 30px 24px 20px;
+  padding: 18px 0;
 }
 .drawer-intro > span {
   font-size: 30px;
@@ -507,8 +565,11 @@
 }
 .chat-messages {
   flex: 1;
+  min-height: 0;
   overflow: auto;
   padding: 0 24px;
+  scrollbar-width: thin;
+  scrollbar-color: #605a70 transparent;
 }
 .chat-message {
   margin: 18px 0;
@@ -519,7 +580,8 @@
   letter-spacing: 0.1em;
   font-weight: 700;
 }
-.chat-message p {
+.user-message > p,
+.chat-thinking {
   margin-top: 8px;
   padding: 13px 15px;
   background: #232633;
@@ -530,9 +592,44 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.user-message p {
+.user-message > p {
   background: #302941;
 }
+.chat-response {
+  margin-top: 9px;
+  color: #d5d7e0;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.chat-response > * + * { margin-top: 13px; }
+.chat-response h1, .chat-response h2, .chat-response h3, .chat-response h4 {
+  color: #f0edf7;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.chat-response strong { color: #f0edf7; }
+.chat-response ul, .chat-response ol { padding-left: 20px; }
+.chat-response li + li { margin-top: 5px; }
+.chat-response li > p + p { margin-top: 8px; }
+.chat-response a { color: #bdaeff; text-decoration: underline; }
+.chat-response hr { border: 0; border-top: 1px solid #393b48; }
+.chat-response blockquote { border-left: 2px solid #8e7abd; padding-left: 12px; color: #bfc1cd; }
+.chat-response :not(pre) > code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #302b40;
+  color: #d9cafa;
+  font: 0.92em "SFMono-Regular", Consolas, monospace;
+}
+.chat-code-block { overflow: hidden; border: 1px solid #3b3e49; border-radius: 8px; background: #12151c; }
+.chat-code-header { display: flex; align-items: center; justify-content: space-between; padding: 7px 11px; background: #22252e; color: #a8a7b8; font-size: 11px; }
+.chat-code-header button { display: flex; align-items: center; gap: 5px; color: #bcb9c9; background: transparent; font-size: 11px; }
+.chat-code-header button:hover { color: #fff; }
+.chat-code-block pre { overflow: auto; margin: 0; padding: 12px; color: #d6c4a8; font: 12px/1.6 "SFMono-Regular", Consolas, monospace; white-space: pre; scrollbar-width: thin; scrollbar-color: #605a70 transparent; }
+.chat-response table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }
+.chat-response th, .chat-response td { border: 1px solid #3b3e49; padding: 6px 9px; text-align: left; }
 .chat-form {
   padding: 20px 24px 25px;
   border-top: 1px solid #30333d;
