@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { EditorState, Transaction } from "@codemirror/state";
+import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { HighlightStyle, indentOnInput, syntaxHighlighting } from "@codemirror/language";
@@ -11,7 +11,7 @@ import { html } from "@codemirror/lang-html";
 import { css } from "@codemirror/lang-css";
 import { json } from "@codemirror/lang-json";
 
-type Props = { path: string; value: string; onChange: (value: string) => void; onAskSelection: (path: string, code: string) => void };
+type Props = { path: string; value: string; onChange: (value: string) => void; onAskSelection: (path: string, code: string) => void; wordWrap: boolean; onToggleWordWrap: () => void };
 
 const editorHighlight = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.modifier], color: "#c99ddc" },
@@ -38,9 +38,12 @@ function languageFor(path: string) {
   }
 }
 
-export default function CodeEditor({ path, value, onChange, onAskSelection }: Props) {
+export default function CodeEditor({ path, value, onChange, onAskSelection, wordWrap, onToggleWordWrap }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
+  const wrapping = useRef(new Compartment());
+  const onToggleWordWrapRef = useRef(onToggleWordWrap);
+  onToggleWordWrapRef.current = onToggleWordWrap;
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -59,7 +62,8 @@ export default function CodeEditor({ path, value, onChange, onAskSelection }: Pr
           lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(),
           history(), indentOnInput(), syntaxHighlighting(editorHighlight),
           languageFor(path),
-          keymap.of([...searchKeymap, ...historyKeymap, indentWithTab, ...defaultKeymap]),
+          wrapping.current.of(wordWrap ? EditorView.lineWrapping : []),
+          keymap.of([{ key: "Alt-z", run: () => { onToggleWordWrapRef.current(); return true; } }, ...searchKeymap, ...historyKeymap, indentWithTab, ...defaultKeymap]),
           EditorView.updateListener.of((update) => {
             if (update.docChanged && !update.transactions.some((transaction) => transaction.annotation(Transaction.remote))) {
               onChangeRef.current(update.state.doc.toString());
@@ -82,6 +86,10 @@ export default function CodeEditor({ path, value, onChange, onAskSelection }: Pr
   }, [path]);
 
   useEffect(() => {
+    editor.current?.dispatch({ effects: wrapping.current.reconfigure(wordWrap ? EditorView.lineWrapping : []) });
+  }, [wordWrap, path]);
+
+  useEffect(() => {
     const view = editor.current;
     if (view && view.state.doc.toString() !== value) {
       view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value }, annotations: [Transaction.remote.of(true), Transaction.addToHistory.of(false)] });
@@ -97,7 +105,7 @@ export default function CodeEditor({ path, value, onChange, onAskSelection }: Pr
       </div>
       <div className="editor-status">
         <span>✳ &nbsp; COSMIUM WORKSPACE</span>
-        <div><span>Ln {cursor.line}, Col {cursor.column}</span><span>Spaces: 2</span><span>UTF-8</span><span>{language.toUpperCase()}</span></div>
+        <div><span>Ln {cursor.line}, Col {cursor.column}</span><span>Spaces: 2</span><button type="button" className="editor-wrap-toggle" onClick={onToggleWordWrap} aria-pressed={wordWrap} title="Toggle word wrap (Alt+Z)">Wrap: {wordWrap ? "On" : "Off"}</button><span>UTF-8</span><span>{language.toUpperCase()}</span></div>
       </div>
     </>
   );

@@ -76,7 +76,6 @@ button {
   background: radial-gradient(circle, transparent 0 31%, #a694e34d 32% 33%, transparent 34% 47%, #a694e333 48% 49%, transparent 50%) no-repeat left -29px center / 110px 110px;
   transform-origin: 26px center;
   animation: logo-rings-settle 2.2s cubic-bezier(.16, 1, .3, 1) both;
-  transition: background-size 450ms ease, background-position 450ms ease;
 }
 .logo-entrance {
   position: absolute;
@@ -105,19 +104,9 @@ button {
   45% { opacity: 1; filter: brightness(2.5); }
   100% { opacity: 1; transform: scale(1); filter: brightness(1); }
 }
-.logo:hover::after,
-.public-logo:focus-visible .logo::after {
-  background-size: 140px 140px;
-  background-position: left -21px center;
-}
 @media (prefers-reduced-motion: reduce) {
-  .logo::after { animation: none; transition: none; }
+  .logo::after { animation: none; }
   .logo-entrance { display: none; }
-  .logo:hover::after,
-  .public-logo:focus-visible .logo::after {
-    background-size: 110px 110px;
-    background-position: left -29px center;
-  }
 }
 .logo-dot {
   color: #a88fff;

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type {
   CSSProperties,
   Dispatch,
@@ -29,7 +30,7 @@ type Props = {
   flush: () => Promise<void>;
   files: FileEntry[];
   setProject: Dispatch<SetStateAction<Project | null>>;
-  setView: Dispatch<SetStateAction<"home" | "clarify" | "intro" | "workspace" | "pricing" | "profile">>;
+  setView: Dispatch<SetStateAction<"home" | "clarify" | "intro" | "workspace" | "pricing">>;
   isFullscreen: boolean;
   toggleFullscreen: () => Promise<void>;
   setHelpOpen: Dispatch<SetStateAction<boolean>>;
@@ -103,6 +104,7 @@ export default function WorkspacePage({
   loading,
   nextStep,
 }: Props) {
+  const [wordWrap, setWordWrap] = useState(false);
   return (
     <div className="workspace">
       <div className="workspace-header">
@@ -159,7 +161,19 @@ export default function WorkspacePage({
             {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             <span>{isFullscreen ? "Exit full screen" : "Full screen"}</span>
           </button>
-          <button className="help-button" onClick={() => setHelpOpen(true)}>
+          <button
+            className="help-button"
+            onClick={() => setHelpOpen(true)}
+            onMouseEnter={(event) => {
+              for (const animation of event.currentTarget.getAnimations({ subtree: true })) {
+                if (animation instanceof CSSAnimation && animation.animationName === "help-rings-arrive") {
+                  animation.currentTime = 0;
+                  animation.play();
+                }
+              }
+            }}
+          >
+            <span className="help-rings" aria-hidden="true" />
             <Sparkles size={16} /> I’m stuck
           </button>
         </div>
@@ -194,7 +208,7 @@ export default function WorkspacePage({
                 if (!file) return null;
                 return (
                   <div className="editor-code-pane" key={path} hidden={path !== activePath}>
-                    <CodeEditor path={path} value={path === activePath ? draft : file.content} onChange={edit} onAskSelection={askAboutSelection} />
+                    <CodeEditor path={path} value={path === activePath ? draft : file.content} onChange={edit} onAskSelection={askAboutSelection} wordWrap={wordWrap} onToggleWordWrap={() => setWordWrap((current) => !current)} />
                   </div>
                 );
               })}

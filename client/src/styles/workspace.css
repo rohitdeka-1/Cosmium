@@ -81,6 +81,28 @@
   animation: help-glow-flow 5s linear infinite;
   pointer-events: none;
 }
+.help-rings {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.help-rings::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle at 22px center, transparent 0 7px, #f5f0ff99 8px 9px, transparent 10px 16px);
+  transform-origin: 22px center;
+  animation: help-rings-arrive 2s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes help-rings-arrive {
+  0% { opacity: 0; transform: scale(.4); }
+  20% { opacity: .75; }
+  50% { opacity: .45; }
+  100% { opacity: 0; transform: scale(1.6); }
+}
 .help-button:hover::before {
   opacity: 0.6;
 }
@@ -92,7 +114,8 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .help-button,
-  .help-button::before {
+  .help-button::before,
+  .help-rings::before {
     animation: none;
   }
 }

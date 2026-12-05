@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { ChevronRight, Menu, PanelLeftOpen, X } from "lucide-react";
+import { ChevronRight, Menu, PanelLeftOpen, Settings2, X } from "lucide-react";
 import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
@@ -14,6 +14,7 @@ const WorkspacePage = lazy(() => import("./components/WorkspacePage"));
 
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const {
     session,
     authMode,
@@ -66,11 +67,11 @@ export default function App() {
     logout,
     auth,
     openProject,
+    deleteProject,
     startProject,
     setup,
     goHome,
     goPricing,
-    goProfile,
     updateProfile,
     nextStep,
     step,
@@ -106,7 +107,7 @@ export default function App() {
         session={session}
         goHome={goHome}
         goPricing={goPricing}
-        goProfile={goProfile}
+        goProfile={async () => { setSidebarOpen(false); setProfileOpen(true); }}
         openProject={openProject}
       />
       <main className={`main${view === "workspace" && project ? " workspace-main" : ""}`}>
@@ -124,8 +125,6 @@ export default function App() {
                 ? "Overview"
                 : view === "pricing"
                   ? "Pricing"
-                : view === "profile"
-                  ? "Profile"
                 : view === "clarify"
                   ? "New learning path"
                   : view === "intro"
@@ -134,11 +133,10 @@ export default function App() {
             </strong>
           </div>
           <div className="top-actions">
-            <span className="top-status">
-              <span /> YOUR LEARNING SPACE
-            </span>
-            <button className="avatar avatar-small profile-avatar-button" onClick={() => void goProfile()} aria-label="Open profile" title="Profile">
-              {initials(session.user.name)}
+            <button className="top-profile-button" onClick={() => setProfileOpen(true)} aria-label="Open profile settings" title="Profile settings">
+              <span className="avatar top-profile-avatar" aria-hidden="true">{initials(session.user.name)}</span>
+              <span className="top-profile-label">Profile</span>
+              <Settings2 className="top-profile-icon" size={15} aria-hidden="true" />
             </button>
           </div>
         </header>
@@ -159,10 +157,10 @@ export default function App() {
             startProject={startProject}
             projects={projects}
             openProject={openProject}
+            deleteProject={deleteProject}
           />
         )}
         {view === "pricing" && <PricingPage goHome={goHome} />}
-        {view === "profile" && <ProfilePage user={session.user} projectCount={projects.length} updateProfile={updateProfile} goHome={goHome} goPricing={goPricing} logout={logout} />}
         {view === "clarify" && project && (
           <ClarifyPage
             project={project}
@@ -239,6 +237,7 @@ export default function App() {
           </Suspense>
         )}
       </main>
+      {profileOpen && <ProfilePage user={session.user} updateProfile={updateProfile} logout={logout} onClose={() => setProfileOpen(false)} />}
     </div>
   );
 }

@@ -134,3 +134,16 @@ are bundled for Piston; this transpiles without TypeScript type checking and
 does not support external npm packages. Python keeps workspace file paths for
 local imports. C, C++, Java, Go, Rust, and other languages execute the selected
 entry file only; multi-file projects may need a full local development environment.
+
+### API rate limits and tests
+
+The API limits requests per IP over 15 minutes: 20 for authentication, 30 for
+AI endpoints, and 60 for code execution. Exceeding a limit returns HTTP 429
+with a JSON message and a `Retry-After` header. Counters are held in memory and
+reset on restart; use a shared rate-limit store when running multiple server
+instances. If deploying behind a reverse proxy, configure Express `trust proxy`
+for the actual proxy topology so client IPs are identified correctly; do not
+blindly trust forwarded headers.
+
+Run server checks with `cd server && npm test` and `npm run typecheck`. The HTTP
+integration test opens a loopback port and does not require a running database.

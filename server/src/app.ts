@@ -39,6 +39,10 @@ app.get("/health/database", async (_elreq: Request, res: Response) => {
     }
 });
 
+app.use((_req: Request, res: Response) => {
+    res.status(404).json({ success: false, message: "Route not found" });
+});
+
 app.use(errorHandler);
 
 export default app;

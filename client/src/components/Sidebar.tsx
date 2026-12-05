@@ -66,7 +66,7 @@ export default function Sidebar({
           {projects.slice(0, 8).map((p) => (
             <button
               key={p.id}
-              className={`project-link ${view !== "pricing" && view !== "profile" && project?.id === p.id ? "selected" : ""}`}
+              className={`project-link ${view !== "pricing" && project?.id === p.id ? "selected" : ""}`}
               onClick={() => void openProject(p.id)}
             >
               <span className="project-mini">
@@ -92,11 +92,11 @@ export default function Sidebar({
           </p>
           <span className="note-star">✦</span>
         </div>
-        <button className="profile profile-link" onClick={() => void goProfile()} aria-label="Open profile" aria-current={view === "profile" ? "page" : undefined}>
+        <button className="profile profile-link" onClick={() => void goProfile()} aria-label="Open profile">
           <span className="avatar">{initials(session.user.name)}</span>
           <span className="profile-info">
             <b>{session.user.name}</b>
-            <small>View profile</small>
+            <small>Account settings</small>
           </span>
           <ChevronRight size={17} />
         </button>

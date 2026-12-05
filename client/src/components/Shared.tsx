@@ -2,7 +2,17 @@ import { LoaderCircle } from "lucide-react";
 
 export function Logo() {
   return (
-    <div className="logo">
+    <div
+      className="logo"
+      onMouseEnter={(event) => {
+        for (const animation of event.currentTarget.getAnimations({ subtree: true })) {
+          if (animation instanceof CSSAnimation && (animation.animationName === "logo-rings-arrive" || animation.animationName === "logo-rings-settle")) {
+            animation.currentTime = 0;
+            animation.play();
+          }
+        }
+      }}
+    >
       <span className="logo-entrance" aria-hidden="true" />
       <span className="logo-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" fill="none">

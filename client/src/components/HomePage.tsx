@@ -1,5 +1,5 @@
-import type { Dispatch, FormEvent, SetStateAction } from "react";
-import { BookOpen, Code2, MoreHorizontal, Plus, Sparkles } from "lucide-react";
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { BookOpen, Code2, Plus, Sparkles, Trash2 } from "lucide-react";
 import type { Project, User } from "../api";
 import { Spinner } from "./Shared";
 const examples = [
@@ -15,6 +15,7 @@ type Props = {
   startProject: (e?: FormEvent) => Promise<void>;
   projects: Project[];
   openProject: (id: string) => Promise<void>;
+  deleteProject: (id: string) => Promise<boolean>;
 };
 
 export default function HomePage({
@@ -25,7 +26,20 @@ export default function HomePage({
   startProject,
   projects,
   openProject,
+  deleteProject,
 }: Props) {
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  async function confirmDelete(project: Project) {
+    if (!window.confirm(`Delete “${project.title}”? This permanently deletes the project, its files, and its learning history.`)) return;
+    setDeletingId(project.id);
+    try {
+      await deleteProject(project.id);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <div className="home content-width">
       <div className="welcome-row">
@@ -115,16 +129,16 @@ export default function HomePage({
       {projects.length ? (
         <div className="project-grid grid gap-4">
           {projects.map((p, i) => (
+            <div className="project-card-wrapper" key={p.id}>
             <button
               className="project-card"
-              key={p.id}
               onClick={() => void openProject(p.id)}
+              disabled={deletingId === p.id}
             >
               <div className="project-card-top">
                 <span className={`project-icon tone-${i % 3}`}>
                   <Code2 size={20} />
                 </span>
-                <MoreHorizontal size={19} />
               </div>
               <div className="project-body">
                 <div className="project-meta">
@@ -149,6 +163,17 @@ export default function HomePage({
                 <span>↗</span>
               </div>
             </button>
+            <button
+              className="project-delete"
+              type="button"
+              aria-label={`Delete ${p.title}`}
+              title="Delete project"
+              disabled={deletingId !== null}
+              onClick={() => void confirmDelete(p)}
+            >
+              {deletingId === p.id ? <Spinner /> : <Trash2 size={16} />}
+            </button>
+            </div>
           ))}
         </div>
       ) : (

@@ -6,7 +6,7 @@ import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
 type Session = { token: string; refreshToken?: string; user: User };
-type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "profile";
+type View = "home" | "clarify" | "intro" | "workspace" | "pricing";
 
 export function useAppController() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -205,6 +205,17 @@ export function useAppController() {
       setLoading(false);
     }
   }
+  async function deleteProject(id: string): Promise<boolean> {
+    setError("");
+    try {
+      await api(`/projects/${id}`, token, "DELETE");
+      setProjects((current) => current.filter((item) => item.id !== id));
+      return true;
+    } catch (e) {
+      setError(getError(e));
+      return false;
+    }
+  }
   async function startProject(e?: FormEvent) {
     e?.preventDefault();
     if (!topic.trim()) return;
@@ -263,16 +274,6 @@ export function useAppController() {
       await refreshProjects();
     } catch {
       /* keep workspace open */
-    }
-  }
-  async function goProfile() {
-    try {
-      if (view === "workspace") await flush();
-      setSidebarOpen(false);
-      setError("");
-      setView("profile");
-    } catch {
-      /* Keep the workspace open if the current file could not be saved. */
     }
   }
   async function updateProfile(name: string) {
@@ -376,11 +377,11 @@ export function useAppController() {
     logout,
     auth,
     openProject,
+    deleteProject,
     startProject,
     setup,
     goHome,
     goPricing,
-    goProfile,
     updateProfile,
     nextStep,
     step,

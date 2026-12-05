@@ -280,6 +280,8 @@
   display: flex;
   gap: 17px;
 }
+.editor-wrap-toggle { padding: 0; color: inherit; background: transparent; font: inherit; }
+.editor-wrap-toggle:hover { color: #fff; }
 .terminal-bar {
   background: #23252d;
   border-top: 1px solid #393b45;
