@@ -38,32 +38,20 @@
 .clarify-heading h1 span {
   color: #b5a1f8;
 }
-.auth-content h1 .auth-rotating-word {
-  display: inline-grid;
-  vertical-align: bottom;
-  color: inherit;
-  overflow: hidden;
+.auth-content h1 .auth-typewriter { color: inherit; white-space: nowrap; }
+.auth-content h1 .auth-typewriter > span { color: inherit; }
+.auth-content h1 .auth-typewriter-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.8em;
+  margin-left: 3px;
+  background: #b5a1f8;
+  vertical-align: -0.03em;
+  animation: auth-caret-blink 1s step-end infinite;
 }
-.auth-rotating-word > span {
-  display: grid;
-}
-.auth-rotating-word > span > span {
-  grid-area: 1 / 1;
-  color: inherit;
-  opacity: 0;
-  animation: auth-word-cycle 10s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-.auth-rotating-word > span > span:nth-child(2) { animation-delay: 2.5s; }
-.auth-rotating-word > span > span:nth-child(3) { animation-delay: 5s; }
-.auth-rotating-word > span > span:nth-child(4) { animation-delay: 7.5s; }
-@keyframes auth-word-cycle {
-  0%, 2% { opacity: 0; transform: translateY(65%); }
-  6%, 20% { opacity: 1; transform: translateY(0); }
-  25%, 100% { opacity: 0; transform: translateY(-65%); }
-}
+@keyframes auth-caret-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .auth-rotating-word > span > span { animation: none; }
-  .auth-rotating-word > span > span:first-child { opacity: 1; }
+  .auth-typewriter-caret { display: none !important; }
 }
 .auth-lead {
   color: #979baa;

@@ -1,6 +1,7 @@
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import { ArrowRight, Code2, MessageCircle } from "lucide-react";
 import { Logo, Spinner } from "./Shared";
+import TypewriterWord from "./TypewriterWord";
 type Props = {
   authMode: "login" | "register";
   setAuthMode: Dispatch<SetStateAction<"login" | "register">>;
@@ -30,7 +31,7 @@ export default function AuthPage({
             <span className="eyebrow-dot" /> LEARN BY BUILDING
           </div>
           <h1>
-            Learn to <span className="auth-rotating-word" aria-label="code, think, rethink, and create"><span aria-hidden="true"><span>code.</span><span>think.</span><span>rethink.</span><span>create.</span></span></span>
+            Learn to <TypewriterWord />.
             <br />
             <span>Build as you go.</span>
           </h1>
