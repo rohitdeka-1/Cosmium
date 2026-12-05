@@ -28,16 +28,16 @@ export default function AuthPage({
         </header>
         <div className="auth-content">
           <div className="eyebrow">
-            <span className="eyebrow-dot" /> LEARN BY BUILDING
+            <span className="eyebrow-dot" /> LEARN WITH AI
           </div>
           <h1>
             Learn to <TypewriterWord />.
             <br />
-            <span>Build as you go.</span>
+            <span>Practice as you go.</span>
           </h1>
           <p className="auth-lead">
-            Pick a project and work through it step by step, with a code editor
-            and guidance in one place.
+            Explore a topic or project step by step, with hands-on coding and
+            an AI learning companion in one place.
           </p>
           <div className="auth-card">
             <div className="auth-card-head">
@@ -49,8 +49,8 @@ export default function AuthPage({
                 </h2>
                 <p>
                   {authMode === "register"
-                    ? "Start building your first project."
-                    : "Sign in to continue your projects."}
+                    ? "Start your learning journey."
+                    : "Sign in to continue learning."}
                 </p>
               </div>
               <span className="auth-spark" aria-hidden="true">
@@ -128,7 +128,7 @@ export default function AuthPage({
         </div>
         <footer className="auth-footer">
           <span>BUILT FOR LEARNING BY DOING</span>
-          <span>YOUR PROJECTS, YOUR PACE</span>
+          <span>YOUR LEARNING, YOUR PACE</span>
         </footer>
       </div>
       <aside className="auth-art">
@@ -147,7 +147,7 @@ export default function AuthPage({
               <Code2 size={17} />
             </span>
             <div>
-              <b>Work on a project</b>
+              <b>Practice with code</b>
               <small>Write code as you learn.</small>
             </div>
           </div>
@@ -156,13 +156,13 @@ export default function AuthPage({
               <MessageCircle size={17} />
             </span>
             <div>
-              <b>Get help when you need it</b>
-              <small>Ask questions as you build.</small>
+              <b>Learn with an AI companion</b>
+              <small>Ask questions as you learn.</small>
             </div>
           </div>
         </div>
         <div className="art-bottom">
-          <span>FROM IDEA TO WORKING CODE</span>
+          <span>FROM CURIOSITY TO UNDERSTANDING</span>
           <p>
             Make progress
             <br />

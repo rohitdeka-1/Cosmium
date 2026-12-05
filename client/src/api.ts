@@ -40,28 +40,104 @@ export type Project = {
 const base = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 const sessionExpiredMessage = "Your session has expired. Please sign in again.";
 
-function checkSession(response: Response, token?: string) {
-  if (response.status === 401 && token) {
+type StoredSession = { token: string; refreshToken?: string; user: User };
+const sessionKey = "cosmium-session";
+let refreshInFlight: { token: string; promise: Promise<string> } | null = null;
+// Calls already in progress may still hold an access token that was rotated.
+const renewedTokens = new Map<string, string>();
+
+function readSession(): StoredSession | null {
+  try {
+    return JSON.parse(localStorage.getItem(sessionKey) || "null");
+  } catch {
+    return null;
+  }
+}
+
+function currentToken(token: string): string {
+  let current = token;
+  while (renewedTokens.has(current)) current = renewedTokens.get(current)!;
+  return current;
+}
+
+async function renewSession(token: string): Promise<string> {
+  const latest = currentToken(token);
+  if (latest !== token) return latest;
+  if (refreshInFlight?.token === token) return refreshInFlight.promise;
+  const session = readSession();
+  if (!session || session.token !== token || !session.refreshToken) {
     window.dispatchEvent(new CustomEvent("cosmium-session-expired", { detail: { token } }));
     throw new Error(sessionExpiredMessage);
   }
+  const promise = (async () => {
+    const response = await fetch(`${base}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken: session.refreshToken }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      if (response.status === 401) {
+        window.dispatchEvent(new CustomEvent("cosmium-session-expired", { detail: { token } }));
+        throw new Error(sessionExpiredMessage);
+      }
+      throw new Error(data.message || "Could not refresh your session. Please try again.");
+    }
+    if (!data.data?.token || !data.data?.refreshToken) {
+      throw new Error("Could not refresh your session. Please try again.");
+    }
+    // Do not overwrite a logout or a different login that happened during refresh.
+    const current = readSession();
+    if (!current || current.token !== token || current.refreshToken !== session.refreshToken) {
+      throw new Error("Your session changed. Please try again.");
+    }
+    const updated = { ...current, token: data.data.token, refreshToken: data.data.refreshToken };
+    localStorage.setItem(sessionKey, JSON.stringify(updated));
+    renewedTokens.set(token, updated.token);
+    window.dispatchEvent(new CustomEvent("cosmium-session-refreshed", { detail: { previousToken: token, session: updated } }));
+    return updated.token as string;
+  })();
+  refreshInFlight = { token, promise };
+  try {
+    return await promise;
+  } finally {
+    if (refreshInFlight?.promise === promise) refreshInFlight = null;
+  }
 }
+
+async function authenticatedFetch(path: string, options: RequestInit, token?: string): Promise<Response> {
+  const send = (accessToken?: string) => fetch(`${base}${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    },
+  });
+  const accessToken = token ? currentToken(token) : undefined;
+  let response = await send(accessToken);
+  if (response.status === 401 && accessToken) {
+    const renewed = await renewSession(accessToken);
+    response = await send(renewed);
+    if (response.status === 401) {
+      window.dispatchEvent(new CustomEvent("cosmium-session-expired", { detail: { token: renewed } }));
+      throw new Error(sessionExpiredMessage);
+    }
+  }
+  return response;
+}
+
 export async function api<T>(
   path: string,
   token?: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch(`${base}${path}`, {
+  const response = await authenticatedFetch(path, {
     method,
-    headers: {
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: body === undefined ? {} : { "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-  });
+  }, token);
   const data = await response.json().catch(() => ({}));
-  checkSession(response, token);
   if (!response.ok)
     throw new Error(data.message || `Request failed (${response.status})`);
   return data.data as T;
@@ -72,15 +148,11 @@ export async function streamHelp(
   body: unknown,
   onToken: (text: string) => void,
 ) {
-  const response = await fetch(`${base}/projects/${projectId}/ai/stuck`, {
+  const response = await authenticatedFetch(`/projects/${projectId}/ai/stuck`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  });
-  checkSession(response, token);
+  }, token);
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => ({}));
     throw new Error(data.message || "Could not connect to your mentor");

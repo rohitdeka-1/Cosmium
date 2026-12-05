@@ -1,5 +1,5 @@
 import type { Request, Response } from "express"
-import { loginSchema, refreshTokenSchema, registerSchema } from "../schemas/auth.schema.ts"
+import { loginSchema, refreshTokenSchema, registerSchema, updateProfileSchema } from "../schemas/auth.schema.ts"
 import {
     getCurrentUser,
     InvalidCredentialsError,
@@ -10,6 +10,7 @@ import {
     SessionExpiredError,
     UserAlreadyExistsError,
 } from "../services/auth.services.ts";
+import { updateUserName } from "../repositories/auth.respository.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -166,5 +167,24 @@ export const logout = async (req: AuthRequest, res: Response): Promise<void> => 
             success: false,
             message: "Internal server error",
         });
+    }
+};
+
+export const updateProfile = async (req: AuthRequest, res: Response): Promise<void> => {
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+        res.status(400).json({ success: false, message: parsed.error.issues[0]?.message || "Invalid profile" });
+        return;
+    }
+    if (!req.user) {
+        res.status(401).json({ success: false, message: "Unauthorized" });
+        return;
+    }
+    try {
+        const user = await updateUserName(req.user.userId, parsed.data.name);
+        res.status(200).json({ success: true, data: user });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, message: "Could not update profile" });
     }
 };

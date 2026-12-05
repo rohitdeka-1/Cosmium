@@ -74,7 +74,36 @@ button {
   inset: -6px -9px;
   border-radius: 8px;
   background: radial-gradient(circle, transparent 0 31%, #a694e34d 32% 33%, transparent 34% 47%, #a694e333 48% 49%, transparent 50%) no-repeat left -29px center / 110px 110px;
+  transform-origin: 26px center;
+  animation: logo-rings-settle 2.2s cubic-bezier(.16, 1, .3, 1) both;
   transition: background-size 450ms ease, background-position 450ms ease;
+}
+.logo-entrance {
+  position: absolute;
+  z-index: -1;
+  inset: -6px -9px;
+  overflow: hidden;
+  border-radius: 8px;
+  pointer-events: none;
+}
+.logo-entrance::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(circle, transparent 0 12px, #f5f0ffcc 13px 14px, transparent 15px 23px) no-repeat left -29px center / 110px 110px;
+  transform-origin: 26px center;
+  animation: logo-rings-arrive 2.2s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes logo-rings-arrive {
+  0% { opacity: 0; transform: scale(.35); }
+  18% { opacity: .9; }
+  48% { opacity: .7; }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+@keyframes logo-rings-settle {
+  0%, 15% { opacity: 0; transform: scale(.72); filter: brightness(2.5); }
+  45% { opacity: 1; filter: brightness(2.5); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); }
 }
 .logo:hover::after,
 .public-logo:focus-visible .logo::after {
@@ -82,7 +111,8 @@ button {
   background-position: left -21px center;
 }
 @media (prefers-reduced-motion: reduce) {
-  .logo::after { transition: none; }
+  .logo::after { animation: none; transition: none; }
+  .logo-entrance { display: none; }
   .logo:hover::after,
   .public-logo:focus-visible .logo::after {
     background-size: 110px 110px;

@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Braces, Check, Code2, MessageCircle, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, Code2, MessageCircle, Send, Sparkles } from "lucide-react";
 import PublicHeader from "./PublicHeader";
+import PublicFooter from "./PublicFooter";
 import TypewriterWord from "./TypewriterWord";
 
 const landingWords = ["building", "creating", "shaping", "making"];
@@ -17,11 +18,44 @@ function WorkspacePreview() {
   );
 }
 
-const steps = [
-  { number: "01", icon: Braces, title: "Start with an idea", text: "Tell Cosmium what you want to learn or build. Your project starts with what matters to you." },
-  { number: "02", icon: BookOpen, title: "Follow your path", text: "Get a project and a learning path broken into clear, manageable steps." },
-  { number: "03", icon: MessageCircle, title: "Learn as you build", text: "Write real code in your workspace and ask for a hand whenever you need one." },
-];
+function QuestionPreview() {
+  return (
+    <div className="feature-window question-preview" aria-label="Example of the project questions screen">
+      <div className="feature-window-bar"><span className="feature-window-dots"><i /><i /><i /></span><span>MAKE IT YOURS</span><span>01 / 03</span></div>
+      <div className="question-preview-body">
+        <span className="preview-eyebrow">✳ &nbsp; LET’S MAKE IT YOURS</span>
+        <h3>A little more <span>about you.</span></h3>
+        <p>A few quick questions help us shape your workspace.</p>
+        <div className="question-preview-card">
+          <span className="question-preview-count">QUESTION 01 <span>/ 03</span></span>
+          <h4>How familiar are you with JavaScript?</h4>
+          <div className="question-preview-option chosen"><i><b /></i> I’m just getting started <Check size={14} /></div>
+          <div className="question-preview-option"><i /> I know the basics</div>
+          <div className="question-preview-option"><i /> I’ve built a few things</div>
+          <div className="question-preview-custom">Or tell us in your own words <span>Type your answer...</span></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChatPreview() {
+  return (
+    <div className="feature-window chat-preview" aria-label="Example of a question and answer in the learning companion">
+      <div className="feature-window-bar"><span className="feature-window-dots"><i /><i /><i /></span><span>YOUR WORKSPACE</span><span>✳ COSMIUM</span></div>
+      <div className="chat-preview-layout">
+        <div className="chat-preview-code"><div className="chat-preview-tab"><Code2 size={13} /> stack.ts</div><pre><span>1</span> <em>class</em> Stack {'{'}{"\n"}<span>2</span>   items = [];{"\n"}<span>3</span>{"\n"}<span>4</span>   <strong>push</strong>(item) {'{'}{"\n"}<span>5</span>     <em>this</em>.items.push(item);{"\n"}<span>6</span>   {'}'}{"\n"}<span>7</span> {'}'}</pre><div className="chat-code-badge"><Sparkles size={13} /> Ask about selection</div></div>
+        <div className="chat-preview-panel">
+          <div className="chat-preview-heading"><span><Sparkles size={16} /></span><div><b>Your AI learning companion</b><small>Here when you need a hand</small></div></div>
+          <div className="chat-preview-message user"><b>YOU</b><p>Why do we use push here?</p></div>
+          <div className="chat-preview-message assistant"><b>COSMIUM</b><p><strong>push</strong> adds an item to the end of the array. In a stack, that’s the top—so the last item added is the first one you’ll take out.</p><p>Think of it like adding a plate to a stack.</p></div>
+          <div className="chat-preview-input"><span>Ask a question about your code...</span><span><Send size={14} /></span></div>
+          <small className="chat-preview-context">Your current step and saved code are shared for context.</small>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function LandingPage() {
   return (
@@ -29,15 +63,26 @@ export default function LandingPage() {
       <PublicHeader />
       <main>
         <section className="landing-hero landing-container">
-          <div className="landing-hero-copy"><div className="landing-kicker"><span /> A BETTER WAY TO LEARN TO CODE</div><h1>Learn by <TypewriterWord words={landingWords} /><br /><span>something that’s yours.</span></h1><p>Turn an idea into a project, with a learning path and a little guidance along the way.</p><div className="landing-hero-actions"><a className="landing-button" href="/workspace">Start building <ArrowRight size={17} /></a><a className="landing-text-link" href="#how-it-works">See how it works <ArrowDown size={15} /></a></div><div className="landing-hero-note"><span className="landing-note-icon"><Check size={13} /></span> Your idea. Your pace. Your workspace.</div></div>
-          <div className="landing-hero-art" aria-hidden="true"><div className="landing-orbit orbit-outer" /><div className="landing-orbit orbit-middle" /><div className="landing-orbit orbit-inner" /><div className="landing-planet"><span>✳</span></div><span className="landing-art-star star-a">✦</span><span className="landing-art-star star-b">✧</span><div className="landing-art-card art-card-top"><span><Code2 size={17} /></span><div><strong>Make it real</strong><small>Learn in your own workspace</small></div></div><div className="landing-art-card art-card-bottom"><span><MessageCircle size={17} /></span><div><strong>Find your way</strong><small>Get help when you need it</small></div></div></div>
+          <div className="landing-hero-copy"><div className="landing-kicker"><span /> LEARN TO CODE WITH AI</div><h1>Learn by <TypewriterWord words={landingWords} /><br /><span>with AI by your side.</span></h1><p>Learn coding at your own pace with a personalized path, hands-on practice, and an AI companion to explain concepts along the way.</p><div className="landing-hero-actions"><a className="landing-button" href="/workspace">Start learning <ArrowRight size={17} /></a><a className="landing-text-link" href="#how-it-works">See how it works <ArrowDown size={15} /></a></div><div className="landing-hero-note"><span className="landing-note-icon"><Check size={13} /></span> Your curiosity. Your pace. Your learning space.</div></div>
+          <div className="landing-hero-art" aria-hidden="true"><div className="landing-orbit orbit-outer" /><div className="landing-orbit orbit-middle" /><div className="landing-orbit orbit-inner" /><div className="landing-planet"><span>✳</span></div><span className="landing-art-star star-a">✦</span><span className="landing-art-star star-b">✧</span><div className="landing-art-card art-card-top"><span><Code2 size={17} /></span><div><strong>Learn by doing</strong><small>Practice in your own workspace</small></div></div><div className="landing-art-card art-card-bottom"><span><MessageCircle size={17} /></span><div><strong>Ask your AI companion</strong><small>Get explanations as you learn</small></div></div></div>
         </section>
-        <div className="landing-ticker"><div className="landing-container"><span>IDEAS ARE BETTER BUILT</span><i>✳</i><span>LEARN BY DOING</span><i>✳</i><span>MAKE IT YOURS</span><i>✳</i><span>ONE STEP AT A TIME</span></div></div>
-        <section className="landing-workspace landing-container" id="workspace"><div className="landing-section-head"><div><div className="landing-kicker"><span /> YOUR SPACE TO BUILD</div><h2>A workspace made for <span>figuring it out.</span></h2></div><p>Your code, your learning path, and a mentor when you need one—together in one place.</p></div><WorkspacePreview /><div className="landing-workspace-foot"><span><span className="landing-tiny-dot" /> A LITTLE STRUCTURE. A LOT OF POSSIBILITY.</span><a href="/workspace">Explore the workspace <ArrowUpRight size={14} /></a></div></section>
-        <section className="landing-approach" id="how-it-works"><div className="landing-container"><div className="landing-section-head"><div><div className="landing-kicker"><span /> THE COSMIUM APPROACH</div><h2>From “what if” to <span>“I made this.”</span></h2></div><p>Learning doesn’t have to start with a blank screen. We’ll help you find a first step.</p></div><div className="landing-steps">{steps.map(({number, icon: Icon, title, text}) => <article className="landing-step" key={number}><div className="landing-step-top"><span>{number} / 03</span><Icon size={19} /></div><h3>{title}</h3><p>{text}</p></article>)}</div></div></section>
-        <section className="landing-final landing-container"><div className="landing-final-card"><div className="landing-final-orbit" /><div><div className="landing-kicker"><span /> YOUR NEXT PROJECT IS WAITING</div><h2>Ready to make<br /><span>something of it?</span></h2><p>Whatever you’re curious about, start there.</p><a className="landing-button" href="/workspace">Start building <ArrowRight size={17} /></a></div><div className="landing-final-mark" aria-hidden="true">✳</div></div></section>
+        <div className="showcase-roadmap landing-container" id="how-it-works">
+        <section className="landing-workspace showcase-step showcase-step-one" id="workspace"><div className="landing-section-head"><div><div className="landing-kicker"><span /> YOUR SPACE TO LEARN</div><h2>A workspace made for <span>figuring it out.</span></h2></div><p>Your code, your learning path, and an AI learning companion—together in one place.</p></div><WorkspacePreview /><div className="landing-workspace-foot"><span><span className="landing-tiny-dot" /> A LITTLE STRUCTURE. A LOT OF POSSIBILITY.</span><a href="/workspace">Explore the workspace <ArrowUpRight size={14} /></a></div></section>
+        <section className="landing-features" aria-label="More ways to learn">
+          <div className="landing-feature-row showcase-step showcase-step-two">
+            <div className="landing-feature-copy"><span className="feature-number">01 / MADE FOR YOU</span><h3>Start where <span>you are.</span></h3><p>Share what you already know and what you want to learn. Cosmium uses your answers to shape a learning path, with a project to help you practice.</p><div className="feature-detail"><Check size={15} /> Choose an answer or write your own</div><div className="feature-detail"><Check size={15} /> A learning path shaped around your goals</div></div>
+            <QuestionPreview />
+          </div>
+          <div className="landing-feature-row feature-row-reverse showcase-step showcase-step-three">
+            <div className="landing-feature-copy"><span className="feature-number">02 / LEARN WITH AI</span><h3>Stuck? Ask <span>away.</span></h3><p>Ask your AI companion questions and get explanations with your current step and saved code as context. You can even select a piece of code to ask about it.</p><div className="feature-detail"><Check size={15} /> Ask about your code or a concept</div><div className="feature-detail"><Check size={15} /> Keep learning in the same workspace</div></div>
+            <ChatPreview />
+          </div>
+          <p className="feature-example-note">Illustrative examples of the Cosmium experience.</p>
+        </section>
+        </div>
+        <section className="landing-final landing-container"><div className="landing-final-card"><div className="landing-final-orbit" /><div><div className="landing-kicker"><span /> YOUR NEXT LEARNING STEP IS WAITING</div><h2>Ready to learn<br /><span>something new?</span></h2><p>Whatever you’re curious about, start there.</p><a className="landing-button" href="/workspace">Start learning <ArrowRight size={17} /></a></div><div className="landing-final-mark" aria-hidden="true">✳</div></div></section>
       </main>
-      <footer className="landing-footer landing-container"><a href="/" className="public-logo"><span className="footer-brand">cosmium<span>.</span></span></a><span>MADE FOR LEARNING BY DOING</span><div><a href="/#how-it-works">How it works</a><a href="/pricing">Pricing</a><a href="/workspace?mode=login">Sign in</a></div></footer>
+      <PublicFooter />
     </div>
   );
 }

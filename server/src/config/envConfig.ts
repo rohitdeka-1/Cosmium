@@ -1,26 +1,41 @@
-import dotenv from "dotenv"
-dotenv.config()
+import dotenv from "dotenv";
+import { z } from "zod";
 
-const databaseUrl = process.env.DATABASE_URL;
+dotenv.config();
 
-if (!databaseUrl) {
-    throw new Error("DATABASE_URL is required");
+const envSchema = z
+  .object({
+    PORT: z.coerce.number().int().positive().default(8080),
+    DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+    CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
+    JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
+    JWT_EXPIRES_IN: z.string().min(1).default("15m"),
+    REFRESH_TOKEN_SECRET: z.string().min(1, "REFRESH_TOKEN_SECRET is required"),
+    REFRESH_TOKEN_EXPIRES_IN: z.string().min(1).default("28d"),
+    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
+    GOOGLE_CLOUD_PROJECT: z.string().min(1).optional(),
+    GOOGLE_CLOUD_LOCATION: z.string().min(1).default("global"),
+    GOOGLE_APPLICATION_CREDENTIALS: z.string().min(1).optional(),
+    PISTON_API_URL: z
+      .string()
+      .url()
+      .default("http://127.0.0.1:2000/api/v2/execute"),
+  })
+  .refine((env) => env.JWT_SECRET !== env.REFRESH_TOKEN_SECRET, {
+    message: "REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET",
+    path: ["REFRESH_TOKEN_SECRET"],
+  });
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  const details = parsed.error.issues
+    .map((issue) => `${issue.path.join(".") || "env"}: ${issue.message}`)
+    .join("; ");
+  throw new Error(`Invalid environment configuration: ${details}`);
 }
 
-const envConfig = {
-    PORT: Number(process.env.PORT) || 8080,
-    DATABASE_URL: databaseUrl,
-    CORS_ORIGIN: process.env.CORS_ORIGIN || "http://localhost:5173",
-    JWT_SECRET: process.env.JWT_SECRET,
-    JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "15m",
-    REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET,
-    REFRESH_TOKEN_EXPIRES_IN: process.env.REFRESH_TOKEN_EXPIRES_IN || "28d",
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
-    GEMINI_MODEL: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-    GOOGLE_CLOUD_PROJECT: process.env.GOOGLE_CLOUD_PROJECT,
-    GOOGLE_CLOUD_LOCATION: process.env.GOOGLE_CLOUD_LOCATION || "global",
-    GOOGLE_APPLICATION_CREDENTIALS: process.env.GOOGLE_APPLICATION_CREDENTIALS,
-    PISTON_API_URL: process.env.PISTON_API_URL || "http://127.0.0.1:2000/api/v2/execute",
-}
+const envConfig = parsed.data;
 
-export default envConfig
+export default envConfig;

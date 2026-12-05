@@ -1,10 +1,10 @@
 import { ArrowRight, BookOpen, Check, CircleHelp, Code2, MessageCircle, Sparkles } from "lucide-react";
 
 const plans = [
-  { name: "Free", description: "A place to get started.", price: "0", allowance: "1 tutorial", period: "one time", features: ["1 guided tutorial", "10 mentor questions", "Revisit your saved tutorial"], example: "Your first project is on us.", free: true },
+  { name: "Free", description: "A place to get started.", price: "0", allowance: "1 tutorial", period: "one time", features: ["1 guided tutorial", "10 mentor questions", "Revisit your saved tutorial"], example: "Your first tutorial is on us.", free: true },
   { name: "Starter", description: "For the curious beginner.", price: "149", allowance: "500 credits", period: "per month", features: ["Example: 2 tutorials + 30 questions", "Personalized learning paths", "Revisit your saved tutorials"], example: "A little progress, every week." },
   { name: "Builder", description: "For making learning a habit.", price: "299", allowance: "1,200 credits", period: "per month", features: ["Example: 6 tutorials + 60 questions", "Personalized learning paths", "Revisit your saved tutorials"], example: "More room to experiment.", featured: true },
-  { name: "Pro", description: "For your bigger ideas.", price: "599", allowance: "2,600 credits", period: "per month", features: ["Example: 13 tutorials + 130 questions", "Personalized learning paths", "Revisit your saved tutorials"], example: "Keep building, project after project." },
+  { name: "Pro", description: "For your bigger ideas.", price: "599", allowance: "2,600 credits", period: "per month", features: ["Example: 13 tutorials + 130 questions", "Personalized learning paths", "Revisit your saved tutorials"], example: "Keep learning, topic after topic." },
 ];
 
 type Props = { goHome: () => Promise<void> };
@@ -16,7 +16,7 @@ export default function PricingPage({ goHome }: Props) {
         <div>
           <div className="eyebrow"><span className="eyebrow-dot" /> SIMPLE, FLEXIBLE PRICING</div>
           <h1>Make room for <span>your next idea.</span></h1>
-          <p>Start with a free tutorial. When you’re ready for more, choose the space to keep building.</p>
+          <p>Start with a free tutorial. When you’re ready for more, choose the space to keep learning.</p>
         </div>
         <div className="pricing-preview"><span className="pricing-preview-dot" /> PRICING PREVIEW <span>Subscriptions coming soon</span></div>
       </header>
@@ -53,11 +53,11 @@ export default function PricingPage({ goHome }: Props) {
         <div className="pricing-credit-list">
           <div className="pricing-credit-row"><span className="pricing-credit-icon"><BookOpen size={17} /></span><div><strong>Create a tutorial</strong><p>Includes your project tour and up to 7 step guides.</p></div><b>100 <small>credits</small></b></div>
           <div className="pricing-credit-row"><span className="pricing-credit-icon"><MessageCircle size={17} /></span><div><strong>Ask your mentor</strong><p>Get help with your code, one question at a time.</p></div><b>10 <small>credits</small></b></div>
-          <div className="pricing-credit-row"><span className="pricing-credit-icon"><Code2 size={17} /></span><div><strong>Keep building</strong><p>Edit code and revisit saved tutorials whenever you like.</p></div><b>0 <small>credits</small></b></div>
+          <div className="pricing-credit-row"><span className="pricing-credit-icon"><Code2 size={17} /></span><div><strong>Keep practicing</strong><p>Edit code and revisit saved tutorials whenever you like.</p></div><b>0 <small>credits</small></b></div>
         </div>
         <div className="pricing-credit-foot"><CircleHelp size={15} /> Paid credits reset each month. The free tutorial is a one-time allowance.</div>
       </section>
-      <footer className="pricing-footer"><span>MADE FOR LEARNING BY DOING</span><span>BUILD AT YOUR OWN PACE <span>✳</span></span></footer>
+      <footer className="pricing-footer"><span>MADE FOR LEARNING BY DOING</span><span>LEARN AT YOUR OWN PACE <span>✳</span></span></footer>
     </div>
   );
 }

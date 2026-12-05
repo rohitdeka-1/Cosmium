@@ -27,8 +27,11 @@ export const walkthrough = async (req: AuthRequest, res: Response): Promise<void
 export const guidance = async (req: AuthRequest, res: Response): Promise<void> => {
   if (!req.user) { res.status(401).json({ success: false, message: "Unauthorized" }); return; }
   const params = projectIdParamSchema.safeParse(req.params);
+
   if (!params.success) { res.status(400).json({ success: false, message: "Invalid project ID" }); return; }
+
   const body = guidanceRequestSchema.safeParse(req.body ?? {});
+
   if (!body.success) { res.status(400).json({ success: false, message: "Invalid step index" }); return; }
   try {
     const data = await generateStepGuidance(params.data.projectId, req.user.userId, body.data.stepIndex);

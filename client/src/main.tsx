@@ -12,6 +12,7 @@ import "./styles/editor.css";
 import "./styles/guidance.css";
 import "./styles/walkthrough.css";
 import "./styles/pricing.css";
+import "./styles/profile.css";
 import "./styles/landing.css";
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -5,6 +5,7 @@ import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
 import ClarifyPage from "./components/ClarifyPage";
 import PricingPage from "./components/PricingPage";
+import ProfilePage from "./components/ProfilePage";
 import { initials } from "./components/Shared";
 import ProjectWalkthrough from "./ProjectWalkthrough";
 import { useAppController } from "./hooks/useAppController";
@@ -69,6 +70,8 @@ export default function App() {
     setup,
     goHome,
     goPricing,
+    goProfile,
+    updateProfile,
     nextStep,
     step,
     steps,
@@ -103,8 +106,8 @@ export default function App() {
         session={session}
         goHome={goHome}
         goPricing={goPricing}
+        goProfile={goProfile}
         openProject={openProject}
-        logout={logout}
       />
       <main className={`main${view === "workspace" && project ? " workspace-main" : ""}`}>
         <header className="topbar">
@@ -121,6 +124,8 @@ export default function App() {
                 ? "Overview"
                 : view === "pricing"
                   ? "Pricing"
+                : view === "profile"
+                  ? "Profile"
                 : view === "clarify"
                   ? "New learning path"
                   : view === "intro"
@@ -132,9 +137,9 @@ export default function App() {
             <span className="top-status">
               <span /> YOUR LEARNING SPACE
             </span>
-            <span className="avatar avatar-small">
+            <button className="avatar avatar-small profile-avatar-button" onClick={() => void goProfile()} aria-label="Open profile" title="Profile">
               {initials(session.user.name)}
-            </span>
+            </button>
           </div>
         </header>
         {error && (
@@ -157,6 +162,7 @@ export default function App() {
           />
         )}
         {view === "pricing" && <PricingPage goHome={goHome} />}
+        {view === "profile" && <ProfilePage user={session.user} projectCount={projects.length} updateProfile={updateProfile} goHome={goHome} goPricing={goPricing} logout={logout} />}
         {view === "clarify" && project && (
           <ClarifyPage
             project={project}

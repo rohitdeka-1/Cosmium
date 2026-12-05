@@ -65,3 +65,9 @@ export const updateProjectState = async (
     },
   });
 };
+
+export const deleteProjectById = async (projectId: string, userId: string) => {
+  return prisma.project.deleteMany({
+    where: { id: projectId, userId },
+  });
+};

@@ -34,7 +34,7 @@ export default function HomePage({
             <span className="eyebrow-dot" /> YOUR LEARNING SPACE
           </div>
           <h1>
-            Hey {session.user.name.split(" ")[0]}, <span>let’s build.</span>
+            Hey {session.user.name.split(" ")[0]}, <span>let’s learn.</span>
           </h1>
           <p>Good to see you. What are you curious about today?</p>
         </div>
@@ -53,7 +53,7 @@ export default function HomePage({
             to learn today<span>?</span>
           </h2>
           <p>
-            Dream up a project or pick a topic. We’ll make a learning path just
+            Pick a topic or a project to practice. We’ll make a learning path just
             for you.
           </p>
           <form className="prompt-box" onSubmit={startProject}>

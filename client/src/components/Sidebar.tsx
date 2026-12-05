@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Code2, CreditCard, LogOut, PanelLeftClose, Plus, Sparkles, X } from "lucide-react";
+import { Code2, CreditCard, ChevronRight, PanelLeftClose, Plus, Sparkles, X } from "lucide-react";
 import type { Project, User } from "../api";
 import { Logo, initials } from "./Shared";
 type Props = {
@@ -12,8 +12,8 @@ type Props = {
   session: { user: User };
   goHome: () => Promise<void>;
   goPricing: () => Promise<void>;
+  goProfile: () => Promise<void>;
   openProject: (id: string) => Promise<void>;
-  logout: () => Promise<void>;
 };
 
 export default function Sidebar({
@@ -26,8 +26,8 @@ export default function Sidebar({
   session,
   goHome,
   goPricing,
+  goProfile,
   openProject,
-  logout,
 }: Props) {
   return (
     <aside id="app-sidebar" className={`sidebar ${sidebarOpen ? "sidebar-open" : ""}`}>
@@ -66,7 +66,7 @@ export default function Sidebar({
           {projects.slice(0, 8).map((p) => (
             <button
               key={p.id}
-              className={`project-link ${view !== "pricing" && project?.id === p.id ? "selected" : ""}`}
+              className={`project-link ${view !== "pricing" && view !== "profile" && project?.id === p.id ? "selected" : ""}`}
               onClick={() => void openProject(p.id)}
             >
               <span className="project-mini">
@@ -92,21 +92,14 @@ export default function Sidebar({
           </p>
           <span className="note-star">✦</span>
         </div>
-        <div className="profile">
+        <button className="profile profile-link" onClick={() => void goProfile()} aria-label="Open profile" aria-current={view === "profile" ? "page" : undefined}>
           <span className="avatar">{initials(session.user.name)}</span>
-          <div>
+          <span className="profile-info">
             <b>{session.user.name}</b>
-            <small>Personal workspace</small>
-          </div>
-          <button
-            className="icon-btn"
-            onClick={() => void logout()}
-            aria-label="Sign out"
-            title="Sign out"
-          >
-            <LogOut size={17} />
-          </button>
-        </div>
+            <small>View profile</small>
+          </span>
+          <ChevronRight size={17} />
+        </button>
       </div>
     </aside>
   );

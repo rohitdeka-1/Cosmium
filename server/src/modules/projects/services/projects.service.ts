@@ -2,6 +2,7 @@ import { ProjectState } from "../../../generated/prisma/enums.ts";
 
 import {
   createProject,
+  deleteProjectById,
   findProjectById,
   findProjectsByUserId,
   updateProjectState,
@@ -68,4 +69,15 @@ export const transitionProjectState = async (
   }
 
   return updateProjectState(projectId, data);
+};
+
+export const deleteStudentProject = async (
+  projectId: string,
+  userId: string
+) => {
+  const result = await deleteProjectById(projectId, userId);
+  if (result.count === 0) {
+    throw new Error("Project not found");
+  }
+  return { deletedProjectId: projectId };
 };

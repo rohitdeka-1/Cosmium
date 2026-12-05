@@ -5,8 +5,8 @@ import { useWorkspaceFiles } from "./useWorkspaceFiles";
 import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
-type Session = { token: string; user: User };
-type View = "home" | "clarify" | "intro" | "workspace" | "pricing";
+type Session = { token: string; refreshToken?: string; user: User };
+type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "profile";
 
 export function useAppController() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -16,6 +16,8 @@ export function useAppController() {
       return null;
     }
   });
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
   const expiredUserId = useRef<string | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">(() => new URLSearchParams(window.location.search).get("mode") === "login" ? "login" : "register");
   const [projects, setProjects] = useState<Project[]>([]);
@@ -75,14 +77,29 @@ export function useAppController() {
   useEffect(() => {
     const handleExpired = (event: Event) => {
       const expiredToken = (event as CustomEvent<{ token: string }>).detail?.token;
-      if (!session || expiredToken !== session.token) return;
-      expiredUserId.current = session.user.id;
+      const current = sessionRef.current;
+      if (!current || expiredToken !== current.token) return;
+      expiredUserId.current = current.user.id;
+      sessionRef.current = null;
+      localStorage.removeItem("cosmium-session");
       setSession(null);
       setAuthMode("login");
       setError("Your session has expired. Please sign in again.");
     };
+    const handleRefreshed = (event: Event) => {
+      const { previousToken, session: refreshed } = (event as CustomEvent<{
+        previousToken: string; session: Session;
+      }>).detail;
+      if (sessionRef.current?.token !== previousToken) return;
+      sessionRef.current = refreshed;
+      setSession((current) => current?.token === previousToken ? refreshed : current);
+    };
     window.addEventListener("cosmium-session-expired", handleExpired);
-    return () => window.removeEventListener("cosmium-session-expired", handleExpired);
+    window.addEventListener("cosmium-session-refreshed", handleRefreshed);
+    return () => {
+      window.removeEventListener("cosmium-session-expired", handleExpired);
+      window.removeEventListener("cosmium-session-refreshed", handleRefreshed);
+    };
   }, [session]);
   useEffect(() => {
     if (session) {
@@ -93,6 +110,8 @@ export function useAppController() {
   async function logout() {
     try {
       if (view === "workspace") await flush();
+      sessionRef.current = null;
+      localStorage.removeItem("cosmium-session");
       setSession(null);
       setProject(null);
       setProjects([]);
@@ -128,6 +147,8 @@ export function useAppController() {
         setSelectedCode(null);
       }
       expiredUserId.current = null;
+      sessionRef.current = result;
+      localStorage.setItem("cosmium-session", JSON.stringify(result));
       setSession(result);
     } catch (e) {
       setError(getError(e));
@@ -244,6 +265,27 @@ export function useAppController() {
       /* keep workspace open */
     }
   }
+  async function goProfile() {
+    try {
+      if (view === "workspace") await flush();
+      setSidebarOpen(false);
+      setError("");
+      setView("profile");
+    } catch {
+      /* Keep the workspace open if the current file could not be saved. */
+    }
+  }
+  async function updateProfile(name: string) {
+    if (!session) return;
+    const user = await api<User>("/auth/me", session.token, "PATCH", { name });
+    setSession((current) => {
+      if (!current || current.user.id !== user.id) return current;
+      const updated = { ...current, user };
+      sessionRef.current = updated;
+      localStorage.setItem("cosmium-session", JSON.stringify(updated));
+      return updated;
+    });
+  }
   async function goPricing() {
     try {
       if (view === "workspace") await flush();
@@ -338,6 +380,8 @@ export function useAppController() {
     setup,
     goHome,
     goPricing,
+    goProfile,
+    updateProfile,
     nextStep,
     step,
     steps,

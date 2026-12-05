@@ -4,6 +4,7 @@ import {
   create,
   getById,
   list,
+  remove,
   updateState,
 } from "../controllers/projects.controller.ts";
 
@@ -15,5 +16,6 @@ projectRoutes.post("/", create);
 projectRoutes.get("/", list);
 projectRoutes.get("/:projectId", getById);
 projectRoutes.patch("/:projectId/state", updateState);
+projectRoutes.delete("/:projectId", remove);
 
 export default projectRoutes;
