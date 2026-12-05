@@ -72,6 +72,7 @@ export const saveGeneratedSetup = async (
   projectId: string,
   data: {
     title: string;
+    language: string;
     clarificationData: ClarificationData;
     curriculumPlan: CurriculumPlan;
   }
@@ -80,6 +81,7 @@ export const saveGeneratedSetup = async (
     where: { id: projectId },
     data: {
       title: data.title,
+      language: data.language,
       clarificationData:
         data.clarificationData as unknown as Prisma.InputJsonValue,
       curriculumPlan: data.curriculumPlan as unknown as Prisma.InputJsonValue,

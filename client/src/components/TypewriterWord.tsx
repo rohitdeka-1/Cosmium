@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-const words = ["code", "think", "rethink", "create"];
+const defaultWords = ["code", "think", "rethink", "create"];
 
-export default function TypewriterWord() {
+export default function TypewriterWord({ words = defaultWords }: { words?: string[] }) {
   const [state, setState] = useState({ word: 0, length: words[0].length, deleting: true });
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -29,11 +29,11 @@ export default function TypewriterWord() {
       });
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [state, reducedMotion]);
+  }, [state, reducedMotion, words]);
 
-  const word = reducedMotion ? "code" : words[state.word].slice(0, state.length);
+  const word = reducedMotion ? words[0] : words[state.word].slice(0, state.length);
   return (
-    <span className="auth-typewriter" aria-label="code">
+    <span className="auth-typewriter" aria-label={words[0]}>
       <span aria-hidden="true">{word}<span className="auth-typewriter-caret" /></span>
     </span>
   );

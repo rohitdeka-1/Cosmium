@@ -8,7 +8,8 @@ Before creating a VS Code practice workspace for a student, ask 2 to 4 concise c
 Cover things like:
 1. Context/focus (e.g., backend vs. frontend vs. standalone script)
 2. Learning style: "Build from scratch step-by-step" vs. "Implement inside a small pre-built app with intentional TODO gaps"
-3. Preferred language or framework (if not already obvious)
+3. The learner's goals and preferred environment, without assuming a programming language.
+The application asks for a programming language separately when the topic does not specify one, so don't add another language question.
 
 Return ONLY valid JSON matching:
 {
@@ -76,8 +77,8 @@ const addLineNumbers = (content: string): string => {
     .join("\n");
 };
 
-export const buildClarifyPrompt = (topic: string, language: string): string => {
-  return `Student topic: "${topic}"\nDefault language: "${language}"\nGenerate 2 to 4 clarifying questions.`;
+export const buildClarifyPrompt = (topic: string): string => {
+  return `Student topic: "${topic}"\nGenerate 2 to 4 clarifying questions. Do not assume a programming language if the student has not named one.`;
 };
 
 export const buildSetupPrompt = (
@@ -89,7 +90,7 @@ export const buildSetupPrompt = (
     .map((a) => `- ${a.question} -> ${a.answer}`)
     .join("\n");
 
-  return `Student topic: "${topic}"\nLanguage: "${language}"\nClarification answers:\n${formattedAnswers}\n\nGenerate the workspace files and Step Cards.`;
+  return `Student topic: "${topic}"\nChosen programming language: "${language}". Use this language for the project and its code.\nClarification answers:\n${formattedAnswers}\n\nGenerate the workspace files and Step Cards.`;
 };
 
 export const buildStuckContextPrompt = (params: {

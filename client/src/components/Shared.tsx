@@ -3,8 +3,10 @@ import { LoaderCircle } from "lucide-react";
 export function Logo() {
   return (
     <div className="logo">
-      <span className="logo-mark">
-        <span>✳</span>
+      <span className="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 2v28M2 16h28M6.1 6.1l19.8 19.8M25.9 6.1 6.1 25.9" stroke="currentColor" strokeWidth="1.5" />
+        </svg>
       </span>
       <span>
         cosmium<span className="logo-dot">.</span>

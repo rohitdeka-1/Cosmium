@@ -48,7 +48,9 @@ button {
   border: 0;
 }
 .logo {
-  display: flex;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
   align-items: center;
   gap: 10px;
   font-family: Manrope, sans-serif;
@@ -56,6 +58,36 @@ button {
   font-weight: 800;
   letter-spacing: -1.2px;
   color: #f6f5ff;
+}
+.logo::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px -9px;
+  border-radius: 8px;
+  background: #211d32;
+}
+.logo::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px -9px;
+  border-radius: 8px;
+  background: radial-gradient(circle, transparent 0 31%, #a694e34d 32% 33%, transparent 34% 47%, #a694e333 48% 49%, transparent 50%) no-repeat left -29px center / 110px 110px;
+  transition: background-size 450ms ease, background-position 450ms ease;
+}
+.logo:hover::after,
+.public-logo:focus-visible .logo::after {
+  background-size: 140px 140px;
+  background-position: left -21px center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo::after { transition: none; }
+  .logo:hover::after,
+  .public-logo:focus-visible .logo::after {
+    background-size: 110px 110px;
+    background-position: left -29px center;
+  }
 }
 .logo-dot {
   color: #a88fff;
@@ -65,12 +97,10 @@ button {
   place-items: center;
   width: 31px;
   height: 31px;
-  border-radius: 10px;
-  background: #aa94ff;
-  color: #151120;
-  font-size: 24px;
-  line-height: 1;
+  flex: none;
+  color: #c5b3ff;
 }
+.logo-mark svg { width: 24px; height: 24px; }
 .eyebrow {
   display: flex;
   align-items: center;

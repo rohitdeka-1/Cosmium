@@ -29,7 +29,7 @@ type Props = {
   flush: () => Promise<void>;
   files: FileEntry[];
   setProject: Dispatch<SetStateAction<Project | null>>;
-  setView: Dispatch<SetStateAction<"home" | "clarify" | "intro" | "workspace">>;
+  setView: Dispatch<SetStateAction<"home" | "clarify" | "intro" | "workspace" | "pricing">>;
   isFullscreen: boolean;
   toggleFullscreen: () => Promise<void>;
   setHelpOpen: Dispatch<SetStateAction<boolean>>;

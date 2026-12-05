@@ -4,6 +4,7 @@ import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
 import ClarifyPage from "./components/ClarifyPage";
+import PricingPage from "./components/PricingPage";
 import { initials } from "./components/Shared";
 import ProjectWalkthrough from "./ProjectWalkthrough";
 import { useAppController } from "./hooks/useAppController";
@@ -67,6 +68,7 @@ export default function App() {
     startProject,
     setup,
     goHome,
+    goPricing,
     nextStep,
     step,
     steps,
@@ -100,6 +102,7 @@ export default function App() {
         project={project}
         session={session}
         goHome={goHome}
+        goPricing={goPricing}
         openProject={openProject}
         logout={logout}
       />
@@ -116,6 +119,8 @@ export default function App() {
             <strong>
               {view === "home"
                 ? "Overview"
+                : view === "pricing"
+                  ? "Pricing"
                 : view === "clarify"
                   ? "New learning path"
                   : view === "intro"
@@ -151,6 +156,7 @@ export default function App() {
             openProject={openProject}
           />
         )}
+        {view === "pricing" && <PricingPage goHome={goHome} />}
         {view === "clarify" && project && (
           <ClarifyPage
             project={project}

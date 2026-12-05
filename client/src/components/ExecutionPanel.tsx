@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Play, Terminal } from "lucide-react";
 import { api, type FileEntry } from "../api";
 import { getError, Spinner } from "./Shared";
@@ -20,7 +20,15 @@ type Props = {
   flush: () => Promise<void>;
 };
 
-const runnable = /\.(?:ts|tsx|js|mjs|cjs|py|cpp|cc|c|java|go|rs|rb|php|sh)$/i;
+const extensions: Record<string, { language: string; package: string }> = {
+  ts: { language: "typescript", package: "typescript" }, tsx: { language: "typescript", package: "typescript" },
+  js: { language: "javascript", package: "node" }, jsx: { language: "javascript", package: "node" }, mjs: { language: "javascript", package: "node" }, cjs: { language: "javascript", package: "node" },
+  py: { language: "python", package: "python" }, cpp: { language: "c++", package: "gcc" }, cc: { language: "c++", package: "gcc" },
+  c: { language: "c", package: "gcc" }, java: { language: "java", package: "java" }, go: { language: "go", package: "go" },
+  rs: { language: "rust", package: "rust" }, rb: { language: "ruby", package: "ruby" }, php: { language: "php", package: "php" },
+  sh: { language: "bash", package: "bash" }, cs: { language: "csharp", package: "csharp" }, kt: { language: "kotlin", package: "kotlin" }, swift: { language: "swift", package: "swift" },
+};
+type Runtime = { language: string; version: string; aliases: string[] };
 
 export default function ExecutionPanel({ projectId, token, files, activePath, flush }: Props) {
   const [open, setOpen] = useState(false);
@@ -29,12 +37,21 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<ExecutionResult | null>(null);
   const [error, setError] = useState("");
-  const candidates = files.filter((file) => !file.isDirectory && runnable.test(file.path));
+  const [runtimes, setRuntimes] = useState<Runtime[] | null>(null);
+  const [runtimeRefresh, setRuntimeRefresh] = useState(0);
+  const candidates = files.filter((file) => !file.isDirectory && !!extensions[file.path.split(".").pop()?.toLowerCase() || ""]);
   const entryPath = candidates.some((file) => file.path === entryOverride)
     ? entryOverride
     : candidates.some((file) => file.path === activePath)
       ? activePath
       : candidates[0]?.path ?? "";
+  const target = extensions[entryPath.split(".").pop()?.toLowerCase() || ""];
+  const available = target && runtimes?.some((runtime) => runtime.language === target.language || runtime.aliases.includes(target.language));
+  useEffect(() => {
+    let current = true;
+    api<Runtime[]>(`/projects/${projectId}/runtimes`, token).then((result) => { if (current) setRuntimes(result); }).catch(() => { if (current) setRuntimes(null); });
+    return () => { current = false; };
+  }, [projectId, token, runtimeRefresh]);
 
   async function run() {
     if (!entryPath || running) return;
@@ -77,7 +94,8 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
           <label>Standard input (optional)
             <textarea value={stdin} onChange={(event) => setStdin(event.target.value)} maxLength={10000} disabled={running} placeholder="Input for your program" />
           </label>
-          <p>Running sends this project’s files to the configured execution service.</p>
+          {target && runtimes && !available && <p className="execution-runtime-warning">{target.language} is not installed in Piston. Install the “{target.package}” package on the execution service. <button type="button" className="runtime-refresh" onClick={() => setRuntimeRefresh((value) => value + 1)}>Refresh</button></p>}
+          <p>Local JavaScript and TypeScript imports are bundled. Python includes workspace files. Other languages run the selected file; packages and services are not installed automatically.</p>
         </div>
         <div className="execution-output" aria-live="polite">
           {running ? <p>Running {entryPath}…</p> : error ? <p className="execution-error">{error}</p> : result ? <>

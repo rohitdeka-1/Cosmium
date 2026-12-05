@@ -25,6 +25,9 @@ export function useWorkspaceFiles(
   filesRef.current = files;
 
   function loadFiles(nextFiles: FileEntry[]) {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = null;
+    saveQueue.current = Promise.resolve();
     const firstFile = nextFiles.find((file) => !file.isDirectory);
     const content = firstFile?.content || "";
     transition.current++;

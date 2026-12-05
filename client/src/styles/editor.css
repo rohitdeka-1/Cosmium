@@ -343,6 +343,8 @@
 }
 .execution-controls textarea { height: 44px; resize: vertical; }
 .execution-controls p, .execution-output p { color: #a9abb9; font-size: 11px; line-height: 1.5; }
+.execution-controls .execution-runtime-warning { margin-bottom: 8px; color: #e2bd82; }
+.runtime-refresh { padding: 0; background: transparent; color: #c8b6ff; font-size: inherit; text-decoration: underline; }
 .execution-output { background: #191b22; color: #d9dce7; }
 .execution-status { margin-bottom: 9px; color: #a9aaba; font-size: 11px; }
 .execution-output pre { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 "SFMono-Regular", Consolas, monospace; }

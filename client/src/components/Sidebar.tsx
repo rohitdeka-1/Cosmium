@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Code2, LogOut, PanelLeftClose, Plus, Sparkles, X } from "lucide-react";
+import { Code2, CreditCard, LogOut, PanelLeftClose, Plus, Sparkles, X } from "lucide-react";
 import type { Project, User } from "../api";
 import { Logo, initials } from "./Shared";
 type Props = {
@@ -11,6 +11,7 @@ type Props = {
   project: Project | null;
   session: { user: User };
   goHome: () => Promise<void>;
+  goPricing: () => Promise<void>;
   openProject: (id: string) => Promise<void>;
   logout: () => Promise<void>;
 };
@@ -24,6 +25,7 @@ export default function Sidebar({
   project,
   session,
   goHome,
+  goPricing,
   openProject,
   logout,
 }: Props) {
@@ -50,6 +52,9 @@ export default function Sidebar({
         <span className="side-icon">⌘</span> Overview{" "}
         <span className="side-shortcut">⌘ 1</span>
       </button>
+      <button className={`side-link ${view === "pricing" ? "active" : ""}`} onClick={() => void goPricing()}>
+        <CreditCard className="side-pricing-icon" size={18} /> Pricing
+      </button>
       <div className="side-section">
         <div className="side-section-title">
           YOUR PROJECTS{" "}
@@ -61,7 +66,7 @@ export default function Sidebar({
           {projects.slice(0, 8).map((p) => (
             <button
               key={p.id}
-              className={`project-link ${project?.id === p.id ? "selected" : ""}`}
+              className={`project-link ${view !== "pricing" && project?.id === p.id ? "selected" : ""}`}
               onClick={() => void openProject(p.id)}
             >
               <span className="project-mini">

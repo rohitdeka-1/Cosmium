@@ -121,7 +121,7 @@ export const setup = async (
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to setup workspace";
-    const status = message === "Project not found" ? 404 : 500;
+    const status = message === "Project not found" ? 404 : message.startsWith("Please choose a programming language") ? 400 : 500;
     res.status(status).json({ success: false, message });
   }
 };

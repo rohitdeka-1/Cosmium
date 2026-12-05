@@ -10,6 +10,7 @@ if (!databaseUrl) {
 const envConfig = {
     PORT: Number(process.env.PORT) || 8080,
     DATABASE_URL: databaseUrl,
+    CORS_ORIGIN: process.env.CORS_ORIGIN || "http://localhost:5173",
     JWT_SECRET: process.env.JWT_SECRET,
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "15m",
     REFRESH_TOKEN_SECRET: process.env.REFRESH_TOKEN_SECRET || process.env.JWT_SECRET,

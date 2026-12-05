@@ -2,6 +2,31 @@
 
 ## Local development
 
+### One-command container setup
+
+Install Docker with the Compose plugin, Node.js and `curl`, then run this from
+the project root:
+
+```bash
+bash scripts/setup-local.sh
+```
+
+This creates a root `.env` from `.env.example` if needed, starts PostgreSQL,
+Adminer and Piston, then installs the available Node.js, TypeScript, Python,
+C/C++ (GCC), Java, Go, Rust, Ruby, PHP, Swift, Kotlin and Bash runtimes. Already
+installed runtimes are skipped on subsequent runs. The first run downloads the
+images and runtimes and may take considerable time and disk space. Runtimes and
+database data are retained in Docker volumes. If a runtime installation fails,
+fix the reported error and run the same command again.
+
+The containers provide the database and execution service; the API and frontend
+run separately on your machine. Copy `server/.env.example` to `server/.env` if
+it does not exist. Set `JWT_SECRET` (and optionally `REFRESH_TOKEN_SECRET`) in
+`server/.env`, and configure your Gemini API key or Vertex AI credentials for
+AI features before starting the application. If you change the database credentials in the
+root `.env`, update `DATABASE_URL` in `server/.env` to match. Then follow the
+server and frontend steps below.
+
 ### PostgreSQL and Prisma
 
 The project uses PostgreSQL 17 in Docker and Prisma ORM. Local credentials live
@@ -9,13 +34,14 @@ in the ignored root `.env`; the server connection string lives in the ignored
 `server/.env`. Safe templates are committed as `.env.example` files.
 
 ```bash
-# Start PostgreSQL and wait for its health check
-docker compose up -d --wait
+# Start the services and install sandbox runtimes (see above)
+bash scripts/setup-local.sh
 
 # Install dependencies and generate the Prisma client
 cd server
 npm install
 npm run db:generate
+npm run db:deploy
 
 # Start the API
 npm run dev
@@ -46,7 +72,7 @@ npm run db:migrate -- --name describe_your_change
 Useful commands:
 
 ```bash
-docker compose down                 # stop PostgreSQL
+docker compose down                 # stop the Cosmium services
 docker compose down --volumes       # stop it and delete local database data
 cd server && npm run db:studio      # open Prisma Studio
 cd server && npm run db:deploy      # apply committed migrations
@@ -68,17 +94,18 @@ to the backend. For a separately hosted API, set `VITE_API_BASE_URL` to its
 `/api/v1` URL and configure the backend to allow that origin. The workspace's
 Output panel runs the selected entry file using the server's `PISTON_API_URL`
 (default: `http://127.0.0.1:2000/api/v2/execute`). Running sends the project
-files and optional standard input to that service. This is a one-shot execution,
+files (or, for TypeScript, a bundled entry point) and optional standard input to that service. This is a one-shot execution,
 not an interactive terminal; available languages, dependencies and network
 access depend on the configured Piston instance.
 
 ### Local Piston execution service
 
-The public Piston API requires authorization. For local development, start the
-separate Piston service from the project root:
+The public Piston API requires authorization. The main Compose stack includes
+the local Piston service, named `cosmium-piston`. Start all services from the
+project root:
 
 ```bash
-docker compose -f compose.piston.yaml up -d
+docker compose up -d
 ```
 
 Piston's upstream container uses privileged mode and runs user-supplied code.
@@ -90,6 +117,10 @@ runtimes. Install the ones you need using the package API, for example:
 curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"node","version":"*"}'
 curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"typescript","version":"*"}'
 curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"python","version":"*"}'
+curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"gcc","version":"*"}'
+curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"java","version":"*"}'
+curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"go","version":"*"}'
+curl -X POST http://127.0.0.1:2000/api/v2/packages -H 'Content-Type: application/json' -d '{"language":"rust","version":"*"}'
 curl http://127.0.0.1:2000/api/v2/runtimes
 ```
 
@@ -98,5 +129,8 @@ installation fails. Restart the Cosmium API after changing `PISTON_API_URL`.
 The URL above assumes the Cosmium API runs on the host; an API container needs
 an address reachable from its own network namespace. Piston executes a selected
 entry file and does not automatically install project dependencies or provide
-services such as Redis. Its API documents file names without directory paths, so
-projects requiring a directory tree may not run correctly through this integration.
+services such as Redis. JavaScript and TypeScript files and their local imports
+are bundled for Piston; this transpiles without TypeScript type checking and
+does not support external npm packages. Python keeps workspace file paths for
+local imports. C, C++, Java, Go, Rust, and other languages execute the selected
+entry file only; multi-file projects may need a full local development environment.

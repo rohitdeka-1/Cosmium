@@ -1,9 +1,22 @@
+import cors from "cors";
 import express, { type Express, type Request, type Response } from "express";
-import apiRoutes from "./routes/route.ts";
+import helmet from "helmet";
 import prisma from "./config/database.ts";
+import envConfig from "./config/envConfig.ts";
+import { errorHandler } from "./middleware/error.middleware.ts";
+import apiRoutes from "./routes/route.ts";
 
 const app: Express = express();
 
+const allowedOrigins = envConfig.CORS_ORIGIN.split(",").map((o) => o.trim());
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -25,5 +38,7 @@ app.get("/health/database", async (_elreq: Request, res: Response) => {
         res.status(503).json({ status: "error", database: "unavailable" });
     }
 });
+
+app.use(errorHandler);
 
 export default app;

@@ -38,6 +38,14 @@ export type Project = {
   messages?: Message[];
 };
 const base = import.meta.env.VITE_API_BASE_URL || "/api/v1";
+const sessionExpiredMessage = "Your session has expired. Please sign in again.";
+
+function checkSession(response: Response, token?: string) {
+  if (response.status === 401 && token) {
+    window.dispatchEvent(new CustomEvent("cosmium-session-expired", { detail: { token } }));
+    throw new Error(sessionExpiredMessage);
+  }
+}
 export async function api<T>(
   path: string,
   token?: string,
@@ -53,6 +61,7 @@ export async function api<T>(
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   const data = await response.json().catch(() => ({}));
+  checkSession(response, token);
   if (!response.ok)
     throw new Error(data.message || `Request failed (${response.status})`);
   return data.data as T;
@@ -71,6 +80,7 @@ export async function streamHelp(
     },
     body: JSON.stringify(body),
   });
+  checkSession(response, token);
   if (!response.ok || !response.body) {
     const data = await response.json().catch(() => ({}));
     throw new Error(data.message || "Could not connect to your mentor");

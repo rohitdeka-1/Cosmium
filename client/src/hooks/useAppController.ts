@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { api, type Project, type Question, type User } from "../api";
 import { getError } from "../components/Shared";
 import { useWorkspaceFiles } from "./useWorkspaceFiles";
@@ -6,7 +6,7 @@ import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
 type Session = { token: string; user: User };
-type View = "home" | "clarify" | "intro" | "workspace";
+type View = "home" | "clarify" | "intro" | "workspace" | "pricing";
 
 export function useAppController() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -16,7 +16,8 @@ export function useAppController() {
       return null;
     }
   });
-  const [authMode, setAuthMode] = useState<"login" | "register">("register");
+  const expiredUserId = useRef<string | null>(null);
+  const [authMode, setAuthMode] = useState<"login" | "register">(() => new URLSearchParams(window.location.search).get("mode") === "login" ? "login" : "register");
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState<Project | null>(null);
   const [view, setView] = useState<View>("home");
@@ -72,6 +73,18 @@ export function useAppController() {
     }
   }, [token]);
   useEffect(() => {
+    const handleExpired = (event: Event) => {
+      const expiredToken = (event as CustomEvent<{ token: string }>).detail?.token;
+      if (!session || expiredToken !== session.token) return;
+      expiredUserId.current = session.user.id;
+      setSession(null);
+      setAuthMode("login");
+      setError("Your session has expired. Please sign in again.");
+    };
+    window.addEventListener("cosmium-session-expired", handleExpired);
+    return () => window.removeEventListener("cosmium-session-expired", handleExpired);
+  }, [session]);
+  useEffect(() => {
     if (session) {
       localStorage.setItem("cosmium-session", JSON.stringify(session));
       void refreshProjects();
@@ -105,6 +118,16 @@ export function useAppController() {
           password: data.get("password"),
         },
       );
+      if (expiredUserId.current && expiredUserId.current !== result.user.id) {
+        setProject(null);
+        setProjects([]);
+        setView("home");
+        loadFiles([]);
+        setHelpOpen(false);
+        setMessages([]);
+        setSelectedCode(null);
+      }
+      expiredUserId.current = null;
       setSession(result);
     } catch (e) {
       setError(getError(e));
@@ -143,9 +166,7 @@ export function useAppController() {
       if (p.curriculumPlan?.steps?.length) loadWorkspace(p);
       else {
         setProject(p);
-        const existing = p.clarificationData?.questions;
-        if (existing?.length) setQuestions(existing);
-        else {
+        {
           const result = await api<{ questions: Question[] }>(
             `/projects/${id}/ai/clarify`,
             token,
@@ -214,12 +235,23 @@ export function useAppController() {
   async function goHome() {
     try {
       if (view === "workspace") await flush();
+      setSidebarOpen(false);
       setView("home");
       setProject(null);
       setError("");
       await refreshProjects();
     } catch {
       /* keep workspace open */
+    }
+  }
+  async function goPricing() {
+    try {
+      if (view === "workspace") await flush();
+      setSidebarOpen(false);
+      setError("");
+      setView("pricing");
+    } catch {
+      /* Keep the workspace open if the current file could not be saved. */
     }
   }
   async function nextStep() {
@@ -305,6 +337,7 @@ export function useAppController() {
     startProject,
     setup,
     goHome,
+    goPricing,
     nextStep,
     step,
     steps,

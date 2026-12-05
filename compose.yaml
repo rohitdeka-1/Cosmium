@@ -29,5 +29,18 @@ services:
       postgres:
         condition: service_healthy
 
+  piston:
+    image: ghcr.io/engineer-man/piston:latest
+    container_name: cosmium-piston
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "127.0.0.1:2000:2000"
+    volumes:
+      - piston_packages:/piston/packages
+    tmpfs:
+      - /tmp:exec
+
 volumes:
   postgres_data:
+  piston_packages:

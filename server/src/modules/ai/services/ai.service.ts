@@ -29,6 +29,7 @@ import {
   SETUP_SYSTEM_PROMPT,
   STUCK_SYSTEM_PROMPT,
 } from "./ai.prompts.ts";
+import { ensureLanguageQuestion, findExplicitLanguage, LANGUAGE_QUESTION_ID } from "./programming-language.ts";
 
 const getAiClient = (): GoogleGenAI => {
   if (envConfig.GOOGLE_CLOUD_PROJECT) {
@@ -155,7 +156,13 @@ export const generateClarifyingQuestions = async (
   }
 
   const saved = project.clarificationData as unknown as ClarificationData | null;
-  if (saved?.questions?.length) return { questions: saved.questions };
+  if (saved?.questions?.length) {
+    const questions = ensureLanguageQuestion(project.topic, saved.questions);
+    if (JSON.stringify(questions) !== JSON.stringify(saved.questions)) {
+      await saveClarificationData(projectId, { ...saved, questions });
+    }
+    return { questions };
+  }
   const existing = clarificationInProgress.get(projectId);
   if (existing) return existing;
 
@@ -163,7 +170,7 @@ export const generateClarifyingQuestions = async (
   const ai = getAiClient();
   const response = await ai.models.generateContent({
     model: envConfig.GEMINI_MODEL,
-    contents: buildClarifyPrompt(project.topic, project.language),
+    contents: buildClarifyPrompt(project.topic),
     config: {
       systemInstruction: CLARIFY_SYSTEM_PROMPT,
       responseMimeType: "application/json",
@@ -171,6 +178,7 @@ export const generateClarifyingQuestions = async (
   });
 
   const parsed = parseJsonResponse<ClarifyResponse>(response.text);
+  parsed.questions = ensureLanguageQuestion(project.topic, parsed.questions);
   await saveClarificationData(projectId, { questions: parsed.questions });
 
   return parsed;
@@ -196,10 +204,13 @@ export const setupProjectWorkspace = async (
   if (existing) return existing;
 
   const generate = async () => {
+  const languageAnswer = answers.find((answer) => answer.questionId === LANGUAGE_QUESTION_ID)?.answer.trim();
+  const selectedLanguage = (languageAnswer && (findExplicitLanguage(languageAnswer) || languageAnswer.slice(0, 30))) || findExplicitLanguage(project.topic);
+  if (!selectedLanguage) throw new Error("Please choose a programming language before creating the workspace.");
   const ai = getAiClient();
   const response = await ai.models.generateContent({
     model: envConfig.GEMINI_MODEL,
-    contents: buildSetupPrompt(project.topic, project.language, answers),
+    contents: buildSetupPrompt(project.topic, selectedLanguage, answers),
     config: {
       systemInstruction: SETUP_SYSTEM_PROMPT,
       responseMimeType: "application/json",
@@ -232,6 +243,7 @@ export const setupProjectWorkspace = async (
 
   const updatedProject = await saveGeneratedSetup(projectId, {
     title: generated.title || project.title,
+    language: selectedLanguage,
     clarificationData: {
       questions: existingClarification.questions,
       answers,
