@@ -19,6 +19,7 @@ const envConfig = {
     GOOGLE_CLOUD_PROJECT: process.env.GOOGLE_CLOUD_PROJECT,
     GOOGLE_CLOUD_LOCATION: process.env.GOOGLE_CLOUD_LOCATION || "global",
     GOOGLE_APPLICATION_CREDENTIALS: process.env.GOOGLE_APPLICATION_CREDENTIALS,
+    PISTON_API_URL: process.env.PISTON_API_URL || "http://127.0.0.1:2000/api/v2/execute",
 }
 
 export default envConfig

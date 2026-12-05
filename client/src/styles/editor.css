@@ -286,6 +286,72 @@
   border-top: 1px solid #393b45;
   min-height: 42px;
 }
+.execution-panel {
+  flex: none;
+  min-height: 0;
+  background: #23252d;
+}
+.execution-panel.is-open {
+  display: flex;
+  flex-direction: column;
+  height: min(270px, 45%);
+}
+.execution-panel .terminal-bar {
+  flex: none;
+  padding: 5px 12px;
+  min-height: 42px;
+}
+.output-toggle, .run-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  color: #b5b7c3;
+  font-size: 11px;
+}
+.output-toggle { letter-spacing: .08em; }
+.output-toggle:hover { color: #f0edf7; }
+.run-button {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid #665582;
+  border-radius: 6px;
+  background: #39304e;
+  color: #e4d9ff;
+  font-weight: 700;
+}
+.run-button:hover:not(:disabled) { background: #4a3c65; }
+.run-button .spin { width: 14px; height: 14px; }
+.execution-content {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  border-top: 1px solid #393b45;
+}
+.execution-controls, .execution-output { min-width: 0; overflow: auto; padding: 12px; }
+.execution-controls { border-right: 1px solid #393b45; }
+.execution-controls label { display: grid; gap: 5px; margin-bottom: 10px; color: #b3b5c0; font-size: 11px; }
+.execution-controls select, .execution-controls textarea {
+  width: 100%;
+  border: 1px solid #444653;
+  border-radius: 5px;
+  padding: 6px;
+  background: #181a20;
+  color: #dedee7;
+  font-size: 12px;
+}
+.execution-controls textarea { height: 44px; resize: vertical; }
+.execution-controls p, .execution-output p { color: #a9abb9; font-size: 11px; line-height: 1.5; }
+.execution-output { background: #191b22; color: #d9dce7; }
+.execution-status { margin-bottom: 9px; color: #a9aaba; font-size: 11px; }
+.execution-output pre { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 "SFMono-Regular", Consolas, monospace; }
+.execution-output .execution-error { color: #f1a6a6; }
+@media (max-width: 520px) {
+  .execution-content { grid-template-columns: 1fr; overflow: auto; }
+  .execution-controls { border-right: 0; border-bottom: 1px solid #393b45; }
+  .execution-output { min-height: 80px; }
+}
 .lesson-panel {
   background: #202229;
   border-color: #353740;

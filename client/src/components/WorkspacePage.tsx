@@ -14,13 +14,13 @@ import {
   Maximize2,
   Minimize2,
   Sparkles,
-  Terminal,
 } from "lucide-react";
 import CodeEditor from "../CodeEditor";
 import FileExplorer from "./FileExplorer";
 import LessonPanel from "./LessonPanel";
 import EditorTabs from "./EditorTabs";
 import HelpDrawer from "./HelpDrawer";
+import ExecutionPanel from "./ExecutionPanel";
 import type { FileEntry, Message, Project, SelectedCode, Step } from "../api";
 type Props = {
   project: Project;
@@ -206,11 +206,7 @@ export default function WorkspacePage({
               <p>Select a file from the explorer to start building.</p>
             </div>
           )}
-          <div className="terminal-bar">
-            <Terminal size={15} />
-            <span>OUTPUT</span>
-            <span className="terminal-note">Code execution is coming soon</span>
-          </div>
+          <ExecutionPanel key={project.id} projectId={project.id} token={token} files={files} activePath={activePath} flush={flush} />
         </section>
         <div
           className="lesson-resize"
