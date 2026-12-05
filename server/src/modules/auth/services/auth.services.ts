@@ -6,9 +6,10 @@ import {
     findUserByEmail,
     findUserId,
     findUserWithRefreshTokenById,
+    revokeUserSession,
     updateUserRefreshToken,
 } from "../repositories/auth.respository.ts";
-import type { AuthResponse, JWTUser, LoginDTO, RefreshResponse, RegisterDTO, safeUser } from "../types/auth.types.ts";
+import type { AuthServiceResult, JWTUser, LoginDTO, RefreshResponse, RegisterDTO, safeUser } from "../types/auth.types.ts";
 import envConfig from "../../../config/envConfig.ts";
 
 export class UserAlreadyExistsError extends Error {}
@@ -31,7 +32,7 @@ const signRefreshToken = (payload: JWTUser) => {
     );
 };
 
-export const registerUser = async (data: RegisterDTO): Promise<AuthResponse> => {
+export const registerUser = async (data: RegisterDTO): Promise<AuthServiceResult> => {
     const existingUser = await findUserByEmail(data.email);
     if (existingUser) {
         throw new UserAlreadyExistsError("User already exists");
@@ -51,7 +52,7 @@ export const registerUser = async (data: RegisterDTO): Promise<AuthResponse> => 
         throw err;
     }
 
-    const payload: JWTUser = { userId: user.id, email: user.email };
+    const payload: JWTUser = { userId: user.id, email: user.email, tokenVersion: 0 };
     const token = signToken(payload);
     const refreshToken = signRefreshToken(payload);
     await updateUserRefreshToken(user.id, hashToken(refreshToken));
@@ -59,7 +60,7 @@ export const registerUser = async (data: RegisterDTO): Promise<AuthResponse> => 
     return { user, token, refreshToken };
 }
 
-export const loginUser = async (data: LoginDTO): Promise<AuthResponse> => {
+export const loginUser = async (data: LoginDTO): Promise<AuthServiceResult> => {
     const user = await findUserByEmail(data.email);
 
     if (!user) {
@@ -72,9 +73,9 @@ export const loginUser = async (data: LoginDTO): Promise<AuthResponse> => {
         throw new InvalidCredentialsError("Invalid email or password");
     }
 
-    const { passwordHash: _, refreshTokenHash: _rt, ...rest } = user;
+    const { passwordHash: _, refreshTokenHash: _rt, tokenVersion, ...rest } = user;
 
-    const payload: JWTUser = { userId: user.id, email: user.email };
+    const payload: JWTUser = { userId: user.id, email: user.email, tokenVersion };
     const token = signToken(payload);
     const refreshToken = signRefreshToken(payload);
     await updateUserRefreshToken(user.id, hashToken(refreshToken));
@@ -91,11 +92,16 @@ export const refreshUserToken = async (refreshToken: string): Promise<RefreshRes
     }
 
     const user = await findUserWithRefreshTokenById(decoded.userId);
-    if (!user || !user.refreshTokenHash || user.refreshTokenHash !== hashToken(refreshToken)) {
+    if (
+        !user ||
+        !user.refreshTokenHash ||
+        user.refreshTokenHash !== hashToken(refreshToken) ||
+        user.tokenVersion !== decoded.tokenVersion
+    ) {
         throw new SessionExpiredError("Session is no longer active. Please log in again.");
     }
 
-    const payload: JWTUser = { userId: user.id, email: user.email };
+    const payload: JWTUser = { userId: user.id, email: user.email, tokenVersion: user.tokenVersion };
     const newToken = signToken(payload);
     const newRefreshToken = signRefreshToken(payload);
     await updateUserRefreshToken(user.id, hashToken(newRefreshToken));
@@ -104,7 +110,7 @@ export const refreshUserToken = async (refreshToken: string): Promise<RefreshRes
 };
 
 export const logoutUser = async (userId: string): Promise<void> => {
-    await updateUserRefreshToken(userId, null);
+    await revokeUserSession(userId);
 };
 
 export const getCurrentUser = async (userId: string): Promise<safeUser> => {

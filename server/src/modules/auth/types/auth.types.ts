@@ -20,11 +20,15 @@ export type LoginDTO = {
 export type JWTUser = {
     userId: string;
     email: string;
+    tokenVersion: number;
 }
 
 export interface AuthResponse {
     user: safeUser;
     token: string;
+}
+
+export interface AuthServiceResult extends AuthResponse {
     refreshToken: string;
 }
 

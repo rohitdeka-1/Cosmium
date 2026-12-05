@@ -40,7 +40,7 @@ export type Project = {
 const base = import.meta.env.VITE_API_BASE_URL || "/api/v1";
 const sessionExpiredMessage = "Your session has expired. Please sign in again.";
 
-type StoredSession = { token: string; refreshToken?: string; user: User };
+type StoredSession = { token: string; user: User };
 const sessionKey = "cosmium-session";
 let refreshInFlight: { token: string; promise: Promise<string> } | null = null;
 // Calls already in progress may still hold an access token that was rotated.
@@ -65,15 +65,18 @@ async function renewSession(token: string): Promise<string> {
   if (latest !== token) return latest;
   if (refreshInFlight?.token === token) return refreshInFlight.promise;
   const session = readSession();
-  if (!session || session.token !== token || !session.refreshToken) {
+  if (!session || session.token !== token) {
     window.dispatchEvent(new CustomEvent("cosmium-session-expired", { detail: { token } }));
     throw new Error(sessionExpiredMessage);
   }
   const promise = (async () => {
     const response = await fetch(`${base}/auth/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refreshToken: session.refreshToken }),
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Requested-With": "Cosmium",
+      },
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
@@ -83,15 +86,15 @@ async function renewSession(token: string): Promise<string> {
       }
       throw new Error(data.message || "Could not refresh your session. Please try again.");
     }
-    if (!data.data?.token || !data.data?.refreshToken) {
+    if (!data.data?.token) {
       throw new Error("Could not refresh your session. Please try again.");
     }
     // Do not overwrite a logout or a different login that happened during refresh.
     const current = readSession();
-    if (!current || current.token !== token || current.refreshToken !== session.refreshToken) {
+    if (!current || current.token !== token) {
       throw new Error("Your session changed. Please try again.");
     }
-    const updated = { ...current, token: data.data.token, refreshToken: data.data.refreshToken };
+    const updated = { ...current, token: data.data.token };
     localStorage.setItem(sessionKey, JSON.stringify(updated));
     renewedTokens.set(token, updated.token);
     window.dispatchEvent(new CustomEvent("cosmium-session-refreshed", { detail: { previousToken: token, session: updated } }));
@@ -108,6 +111,7 @@ async function renewSession(token: string): Promise<string> {
 async function authenticatedFetch(path: string, options: RequestInit, token?: string): Promise<Response> {
   const send = (accessToken?: string) => fetch(`${base}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       ...options.headers,
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
@@ -141,6 +145,18 @@ export async function api<T>(
   if (!response.ok)
     throw new Error(data.message || `Request failed (${response.status})`);
   return data.data as T;
+}
+
+export async function logoutSession(token?: string): Promise<void> {
+  if (!token) return;
+  await fetch(`${base}/auth/logout`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "X-Requested-With": "Cosmium",
+    },
+  }).catch(() => undefined);
 }
 export async function streamHelp(
   projectId: string,

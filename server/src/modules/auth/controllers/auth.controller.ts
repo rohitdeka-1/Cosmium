@@ -1,5 +1,5 @@
-import type { Request, Response } from "express"
-import { loginSchema, refreshTokenSchema, registerSchema, updateProfileSchema } from "../schemas/auth.schema.ts"
+import type { CookieOptions, Request, Response } from "express"
+import { loginSchema, registerSchema, updateProfileSchema } from "../schemas/auth.schema.ts"
 import {
     getCurrentUser,
     InvalidCredentialsError,
@@ -12,6 +12,30 @@ import {
 } from "../services/auth.services.ts";
 import { updateUserName } from "../repositories/auth.respository.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
+
+const REFRESH_COOKIE_NAME = "refreshToken";
+const REFRESH_COOKIE_MAX_AGE_MS = 28 * 24 * 60 * 60 * 1000;
+
+const refreshCookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/api/v1/auth",
+    maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+};
+
+const setRefreshCookie = (res: Response, refreshToken: string) => {
+    res.cookie(REFRESH_COOKIE_NAME, refreshToken, refreshCookieOptions);
+};
+
+const clearRefreshCookie = (res: Response) => {
+    res.clearCookie(REFRESH_COOKIE_NAME, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/api/v1/auth",
+    });
+};
 
 export const register = async (req: Request, res: Response): Promise<void> => {
 
@@ -27,11 +51,12 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
     try {
 
-        const result = await registerUser(parsed.data);
+        const { user, token, refreshToken } = await registerUser(parsed.data);
+        setRefreshCookie(res, refreshToken);
         res.status(201).json({
             success: true,
             message: "User registered successfully",
-            data: result,
+            data: { user, token },
         })
 
     } catch (err) {
@@ -63,11 +88,12 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 
     try {
 
-        const result = await loginUser(parsed.data);
+        const { user, token, refreshToken } = await loginUser(parsed.data);
+        setRefreshCookie(res, refreshToken);
         res.status(200).json({
             success: true,
             message: "User logged in successfully",
-            data: result,
+            data: { user, token },
         })
 
     } catch (err) {
@@ -111,25 +137,37 @@ export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
 }
 
 export const refresh = async (req: Request, res: Response): Promise<void> => {
-    const parsed = refreshTokenSchema.safeParse(req.body);
-    if (!parsed.success) {
-        res.status(400).json({
+    if (req.headers["x-requested-with"] !== "Cosmium") {
+        res.status(403).json({
             success: false,
-            message: "Validation failed",
-            errors: parsed.error.flatten().fieldErrors,
+            message: "CSRF check failed",
+        });
+        return;
+    }
+
+    const cookieToken = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
+    if (!cookieToken) {
+        clearRefreshCookie(res);
+        res.status(401).json({
+            success: false,
+            code: "SESSION_EXPIRED",
+            logout: true,
+            message: "Missing refresh token",
         });
         return;
     }
 
     try {
-        const result = await refreshUserToken(parsed.data.refreshToken);
+        const result = await refreshUserToken(cookieToken);
+        setRefreshCookie(res, result.refreshToken);
         res.status(200).json({
             success: true,
             message: "Token refreshed successfully",
-            data: result,
+            data: { token: result.token },
         });
     } catch (err) {
         if (err instanceof SessionExpiredError) {
+            clearRefreshCookie(res);
             res.status(401).json({
                 success: false,
                 code: "SESSION_EXPIRED",
@@ -147,6 +185,14 @@ export const refresh = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const logout = async (req: AuthRequest, res: Response): Promise<void> => {
+    if (req.headers["x-requested-with"] !== "Cosmium") {
+        res.status(403).json({
+            success: false,
+            message: "CSRF check failed",
+        });
+        return;
+    }
+
     if (!req.user) {
         res.status(401).json({
             success: false,
@@ -157,6 +203,7 @@ export const logout = async (req: AuthRequest, res: Response): Promise<void> => 
 
     try {
         await logoutUser(req.user.userId);
+        clearRefreshCookie(res);
         res.status(200).json({
             success: true,
             message: "Logged out successfully",

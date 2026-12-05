@@ -49,7 +49,19 @@ export const findUserWithRefreshTokenById = async (id: string) => {
             id: true,
             email: true,
             refreshTokenHash: true,
+            tokenVersion: true,
         },
+    });
+};
+
+export const revokeUserSession = async (userId: string) => {
+    return prisma.user.update({
+        where: { id: userId },
+        data: {
+            refreshTokenHash: null,
+            tokenVersion: { increment: 1 },
+        },
+        select: { id: true },
     });
 };
 export const updateUserName = async (id: string, name: string): Promise<safeUser> => {

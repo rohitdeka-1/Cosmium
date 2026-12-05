@@ -14,6 +14,7 @@ export default function PublicFooter() {
           <nav className="public-footer-nav" aria-label="Footer navigation">
             <div><h2>EXPLORE</h2><a href="/#workspace">The workspace</a><a href="/#how-it-works">How it works</a><a href="/pricing">Pricing</a></div>
             <div><h2>YOUR SPACE</h2><a href="/workspace">Start learning <ArrowUpRight size={13} /></a><a href="/workspace?mode=login">Sign in</a></div>
+            <div><h2>LEGAL</h2><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/cookies">Cookie Policy</a></div>
           </nav>
         </div>
         <div className="public-footer-bottom"><span>© {new Date().getFullYear()} Cosmium</span><span>YOUR CURIOSITY. YOUR PACE. YOUR LEARNING SPACE.</span><a href="#top">Back to top ↑</a></div>

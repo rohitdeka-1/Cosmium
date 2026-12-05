@@ -1,13 +1,14 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken"
 import envConfig from "../config/envConfig.ts";
+import { findUserWithRefreshTokenById } from "../modules/auth/repositories/auth.respository.ts";
 import type { JWTUser } from "../modules/auth/types/auth.types.ts";
 
 export interface AuthRequest extends Request {
     user?: JWTUser
 }
 
-export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction): void => {
+export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
     const authHeader = req.headers.authorization
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -25,8 +26,21 @@ export const requireAuth = (req: AuthRequest, res: Response, next: NextFunction)
         return;
     }
     try {
-
         const decoded = jwt.verify(token, envConfig.JWT_SECRET!) as JWTUser
+        const activeUser = await findUserWithRefreshTokenById(decoded.userId);
+        if (
+            !activeUser ||
+            !activeUser.refreshTokenHash ||
+            activeUser.tokenVersion !== decoded.tokenVersion
+        ) {
+            res.status(401).json({
+                success: false,
+                code: "SESSION_REVOKED",
+                message: "Unauthorized: Session has been revoked"
+            })
+            return;
+        }
+
         req.user = decoded;
         next();
 

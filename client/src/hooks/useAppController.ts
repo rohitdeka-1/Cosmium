@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { api, type Project, type Question, type User } from "../api";
+import { api, logoutSession, type Project, type Question, type User } from "../api";
 import { getError } from "../components/Shared";
 import { useWorkspaceFiles } from "./useWorkspaceFiles";
 import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
-type Session = { token: string; refreshToken?: string; user: User };
+type Session = { token: string; user: User };
 type View = "home" | "clarify" | "intro" | "workspace" | "pricing";
 
 export function useAppController() {
@@ -110,6 +110,7 @@ export function useAppController() {
   async function logout() {
     try {
       if (view === "workspace") await flush();
+      await logoutSession(sessionRef.current?.token);
       sessionRef.current = null;
       localStorage.removeItem("cosmium-session");
       setSession(null);
