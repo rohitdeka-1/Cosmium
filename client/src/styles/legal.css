@@ -88,3 +88,48 @@
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.08);
 }
+
+.legal-article a {
+  color: #c4b5fd;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.legal-contact-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.legal-contact-card span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #82c6a3;
+}
+
+.legal-contact-card strong {
+  font-size: 1.05rem;
+  color: #f4f4f8;
+}
+
+.legal-contact-card p {
+  font-size: 0.92rem;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .legal-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}

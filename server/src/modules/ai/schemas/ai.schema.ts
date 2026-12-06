@@ -24,6 +24,20 @@ export const guidanceRequestSchema = z.object({
 
 export const stepGuidanceSchema = z.object({
   overview: z.string().min(1),
+  article: z
+    .object({
+      headline: z.string().min(1),
+      sections: z
+        .array(
+          z.object({
+            heading: z.string().min(1),
+            body: z.string().min(1),
+          })
+        )
+        .min(1)
+        .max(4),
+    })
+    .nullish(),
   concepts: z.array(z.object({ term: z.string().min(1), explanation: z.string().min(1) })).max(4),
   actions: z.array(z.object({ title: z.string().min(1), instruction: z.string().min(1), code: z.string().nullish(), codeExplanation: z.string().nullish() })).min(1).max(6),
   check: z.string().min(1),

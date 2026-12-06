@@ -228,3 +228,40 @@
 }
 
 .guide-unavailable { margin-top: 20px; color: #a9aaba; font-size: 13px; line-height: 1.5; }
+
+.guide-article {
+  background: #141822;
+  border: 1px solid #262b38;
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: grid;
+  gap: 14px;
+}
+.guide-article-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #82c6a3;
+}
+.guide-article h2 {
+  font-size: 18px;
+  line-height: 1.35;
+  color: #f4f4f8;
+  margin: 0;
+}
+.guide-article-sections {
+  display: grid;
+  gap: 14px;
+}
+.guide-article-section h3 {
+  font-size: 14px;
+  color: #e7e2fb;
+  margin: 0 0 6px;
+}
+.guide-article-section p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #b7bccb;
+  margin: 0;
+  white-space: pre-line;
+}

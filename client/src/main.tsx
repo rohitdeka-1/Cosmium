@@ -36,6 +36,10 @@ createRoot(document.getElementById("root")!).render(
       <LegalPage doc="privacy" />
     ) : pathname === "/terms" ? (
       <LegalPage doc="terms" />
+    ) : pathname === "/refunds" || pathname === "/refund-policy" ? (
+      <LegalPage doc="refunds" />
+    ) : pathname === "/contact" || pathname === "/contact-us" ? (
+      <LegalPage doc="contact" />
     ) : pathname === "/cookies" ? (
       <LegalPage doc="cookies" />
     ) : (

@@ -80,6 +80,20 @@ function StepGuide({
         </div>
         <p>{guide.overview}</p>
       </section>
+      {guide.article && guide.article.sections?.length > 0 && (
+        <article className="guide-article">
+          <span className="guide-article-kicker">CONCEPT DEEP DIVE</span>
+          <h2>{guide.article.headline}</h2>
+          <div className="guide-article-sections">
+            {guide.article.sections.map((sec, idx) => (
+              <section key={idx} className="guide-article-section">
+                <h3>{sec.heading}</h3>
+                <p>{sec.body}</p>
+              </section>
+            ))}
+          </div>
+        </article>
+      )}
       {guide.concepts.length > 0 && (
         <details className="guide-concepts">
           <summary>

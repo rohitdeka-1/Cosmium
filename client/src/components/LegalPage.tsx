@@ -1,13 +1,13 @@
 import PublicFooter from "./PublicFooter";
 import PublicHeader from "./PublicHeader";
 
-export type LegalDoc = "privacy" | "terms" | "cookies";
+export type LegalDoc = "privacy" | "terms" | "refunds" | "contact" | "cookies";
 
 interface LegalPageProps {
   doc: LegalDoc;
 }
 
-const LAST_UPDATED = "December 6, 2026";
+const LAST_UPDATED = "December 7, 2026";
 
 export default function LegalPage({ doc }: LegalPageProps) {
   return (
@@ -15,23 +15,20 @@ export default function LegalPage({ doc }: LegalPageProps) {
       <PublicHeader />
       <main className="legal-main">
         <div className="landing-container legal-container">
-          <nav className="legal-tabs" aria-label="Legal documents">
-            <a
-              href="/privacy"
-              className={`legal-tab${doc === "privacy" ? " active" : ""}`}
-            >
+          <nav className="legal-tabs" aria-label="Legal and support pages">
+            <a href="/privacy" className={`legal-tab${doc === "privacy" ? " active" : ""}`}>
               Privacy Policy
             </a>
-            <a
-              href="/terms"
-              className={`legal-tab${doc === "terms" ? " active" : ""}`}
-            >
-              Terms of Service
+            <a href="/terms" className={`legal-tab${doc === "terms" ? " active" : ""}`}>
+              Terms &amp; Conditions
             </a>
-            <a
-              href="/cookies"
-              className={`legal-tab${doc === "cookies" ? " active" : ""}`}
-            >
+            <a href="/refunds" className={`legal-tab${doc === "refunds" ? " active" : ""}`}>
+              Refunds &amp; Cancellations
+            </a>
+            <a href="/contact" className={`legal-tab${doc === "contact" ? " active" : ""}`}>
+              Contact Us
+            </a>
+            <a href="/cookies" className={`legal-tab${doc === "cookies" ? " active" : ""}`}>
               Cookie Policy
             </a>
           </nav>
@@ -45,8 +42,8 @@ export default function LegalPage({ doc }: LegalPageProps) {
               <section>
                 <h2>1. Information We Collect</h2>
                 <p>
-                  When you create a Cosmium account and use the workspace, we
-                  collect:
+                  When you create a Cosmium account and use the interactive
+                  learning workspace, we collect:
                 </p>
                 <ul>
                   <li>
@@ -60,8 +57,9 @@ export default function LegalPage({ doc }: LegalPageProps) {
                     stuck&rdquo; drawer.
                   </li>
                   <li>
-                    <strong>Execution logs:</strong> Standard output and error
-                    output produced when you run code in the practice terminal.
+                    <strong>Execution &amp; credit logs:</strong> Standard
+                    output/error logs from sandboxed runs and credit transaction
+                    records for your subscription allowance.
                   </li>
                 </ul>
               </section>
@@ -69,15 +67,13 @@ export default function LegalPage({ doc }: LegalPageProps) {
               <section>
                 <h2>2. How We Use Your Data</h2>
                 <ul>
+                  <li>Authenticate your account and keep your session secure.</li>
                   <li>
-                    Authenticate your account and keep your session secure.
-                  </li>
-                  <li>
-                    Generate tailored coding workspaces, Step Cards, and
+                    Generate tailored coding workspaces, concept articles, and
                     context-aware debugging hints when you ask for help.
                   </li>
                   <li>
-                    Save your project files so you can resume learning across
+                    Save your project files and track credit usage across
                     sessions.
                   </li>
                 </ul>
@@ -86,13 +82,13 @@ export default function LegalPage({ doc }: LegalPageProps) {
               <section>
                 <h2>3. AI Processing &amp; Code Execution</h2>
                 <p>
-                  When you request workspace generation or click &ldquo;I am
-                  stuck,&rdquo; relevant project context (your current Step
-                  Card, workspace files, and recent terminal output) is sent to
-                  our configured AI provider to generate guidance. When you run
-                  code, files are executed in an isolated sandbox environment.
-                  Please avoid pasting real passwords, API keys, or sensitive
-                  personal data into practice code files.
+                  When you generate a tutorial or click &ldquo;I am stuck,&rdquo;
+                  relevant project context (your current Step Card, workspace
+                  files, and recent terminal output) is processed by our
+                  configured AI provider solely to generate educational
+                  guidance. Code executed via the terminal is run in an isolated
+                  sandbox. Please do not paste personal secrets, production
+                  credentials, or sensitive data into practice files.
                 </p>
               </section>
 
@@ -113,55 +109,228 @@ export default function LegalPage({ doc }: LegalPageProps) {
           {doc === "terms" && (
             <article className="legal-article">
               <p className="legal-eyebrow">LEGAL · TERMS</p>
-              <h1>Terms of Service</h1>
+              <h1>Terms &amp; Conditions</h1>
               <p className="legal-updated">Last updated: {LAST_UPDATED}</p>
 
               <section>
-                <h2>1. Acceptance of Terms</h2>
+                <h2>1. Overview &amp; Acceptance</h2>
                 <p>
-                  By creating an account or using Cosmium, you agree to these
-                  Terms of Service. If you do not agree, please do not use the
-                  platform.
+                  Cosmium (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or
+                  &ldquo;us&rdquo;) provides an AI-guided interactive coding
+                  education platform featuring personalized workspaces, concept
+                  guides, and sandboxed code execution. By creating an account
+                  or purchasing a subscription plan on{" "}
+                  <strong>cosmium.site</strong>, you agree to be bound by these
+                  Terms &amp; Conditions.
                 </p>
               </section>
 
               <section>
-                <h2>2. Educational Use &amp; Acceptable Conduct</h2>
+                <h2>2. Eligibility &amp; Accounts</h2>
                 <p>
-                  Cosmium is an interactive coding education platform. You agree
-                  not to misuse the code execution sandbox or AI endpoints,
-                  including attempting to bypass sandbox limits, run denial-of-service
-                  workloads, mine cryptocurrency, or probe unauthorized systems.
+                  You must provide accurate registration information and keep
+                  your login credentials confidential. You are responsible for
+                  all activity occurring under your account. Accounts are
+                  intended for individual learners and may not be shared or
+                  resold.
                 </p>
               </section>
 
               <section>
-                <h2>3. Your Code &amp; Content</h2>
+                <h2>3. Plans, Credits &amp; Billing</h2>
+                <ul>
+                  <li>
+                    <strong>Free Tier:</strong> New accounts receive a one-time
+                    starter credit allowance to explore guided tutorials and
+                    mentor assistance.
+                  </li>
+                  <li>
+                    <strong>Paid Subscriptions (Learner, Scholar, Master):</strong>{" "}
+                    Billed in Indian Rupees (INR) on a recurring monthly basis.
+                    Credits reset every 30-day billing cycle and unused monthly
+                    credits do not roll over unless explicitly stated.
+                  </li>
+                  <li>
+                    <strong>Dynamic Credit Usage:</strong> AI actions such as
+                    generating a new tutorial workspace or asking the mentor for
+                    debugging help deduct credits dynamically based on actual AI
+                    token consumption. Editing files and running code in the
+                    sandbox consume zero credits.
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h2>4. Acceptable Use of Sandbox &amp; AI</h2>
                 <p>
-                  You retain ownership of the code you write inside your
-                  Cosmium workspaces. You grant Cosmium permission to store,
-                  display, execute in the sandbox, and pass your workspace
-                  context to our AI service solely to provide the features you
-                  request.
+                  You agree to use Cosmium strictly for lawful educational
+                  purposes. You must not attempt to bypass sandbox resource
+                  limits, run denial-of-service scripts, mine cryptocurrency,
+                  access unauthorized networks, or automate bulk scraping of
+                  our AI endpoints. We reserve the right to rate-limit or
+                  suspend accounts that abuse platform resources.
                 </p>
               </section>
 
               <section>
-                <h2>4. AI Guidance Disclaimer</h2>
+                <h2>5. Intellectual Property &amp; Your Code</h2>
+                <p>
+                  You retain full ownership of the code you write inside your
+                  Cosmium workspace. You grant Cosmium a limited license to
+                  store, execute in the sandbox, and process your workspace
+                  context with our AI models solely to deliver the learning
+                  experience. All Cosmium branding, UI, and platform software
+                  remain our exclusive intellectual property.
+                </p>
+              </section>
+
+              <section>
+                <h2>6. Educational Disclaimer &amp; Liability</h2>
                 <p>
                   AI-generated explanations, starter templates, and debugging
-                  hints are provided for learning purposes &ldquo;as is.&rdquo;
-                  Always review and test code before using it in production
-                  environments.
+                  hints are provided for educational purposes &ldquo;as
+                  is.&rdquo; While we strive for accuracy, you should review and
+                  test all code before using it in production systems. To the
+                  maximum extent permitted by law, Cosmium&rsquo;s total
+                  liability for any claim is limited to the subscription fees
+                  paid by you in the preceding 30 days.
                 </p>
               </section>
 
               <section>
-                <h2>5. Account Termination</h2>
+                <h2>7. Governing Law</h2>
                 <p>
-                  You may stop using Cosmium at any time. We reserve the right
-                  to suspend accounts that abuse execution resources or violate
-                  these terms.
+                  These Terms &amp; Conditions are governed by and construed in
+                  accordance with the laws of India. Any disputes shall be
+                  subject to the exclusive jurisdiction of the courts in India.
+                </p>
+              </section>
+            </article>
+          )}
+
+          {doc === "refunds" && (
+            <article className="legal-article">
+              <p className="legal-eyebrow">LEGAL · REFUNDS &amp; CANCELLATIONS</p>
+              <h1>Refunds &amp; Cancellations Policy</h1>
+              <p className="legal-updated">Last updated: {LAST_UPDATED}</p>
+
+              <section>
+                <h2>1. Subscription Cancellations</h2>
+                <p>
+                  You may cancel your monthly subscription (Learner, Scholar, or
+                  Master) at any time prior to your next renewal date. Upon
+                  cancellation, you will not be billed for the following cycle,
+                  and you will retain access to your remaining credits and saved
+                  workspaces until the end of your current paid 30-day period.
+                </p>
+              </section>
+
+              <section>
+                <h2>2. Eligibility for Refunds</h2>
+                <p>
+                  Because Cosmium provisions real-time AI compute tokens upon
+                  usage, refunds are handled fairly under the following rules:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Unused Subscription (7-Day Window):</strong> If you
+                    purchased or renewed a paid plan by mistake and have
+                    consumed <strong>zero (0) credits</strong> during that
+                    billing cycle, you are eligible for a 100% full refund
+                    within 7 days of the transaction.
+                  </li>
+                  <li>
+                    <strong>Duplicate or Erroneous Charges:</strong> Any
+                    verified duplicate payment or technical billing error will be
+                    refunded in full.
+                  </li>
+                  <li>
+                    <strong>Partially Used Plans:</strong> Once AI credits from
+                    a billing cycle have been used to generate tutorials or
+                    mentor responses, that cycle is non-refundable, though you
+                    may cancel future renewals immediately.
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h2>3. Failed AI Requests &amp; Credit Protection</h2>
+                <p>
+                  Credits are only deducted after an AI tutorial setup or mentor
+                  response completes successfully. If a technical error prevents
+                  an AI response from completing, no credits are deducted from
+                  your balance.
+                </p>
+              </section>
+
+              <section>
+                <h2>4. How to Request a Refund &amp; Processing Time</h2>
+                <p>
+                  To request a cancellation or refund, email{" "}
+                  <a href="mailto:billing@cosmium.site">billing@cosmium.site</a>{" "}
+                  from your registered account email with your transaction ID
+                  and reason. Approved refunds are initiated within 48 hours and
+                  credited back to your original payment method within{" "}
+                  <strong>5–7 business days</strong> (depending on your bank or
+                  payment provider).
+                </p>
+              </section>
+            </article>
+          )}
+
+          {doc === "contact" && (
+            <article className="legal-article">
+              <p className="legal-eyebrow">SUPPORT · CONTACT US</p>
+              <h1>Contact Us</h1>
+              <p className="legal-updated">
+                Have a question about your workspace, credits, or billing? We’re
+                here to help.
+              </p>
+
+              <div className="legal-contact-grid">
+                <div className="legal-contact-card">
+                  <span>GENERAL &amp; TECHNICAL SUPPORT</span>
+                  <strong>support@cosmium.site</strong>
+                  <p>
+                    Workspace issues, account access, bug reports, and learning
+                    feedback.
+                  </p>
+                </div>
+                <div className="legal-contact-card">
+                  <span>BILLING &amp; REFUNDS</span>
+                  <strong>billing@cosmium.site</strong>
+                  <p>
+                    Subscription upgrades, invoice queries, cancellations, and
+                    refund requests.
+                  </p>
+                </div>
+              </div>
+
+              <section>
+                <h2>Support Hours &amp; Response Time</h2>
+                <ul>
+                  <li>
+                    <strong>Operating Hours:</strong> Monday to Friday, 10:00 AM
+                    – 6:00 PM IST
+                  </li>
+                  <li>
+                    <strong>Typical Response Time:</strong> Within 24–48
+                    business hours
+                  </li>
+                  <li>
+                    <strong>Platform Website:</strong>{" "}
+                    <a href="https://www.cosmium.site">https://www.cosmium.site</a>
+                  </li>
+                </ul>
+              </section>
+
+              <section>
+                <h2>When Reaching Out About Billing</h2>
+                <p>
+                  Please send your message from the email address registered on
+                  your Cosmium account and include your payment reference or
+                  date of transaction so our team can resolve your request
+                  quickly.
                 </p>
               </section>
             </article>

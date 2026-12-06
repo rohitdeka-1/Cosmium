@@ -12,6 +12,7 @@ export type CreditUsage = {
 export type Question = { id: string; question: string; options: string[] };
 export type StepGuidance = {
   overview: string;
+  article?: { headline: string; sections: { heading: string; body: string }[] } | null;
   concepts: { term: string; explanation: string }[];
   actions: { title: string; instruction: string; code?: string | null; codeExplanation?: string | null }[];
   check: string;
