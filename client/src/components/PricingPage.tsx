@@ -13,7 +13,18 @@ export default function PricingPage({ goHome }: Props) {
   useEffect(() => {
     let active = true;
     setLoading(true); setError("");
-    api<SubscriptionPlan[]>("/credits/plans").then((data) => { if (active) setPlans(data); }).catch((err) => { if (active) setError(getError(err)); }).finally(() => { if (active) setLoading(false); });
+    api<SubscriptionPlan[]>("/credits/plans")
+      .then((data) => {
+        if (!active) return;
+        if (!Array.isArray(data)) {
+          setPlans([]);
+          setError("Unable to reach the pricing API.");
+          return;
+        }
+        setPlans(data);
+      })
+      .catch((err) => { if (active) setError(getError(err)); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [attempt]);
   return (
@@ -47,7 +58,7 @@ export default function PricingPage({ goHome }: Props) {
             <div className="pricing-card-divider" />
             <div className="pricing-includes">WHAT’S INCLUDED</div>
             <ul>
-              {plan.features.map((feature) => <li key={feature}><Check size={15} /><span>{feature}</span></li>)}
+              {(Array.isArray(plan.features) ? plan.features : []).map((feature) => <li key={feature}><Check size={15} /><span>{feature}</span></li>)}
             </ul>
             <p className="pricing-card-note">{plan.exampleNote}</p>
           </article>
