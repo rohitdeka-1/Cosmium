@@ -13,7 +13,7 @@ type Props = {
   goHome: () => Promise<void>;
   goPricing: () => Promise<void>;
   goAdmin: () => Promise<void>;
-  goProfile: () => Promise<void>;
+  goProfile: (section?: "account" | "subscription") => Promise<void>;
   openProject: (id: string) => Promise<void>;
 };
 
@@ -84,6 +84,20 @@ export default function Sidebar({
         </div>
       </div>
       <div className="side-bottom">
+        <button className="side-credits-card" onClick={() => void goProfile("subscription")} aria-label="View credit usage and plan">
+          <div className="side-credits-top">
+            <span>{(session.user.plan ?? "FREE")} PLAN</span>
+            <strong>{(session.user.creditsBalance ?? 200).toLocaleString()} credits</strong>
+          </div>
+          <div className="side-credits-track">
+            <div
+              className="side-credits-fill"
+              style={{
+                width: `${Math.min(100, Math.round(((session.user.creditsBalance ?? 200) / (session.user.plan === "MASTER" ? 2600 : session.user.plan === "SCHOLAR" ? 1200 : session.user.plan === "LEARNER" ? 500 : 200)) * 100))}%`,
+              }}
+            />
+          </div>
+        </button>
         <div className="side-note">
           <span className="note-icon">
             <Sparkles size={16} />

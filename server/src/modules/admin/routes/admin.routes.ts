@@ -7,6 +7,7 @@ import {
   listUsers,
   overview,
   queueStats,
+  rechargeUserCredits,
   updatePlan,
   updateUserPlan,
 } from "../controllers/admin.controller.ts";
@@ -20,6 +21,7 @@ adminRoutes.get("/queues", queueStats);
 adminRoutes.get("/users", listUsers);
 adminRoutes.patch("/users/:userId/plan", updateUserPlan);
 adminRoutes.post("/users/:userId/credits", adjustUserCredits);
+adminRoutes.post("/users/:userId/recharge", rechargeUserCredits);
 adminRoutes.get("/transactions", listTransactions);
 adminRoutes.get("/plans", listPlans);
 adminRoutes.patch("/plans/:tier", updatePlan);

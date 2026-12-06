@@ -15,6 +15,7 @@ const WorkspacePage = lazy(() => import("./components/WorkspacePage"));
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [profileSection, setProfileSection] = useState<"account" | "subscription">("account");
   const {
     session,
     authMode,
@@ -109,7 +110,7 @@ export default function App() {
         goHome={goHome}
         goPricing={goPricing}
         goAdmin={goAdmin}
-        goProfile={async () => { setSidebarOpen(false); setProfileOpen(true); }}
+        goProfile={async (section = "account") => { setSidebarOpen(false); setProfileSection(section); setProfileOpen(true); }}
         openProject={openProject}
       />
       <main className={`main${view === "workspace" && project ? " workspace-main" : ""}`}>
@@ -239,7 +240,7 @@ export default function App() {
           </Suspense>
         )}
       </main>
-      {profileOpen && <ProfilePage user={session.user} updateProfile={updateProfile} logout={logout} onClose={() => setProfileOpen(false)} />}
+      {profileOpen && <ProfilePage user={session.user} token={token} initialSection={profileSection} updateProfile={updateProfile} goPricing={goPricing} logout={logout} onClose={() => setProfileOpen(false)} />}
     </div>
   );
 }

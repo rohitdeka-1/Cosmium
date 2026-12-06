@@ -123,7 +123,10 @@ export const setup = async (
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
-    if (err instanceof InsufficientCreditsError) {
+    if (
+      err instanceof InsufficientCreditsError ||
+      (err instanceof Error && err.message.startsWith("Insufficient credits"))
+    ) {
       res.status(402).json({
         success: false,
         code: "INSUFFICIENT_CREDITS",
@@ -191,7 +194,10 @@ export const stuck = async (
     writeSseEvent(res, "done", { content: fullReply });
   } catch (err) {
     if (!res.headersSent) {
-      if (err instanceof InsufficientCreditsError) {
+      if (
+        err instanceof InsufficientCreditsError ||
+        (err instanceof Error && err.message.startsWith("Insufficient credits"))
+      ) {
         res.status(402).json({
           success: false,
           code: "INSUFFICIENT_CREDITS",

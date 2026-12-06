@@ -1,5 +1,6 @@
 import prisma from "../../../config/database.ts";
-import type { PlanTier } from "../../../generated/prisma/enums.ts";
+import { PlanTier } from "../../../generated/prisma/enums.ts";
+import { nextResetDate } from "../../credits/services/credits.service.ts";
 import { getPlanAllowance } from "../../credits/services/plans.service.ts";
 
 export const getAdminOverview = async () => {
@@ -78,7 +79,7 @@ export const updateAdminUserPlan = async (
         plan,
         ...(resetCredits && {
           creditsBalance: newBalance,
-          creditsResetAt: new Date(),
+          creditsResetAt: plan === PlanTier.FREE ? null : nextResetDate(),
         }),
       },
       select: {
@@ -142,6 +143,55 @@ export const adjustAdminUserCredits = async (
         amount: actualDelta,
         balanceAfter: nextBalance,
         reason,
+      },
+    });
+
+    return updated;
+  });
+};
+
+export const rechargeAdminUserCredits = async (
+  userId: string,
+  amount?: number
+) => {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, plan: true, creditsBalance: true },
+  });
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  const targetAllowance = await getPlanAllowance(user.plan);
+  const newBalance =
+    amount !== undefined
+      ? user.creditsBalance + amount
+      : Math.max(user.creditsBalance, targetAllowance);
+  const delta = newBalance - user.creditsBalance;
+
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.user.update({
+      where: { id: userId },
+      data: {
+        creditsBalance: newBalance,
+        ...(user.plan !== PlanTier.FREE && { creditsResetAt: nextResetDate() }),
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        plan: true,
+        creditsBalance: true,
+        creditsResetAt: true,
+      },
+    });
+
+    await tx.creditTransaction.create({
+      data: {
+        userId,
+        amount: delta,
+        balanceAfter: newBalance,
+        reason: amount !== undefined ? "ADMIN_RECHARGE_TOPUP" : "ADMIN_RECHARGE_REFILL",
       },
     });
 

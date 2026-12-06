@@ -4,6 +4,7 @@ import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import {
   adjustCreditsSchema,
   planTierParamSchema,
+  rechargeCreditsSchema,
   updateSubscriptionPlanSchema,
   updateUserPlanSchema,
   userIdParamSchema,
@@ -18,6 +19,7 @@ import {
   getAdminOverview,
   listAdminUsers,
   listRecentCreditTransactions,
+  rechargeAdminUserCredits,
   updateAdminUserPlan,
 } from "../services/admin.service.ts";
 
@@ -125,6 +127,44 @@ export const adjustUserCredits = async (
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to adjust credits";
+    const status = message === "User not found" ? 404 : 500;
+    res.status(status).json({ success: false, message });
+  }
+};
+
+export const rechargeUserCredits = async (
+  req: AuthRequest,
+  res: Response
+): Promise<void> => {
+  const parsedParams = userIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid user ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const parsedBody = rechargeCreditsSchema.safeParse(req.body ?? {});
+  if (!parsedBody.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsedBody.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const user = await rechargeAdminUserCredits(
+      parsedParams.data.userId,
+      parsedBody.data.amount
+    );
+    res.status(200).json({ success: true, data: user });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to recharge credits";
     const status = message === "User not found" ? 404 : 500;
     res.status(status).json({ success: false, message });
   }

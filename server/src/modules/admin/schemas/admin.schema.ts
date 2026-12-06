@@ -17,6 +17,10 @@ export const adjustCreditsSchema = z.object({
   reason: z.string().trim().min(2, "Reason is required").max(200),
 });
 
+export const rechargeCreditsSchema = z.object({
+  amount: z.number().int().positive("Recharge amount must be positive").optional(),
+});
+
 export const planTierParamSchema = z.object({
   tier: z.enum(["FREE", "LEARNER", "SCHOLAR", "MASTER"]),
 });

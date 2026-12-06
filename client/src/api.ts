@@ -1,5 +1,14 @@
-export type SubscriptionPlan = { tier: "FREE" | "LEARNER" | "SCHOLAR" | "MASTER"; name: string; description: string; priceInr: number; creditsAllowance: number; periodLabel: string; features: string[]; exampleNote: string; isFeatured: boolean; isActive: boolean; sortOrder: number };
-export type User = { id: string; name: string; email: string; role?: "ADMIN" | "STUDENT" };
+export type PlanTier = "FREE" | "LEARNER" | "SCHOLAR" | "MASTER";
+export type SubscriptionPlan = { tier: PlanTier; name: string; description: string; priceInr: number; creditsAllowance: number; periodLabel: string; features: string[]; exampleNote: string; isFeatured: boolean; isActive: boolean; sortOrder: number };
+export type User = { id: string; name: string; email: string; role?: "ADMIN" | "STUDENT"; plan?: PlanTier; creditsBalance?: number };
+export type CreditTransaction = { id: string; amount: number; balanceAfter: number; reason: string; projectId?: string | null; createdAt: string };
+export type CreditUsage = {
+  plan: PlanTier;
+  creditsBalance: number;
+  creditsResetAt: string | null;
+  costs: { tutorialSetup: number; mentorQuestion: number };
+  transactions: CreditTransaction[];
+};
 export type Question = { id: string; question: string; options: string[] };
 export type StepGuidance = {
   overview: string;
