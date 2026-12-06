@@ -1,4 +1,5 @@
 import { ProjectState } from "../../../generated/prisma/enums.ts";
+import { assertEducationalTopic } from "../../ai/services/topic-guard.ts";
 
 import {
   createProject,
@@ -29,6 +30,7 @@ const ALLOWED_TRANSITIONS: Record<ProjectState, ProjectState[]> = {
 };
 
 export const createStudentProject = async (data: CreateProjectDTO) => {
+  await assertEducationalTopic(data.topic);
   return createProject(data);
 };
 

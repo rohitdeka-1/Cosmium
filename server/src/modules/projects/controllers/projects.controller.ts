@@ -1,6 +1,7 @@
 import type { Response } from "express";
 import type { ProjectState } from "../../../generated/prisma/enums.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
+import { NonEducationalTopicError } from "../../ai/services/topic-guard.ts";
 import {
   createProjectSchema,
   projectIdParamSchema,
@@ -37,6 +38,14 @@ export const create = async (req: AuthRequest, res: Response): Promise<void> => 
     });
     res.status(201).json({ success: true, data: project });
   } catch (err) {
+    if (err instanceof NonEducationalTopicError) {
+      res.status(400).json({
+        success: false,
+        code: "NON_EDUCATIONAL_TOPIC",
+        message: err.message,
+      });
+      return;
+    }
     const message =
       err instanceof Error ? err.message : "Failed to create project";
     res.status(500).json({ success: false, message });
