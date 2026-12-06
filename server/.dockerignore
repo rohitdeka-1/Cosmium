@@ -1,0 +1,6 @@
+node_modules
+.env
+.env.*
+gcp-sa.json
+src/generated
+*.log

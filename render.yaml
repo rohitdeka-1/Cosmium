@@ -1,0 +1,46 @@
+databases:
+  - name: cosmium-db
+    plan: free
+    databaseName: cosmium
+    user: cosmium_app
+
+services:
+  - type: keyvalue
+    name: cosmium-redis
+    plan: free
+    maxmemoryPolicy: noeviction
+
+  - type: web
+    name: cosmium-api
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/database
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 8080
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cosmium-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: cosmium-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: REFRESH_TOKEN_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: REFRESH_TOKEN_EXPIRES_IN
+        value: 28d
+      - key: CORS_ORIGIN
+        value: https://www.cosmium.site,https://cosmium.site
+      - key: PISTON_API_URL
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
