@@ -3,6 +3,11 @@ import { z } from "zod";
 
 dotenv.config();
 
+const optionalString = z.preprocess(
+  (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+  z.string().min(1).optional(),
+);
+
 const envSchema = z
   .object({
     PORT: z.coerce.number().int().positive().default(8080),
@@ -12,16 +17,16 @@ const envSchema = z
     JWT_EXPIRES_IN: z.string().min(1).default("15m"),
     REFRESH_TOKEN_SECRET: z.string().min(1, "REFRESH_TOKEN_SECRET is required"),
     REFRESH_TOKEN_EXPIRES_IN: z.string().min(1).default("28d"),
-    GEMINI_API_KEY: z.string().min(1).optional(),
+    GEMINI_API_KEY: optionalString,
     GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
-    GOOGLE_CLOUD_PROJECT: z.string().min(1).optional(),
+    GOOGLE_CLOUD_PROJECT: optionalString,
     GOOGLE_CLOUD_LOCATION: z.string().min(1).default("global"),
-    GOOGLE_APPLICATION_CREDENTIALS: z.string().min(1).optional(),
+    GOOGLE_APPLICATION_CREDENTIALS: optionalString,
     PISTON_API_URL: z
       .string()
       .url()
       .default("http://127.0.0.1:2000/api/v2/execute"),
-    REDIS_URL: z.string().min(1).optional(),
+    REDIS_URL: optionalString,
   })
   .refine((env) => env.JWT_SECRET !== env.REFRESH_TOKEN_SECRET, {
     message: "REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET",
