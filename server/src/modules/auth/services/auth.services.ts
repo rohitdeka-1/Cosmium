@@ -11,6 +11,8 @@ import {
 } from "../repositories/auth.respository.ts";
 import type { AuthServiceResult, JWTUser, LoginDTO, RefreshResponse, RegisterDTO, safeUser } from "../types/auth.types.ts";
 import envConfig from "../../../config/envConfig.ts";
+import { getPlanAllowance } from "../../credits/services/plans.service.ts";
+import { PlanTier } from "../../../generated/prisma/enums.ts";
 
 export class UserAlreadyExistsError extends Error {}
 export class InvalidCredentialsError extends Error {}
@@ -43,7 +45,7 @@ export const registerUser = async (data: RegisterDTO): Promise<AuthServiceResult
 
     let user;
     try {
-        user = await createUser({ name: data.name, email: data.email, passwordHash });
+        user = await createUser({ name: data.name, email: data.email, passwordHash, creditsBalance: await getPlanAllowance(PlanTier.FREE) });
     } catch (err) {
         // Another request may have registered the email after the initial lookup.
         if (typeof err === "object" && err !== null && "code" in err && err.code === "P2002") {
@@ -73,7 +75,7 @@ export const loginUser = async (data: LoginDTO): Promise<AuthServiceResult> => {
         throw new InvalidCredentialsError("Invalid email or password");
     }
 
-    const { passwordHash: _, refreshTokenHash: _rt, tokenVersion, ...rest } = user;
+    const { passwordHash: _, refreshTokenHash: _rt, tokenVersion, creditsResetAt: _cra, ...rest } = user;
 
     const payload: JWTUser = { userId: user.id, email: user.email, tokenVersion };
     const token = signToken(payload);

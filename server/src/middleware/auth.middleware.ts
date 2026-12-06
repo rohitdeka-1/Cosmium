@@ -1,11 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken"
 import envConfig from "../config/envConfig.ts";
+import { UserRole } from "../generated/prisma/enums.ts";
 import { findUserWithRefreshTokenById } from "../modules/auth/repositories/auth.respository.ts";
 import type { JWTUser } from "../modules/auth/types/auth.types.ts";
 
 export interface AuthRequest extends Request {
-    user?: JWTUser
+    user?: JWTUser & { role?: UserRole }
 }
 
 export const requireAuth = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
@@ -41,7 +42,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
             return;
         }
 
-        req.user = decoded;
+        req.user = { ...decoded, role: activeUser.role };
         next();
 
     } catch (err) {
@@ -62,3 +63,14 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
         return;
     }
 }
+
+export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {
+    if (!req.user || req.user.role !== UserRole.ADMIN) {
+        res.status(403).json({
+            success: false,
+            message: "Forbidden: Admin access required"
+        });
+        return;
+    }
+    next();
+};

@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const defaultWords = ["code", "think", "rethink", "create"];
 
 export default function TypewriterWord({ words = defaultWords }: { words?: string[] }) {
+  const container = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [pageVisible, setPageVisible] = useState(() => !document.hidden);
   const [state, setState] = useState({ word: 0, length: words[0].length, deleting: true });
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -14,7 +17,25 @@ export default function TypewriterWord({ words = defaultWords }: { words?: strin
   }, []);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    const element = container.current;
+    if (!element) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const update = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || !visible || !pageVisible) return;
     const full = state.length === words[state.word].length;
     const delay = state.deleting ? (full ? 1200 : 65) : (state.length === 0 ? 220 : 110);
     const timer = window.setTimeout(() => {
@@ -29,11 +50,11 @@ export default function TypewriterWord({ words = defaultWords }: { words?: strin
       });
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [state, reducedMotion, words]);
+  }, [state, reducedMotion, visible, pageVisible, words]);
 
   const word = reducedMotion ? words[0] : words[state.word].slice(0, state.length);
   return (
-    <span className="auth-typewriter" aria-label={words[0]}>
+    <span ref={container} className="auth-typewriter" data-motion-active={visible && pageVisible} aria-label={words[0]}>
       <span aria-hidden="true">{word}<span className="auth-typewriter-caret" /></span>
     </span>
   );

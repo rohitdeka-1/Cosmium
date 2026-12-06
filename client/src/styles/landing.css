@@ -28,6 +28,7 @@
 .landing-note-icon { display: grid; place-items: center; width: 20px; height: 20px; border: 1px solid #4c465d; border-radius: 50%; color: #b7a3eb; }
 .landing-hero-art { position: relative; justify-self: center; width: min(100%, 470px); aspect-ratio: 1; display: grid; place-items: center; }
 .landing-hero-art::before { content: ""; position: absolute; inset: 5%; border-radius: 50%; background: radial-gradient(circle, #7661b721, transparent 70%); }
+.landing-art-ripple { position: absolute; inset: 0; border-radius: 50%; opacity: 0; pointer-events: none; background: repeating-radial-gradient(circle, transparent 0 10%, #f5f0ff99 10.2% 10.4%, transparent 10.6% 16%); }
 .landing-orbit { position: absolute; border: 1px solid #6f668d44; border-radius: 50%; }
 .orbit-outer { inset: 2%; } .orbit-middle { inset: 10%; } .orbit-inner { inset: 19%; }
 .landing-planet { width: 46%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: #eeeaff; background: radial-gradient(circle at 32% 25%, #d2c5ff, #9881dc 48%, #4d3b7b 100%); box-shadow: 0 0 95px #8268cf3b, inset -18px -20px 35px #35275255; }

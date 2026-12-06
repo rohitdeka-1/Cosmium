@@ -72,6 +72,7 @@ export default function App() {
     setup,
     goHome,
     goPricing,
+    goAdmin,
     updateProfile,
     nextStep,
     step,
@@ -107,6 +108,7 @@ export default function App() {
         session={session}
         goHome={goHome}
         goPricing={goPricing}
+        goAdmin={goAdmin}
         goProfile={async () => { setSidebarOpen(false); setProfileOpen(true); }}
         openProject={openProject}
       />

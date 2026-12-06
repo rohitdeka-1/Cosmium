@@ -1,4 +1,5 @@
-export type User = { id: string; name: string; email: string };
+export type SubscriptionPlan = { tier: "FREE" | "LEARNER" | "SCHOLAR" | "MASTER"; name: string; description: string; priceInr: number; creditsAllowance: number; periodLabel: string; features: string[]; exampleNote: string; isFeatured: boolean; isActive: boolean; sortOrder: number };
+export type User = { id: string; name: string; email: string; role?: "ADMIN" | "STUDENT" };
 export type Question = { id: string; question: string; options: string[] };
 export type StepGuidance = {
   overview: string;

@@ -49,6 +49,7 @@
   vertical-align: -0.03em;
   animation: auth-caret-blink 1s step-end infinite;
 }
+.auth-typewriter[data-motion-active="false"] .auth-typewriter-caret { animation-play-state: paused; }
 @keyframes auth-caret-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .auth-typewriter-caret { display: none !important; }

@@ -5,6 +5,9 @@ const safeUserSelect = {
     id: true,
     name: true,
     email: true,
+    role: true,
+    plan: true,
+    creditsBalance: true,
     createdAt: true,
     updatedAt: true
 } as const;
@@ -24,7 +27,7 @@ export const findUserId = async (id: string): Promise<safeUser | null> => {
     })
 }
 
-export const createUser = async (data: { name: string, email: string, passwordHash: string }) => {
+export const createUser = async (data: { name: string, email: string, passwordHash: string, creditsBalance: number }) => {
     return prisma.user.create({
         data,
         select: safeUserSelect,
@@ -48,6 +51,7 @@ export const findUserWithRefreshTokenById = async (id: string) => {
         select: {
             id: true,
             email: true,
+            role: true,
             refreshTokenHash: true,
             tokenVersion: true,
         },

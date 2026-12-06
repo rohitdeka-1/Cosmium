@@ -1,0 +1,27 @@
+import { Router } from "express";
+import { requireAdmin, requireAuth } from "../../../middleware/auth.middleware.ts";
+import {
+  adjustUserCredits,
+  listPlans,
+  listTransactions,
+  listUsers,
+  overview,
+  queueStats,
+  updatePlan,
+  updateUserPlan,
+} from "../controllers/admin.controller.ts";
+
+const adminRoutes = Router();
+
+adminRoutes.use(requireAuth, requireAdmin);
+
+adminRoutes.get("/overview", overview);
+adminRoutes.get("/queues", queueStats);
+adminRoutes.get("/users", listUsers);
+adminRoutes.patch("/users/:userId/plan", updateUserPlan);
+adminRoutes.post("/users/:userId/credits", adjustUserCredits);
+adminRoutes.get("/transactions", listTransactions);
+adminRoutes.get("/plans", listPlans);
+adminRoutes.patch("/plans/:tier", updatePlan);
+
+export default adminRoutes;

@@ -1,7 +1,12 @@
+import type { PlanTier, UserRole } from "../../../generated/prisma/enums.ts";
+
 export interface safeUser {
     id: string;
     name: string;
     email: string;
+    role: UserRole;
+    plan: PlanTier;
+    creditsBalance: number;
     createdAt: Date;
     updatedAt: Date;
 }

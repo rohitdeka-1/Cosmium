@@ -6,7 +6,7 @@ import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
 type Session = { token: string; user: User };
-type View = "home" | "clarify" | "intro" | "workspace" | "pricing";
+type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "admin";
 
 export function useAppController() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -107,6 +107,16 @@ export function useAppController() {
       void refreshProjects();
     } else localStorage.removeItem("cosmium-session");
   }, [session, refreshProjects]);
+  useEffect(() => {
+    if (!session) return;
+    const userId = session.user.id;
+    let cancelled = false;
+    void api<User>("/auth/me", session.token).then((user) => {
+      if (cancelled) return;
+      setSession((current) => current?.user.id === userId ? { ...current, user } : current);
+    }).catch(() => { /* Existing session expiry handling remains in the API client. */ });
+    return () => { cancelled = true; };
+  }, [session?.user.id, session?.token]);
   async function logout() {
     try {
       if (view === "workspace") await flush();
@@ -151,6 +161,7 @@ export function useAppController() {
       sessionRef.current = result;
       localStorage.setItem("cosmium-session", JSON.stringify(result));
       setSession(result);
+      if (authMode === "login" && result.user.role === "ADMIN") window.location.assign("/admin");
     } catch (e) {
       setError(getError(e));
     } finally {
@@ -288,6 +299,17 @@ export function useAppController() {
       return updated;
     });
   }
+  async function goAdmin() {
+    if (session?.user.role !== "ADMIN") return;
+    try {
+      if (view === "workspace") await flush();
+      setSidebarOpen(false);
+      setError("");
+      window.location.assign("/admin");
+    } catch {
+      /* Keep the workspace open if saving fails. */
+    }
+  }
   async function goPricing() {
     try {
       if (view === "workspace") await flush();
@@ -383,6 +405,7 @@ export function useAppController() {
     setup,
     goHome,
     goPricing,
+    goAdmin,
     updateProfile,
     nextStep,
     step,

@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Code2, CreditCard, ChevronRight, PanelLeftClose, Plus, Sparkles, X } from "lucide-react";
+import { Code2, CreditCard, ChevronRight, PanelLeftClose, Plus, ShieldCheck, Sparkles, X } from "lucide-react";
 import type { Project, User } from "../api";
 import { Logo, initials } from "./Shared";
 type Props = {
@@ -12,6 +12,7 @@ type Props = {
   session: { user: User };
   goHome: () => Promise<void>;
   goPricing: () => Promise<void>;
+  goAdmin: () => Promise<void>;
   goProfile: () => Promise<void>;
   openProject: (id: string) => Promise<void>;
 };
@@ -26,6 +27,7 @@ export default function Sidebar({
   session,
   goHome,
   goPricing,
+  goAdmin,
   goProfile,
   openProject,
 }: Props) {
@@ -55,6 +57,7 @@ export default function Sidebar({
       <button className={`side-link ${view === "pricing" ? "active" : ""}`} onClick={() => void goPricing()}>
         <CreditCard className="side-pricing-icon" size={18} /> Pricing
       </button>
+      {session.user.role === "ADMIN" && <button className={`side-link ${view === "admin" ? "active" : ""}`} onClick={() => void goAdmin()}><ShieldCheck size={18} /> Admin panel</button>}
       <div className="side-section">
         <div className="side-section-title">
           YOUR PROJECTS{" "}
@@ -66,7 +69,7 @@ export default function Sidebar({
           {projects.slice(0, 8).map((p) => (
             <button
               key={p.id}
-              className={`project-link ${view !== "pricing" && project?.id === p.id ? "selected" : ""}`}
+              className={`project-link ${view !== "pricing" && view !== "admin" && project?.id === p.id ? "selected" : ""}`}
               onClick={() => void openProject(p.id)}
             >
               <span className="project-mini">

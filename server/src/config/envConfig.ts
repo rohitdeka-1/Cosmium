@@ -21,6 +21,7 @@ const envSchema = z
       .string()
       .url()
       .default("http://127.0.0.1:2000/api/v2/execute"),
+    REDIS_URL: z.string().min(1).optional(),
   })
   .refine((env) => env.JWT_SECRET !== env.REFRESH_TOKEN_SECRET, {
     message: "REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET",

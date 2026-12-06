@@ -12,14 +12,14 @@ bash scripts/setup-local.sh
 ```
 
 This creates a root `.env` from `.env.example` if needed, starts PostgreSQL,
-Adminer and Piston, then installs the available Node.js, TypeScript, Python,
+Adminer, Redis and Piston, then installs the available Node.js, TypeScript, Python,
 C/C++ (GCC), Java, Go, Rust, Ruby, PHP, Swift, Kotlin and Bash runtimes. Already
 installed runtimes are skipped on subsequent runs. The first run downloads the
 images and runtimes and may take considerable time and disk space. Runtimes and
 database data are retained in Docker volumes. If a runtime installation fails,
 fix the reported error and run the same command again.
 
-The containers provide the database and execution service; the API and frontend
+The containers provide the database, Redis queue backend and execution service; the API and frontend
 run separately on your machine. Copy `server/.env.example` to `server/.env` if
 it does not exist. Set `JWT_SECRET` (and optionally `REFRESH_TOKEN_SECRET`) in
 `server/.env`, and configure your Gemini API key or Vertex AI credentials for
@@ -49,6 +49,25 @@ npm run dev
 
 Check the database connection at `http://localhost:8080/health/database`.
 
+### Redis and BullMQ
+
+Docker Compose starts Redis with a persistent volume and a health check. The
+setup script starts it alongside the other services. Set this in `server/.env`
+when running the API on your machine:
+
+```env
+REDIS_URL=redis://127.0.0.1:6379
+```
+
+Restart the API after changing the setting. To change the host port, set
+`REDIS_PORT` in the root `.env` and use the same port in `REDIS_URL`. If the API
+is run inside the Compose network, use `redis://redis:6379` instead. Redis is
+bound to localhost on the host and stores queue data in the `redis_data` volume.
+If `REDIS_URL` is omitted, AI jobs run directly without the queue.
+
+Check the service with `docker compose exec redis redis-cli ping` and inspect its
+logs with `docker compose logs redis`.
+
 ### PostgreSQL browser UI
 
 Adminer runs with the Docker stack at `http://localhost:8081`. Sign in with:
@@ -73,7 +92,7 @@ Useful commands:
 
 ```bash
 docker compose down                 # stop the Cosmium services
-docker compose down --volumes       # stop it and delete local database data
+docker compose down --volumes       # stop it and delete local database and Redis data
 cd server && npm run db:studio      # open Prisma Studio
 cd server && npm run db:deploy      # apply committed migrations
 ```

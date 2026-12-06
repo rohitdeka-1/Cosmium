@@ -1,9 +1,7 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
 import LandingPage from "./components/LandingPage";
-import LegalPage from "./components/LegalPage";
-import PublicPricingPage from "./components/PublicPricingPage";
+
 import "./styles/base.css";
 import "./styles/auth.css";
 import "./styles/app.css";
@@ -16,13 +14,22 @@ import "./styles/pricing.css";
 import "./styles/profile.css";
 import "./styles/landing.css";
 import "./styles/legal.css";
+import "./styles/admin.css";
+
+const AdminPortal = lazy(() => import("./components/AdminPortal"));
+const App = lazy(() => import("./App"));
+const LegalPage = lazy(() => import("./components/LegalPage"));
+const PublicPricingPage = lazy(() => import("./components/PublicPricingPage"));
 
 const pathname = window.location.pathname;
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
+    <Suspense fallback={<div className="workspace-loading" role="status">Loading…</div>}>
     {pathname === "/" ? (
       <LandingPage />
+    ) : pathname === "/admin" ? (
+      <AdminPortal />
     ) : pathname === "/pricing" ? (
       <PublicPricingPage />
     ) : pathname === "/privacy" ? (
@@ -34,5 +41,6 @@ createRoot(document.getElementById("root")!).render(
     ) : (
       <App />
     )}
+    </Suspense>
   </React.StrictMode>,
 );

@@ -1,6 +1,12 @@
 import app from "./app.ts"
 import envConfig from "./config/envConfig.ts"
 import prisma from "./config/database.ts"
+import { closeAiQueue, startAiQueue } from "./queues/ai.queue.ts"
+import {
+    runProjectWalkthroughJob,
+    runSetupWorkspaceJob,
+    runStepGuidanceJob,
+} from "./modules/ai/services/ai.service.ts"
 
 const PORT: number = envConfig.PORT;
 
@@ -9,6 +15,15 @@ const startServer = async () => {
     try {
         await prisma.$connect();
         console.log("Prisma Connected");
+
+        startAiQueue({
+            "setup-workspace": (data) =>
+                runSetupWorkspaceJob(data.projectId, data.userId, data.answers),
+            "generate-walkthrough": (data) =>
+                runProjectWalkthroughJob(data.projectId, data.userId),
+            "generate-guidance": (data) =>
+                runStepGuidanceJob(data.projectId, data.userId, data.stepIndex),
+        });
 
         app.listen(PORT, () => {
             console.log(`Server Started at http://localhost:${PORT}`)
@@ -22,6 +37,7 @@ const startServer = async () => {
 void startServer();
 
 const shutdown = async () => {
+    await closeAiQueue();
     await prisma.$disconnect();
     process.exit(0);
 };

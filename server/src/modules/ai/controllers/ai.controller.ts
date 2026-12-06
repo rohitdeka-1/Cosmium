@@ -1,6 +1,7 @@
 import type { Response } from "express";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import { projectIdParamSchema } from "../../projects/schemas/projects.schema.ts";
+import { InsufficientCreditsError } from "../../credits/services/credits.service.ts";
 import { guidanceRequestSchema, setupSchema, stuckSchema } from "../schemas/ai.schema.ts";
 import {
   generateClarifyingQuestions,
@@ -122,6 +123,14 @@ export const setup = async (
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
+    if (err instanceof InsufficientCreditsError) {
+      res.status(402).json({
+        success: false,
+        code: "INSUFFICIENT_CREDITS",
+        message: err.message,
+      });
+      return;
+    }
     const message =
       err instanceof Error ? err.message : "Failed to setup workspace";
     const status = message === "Project not found" ? 404 : message.startsWith("Please choose a programming language") ? 400 : 500;
@@ -181,9 +190,17 @@ export const stuck = async (
     startStream();
     writeSseEvent(res, "done", { content: fullReply });
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to stream AI response";
     if (!res.headersSent) {
+      if (err instanceof InsufficientCreditsError) {
+        res.status(402).json({
+          success: false,
+          code: "INSUFFICIENT_CREDITS",
+          message: err.message,
+        });
+        return;
+      }
+      const message =
+        err instanceof Error ? err.message : "Failed to stream AI response";
       res.status(message === "Project not found" ? 404 : 502).json({
         success: false,
         message: message === "Project not found" ? message : "Failed to stream AI response",

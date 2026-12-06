@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, Code2, MessageCircle, Send, Sparkles } from "lucide-react";
 import PublicHeader from "./PublicHeader";
 import PublicFooter from "./PublicFooter";
@@ -57,14 +58,42 @@ function ChatPreview() {
   );
 }
 
+function animateHeroRings(art: HTMLDivElement) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ripple = art.querySelector<HTMLElement>(".landing-art-ripple");
+  if (!ripple) return;
+
+  const options = { duration: 2200, easing: "cubic-bezier(.16, 1, .3, 1)" };
+  for (const animation of ripple.getAnimations()) animation.cancel();
+  ripple.animate([
+    { opacity: 0, transform: "scale(.35)" },
+    { opacity: .8, offset: .18 },
+    { opacity: .6, offset: .48 },
+    { opacity: 0, transform: "scale(1.55)" },
+  ], options);
+  for (const orbit of art.querySelectorAll<HTMLElement>(".landing-orbit")) {
+    for (const animation of orbit.getAnimations()) animation.cancel();
+    orbit.animate([
+      { opacity: 0, transform: "scale(.72)" },
+      { opacity: 1, offset: .45 },
+      { opacity: 1, transform: "scale(1)" },
+    ], options);
+  }
+}
+
 export default function LandingPage() {
+  const heroArt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (heroArt.current) animateHeroRings(heroArt.current);
+  }, []);
+
   return (
     <div className="landing-page">
       <PublicHeader />
       <main>
         <section className="landing-hero landing-container">
           <div className="landing-hero-copy"><div className="landing-kicker"><span /> LEARN TO CODE WITH AI</div><h1>Learn by <TypewriterWord words={landingWords} /><br /><span>with AI by your side.</span></h1><p>Learn coding at your own pace with a personalized path, hands-on practice, and an AI companion to explain concepts along the way.</p><div className="landing-hero-actions"><a className="landing-button" href="/workspace">Start learning <ArrowRight size={17} /></a><a className="landing-text-link" href="#how-it-works">See how it works <ArrowDown size={15} /></a></div><div className="landing-hero-note"><span className="landing-note-icon"><Check size={13} /></span> Your curiosity. Your pace. Your learning space.</div></div>
-          <div className="landing-hero-art" aria-hidden="true"><div className="landing-orbit orbit-outer" /><div className="landing-orbit orbit-middle" /><div className="landing-orbit orbit-inner" /><div className="landing-planet"><span>✳</span></div><span className="landing-art-star star-a">✦</span><span className="landing-art-star star-b">✧</span><div className="landing-art-card art-card-top"><span><Code2 size={17} /></span><div><strong>Learn by doing</strong><small>Practice in your own workspace</small></div></div><div className="landing-art-card art-card-bottom"><span><MessageCircle size={17} /></span><div><strong>Ask your AI companion</strong><small>Get explanations as you learn</small></div></div></div>
+          <div className="landing-hero-art" ref={heroArt} aria-hidden="true" onMouseEnter={(event) => animateHeroRings(event.currentTarget)}><div className="landing-art-ripple" /><div className="landing-orbit orbit-outer" /><div className="landing-orbit orbit-middle" /><div className="landing-orbit orbit-inner" /><div className="landing-planet"><span>✳</span></div><span className="landing-art-star star-a">✦</span><span className="landing-art-star star-b">✧</span><div className="landing-art-card art-card-top"><span><Code2 size={17} /></span><div><strong>Learn by doing</strong><small>Practice in your own workspace</small></div></div><div className="landing-art-card art-card-bottom"><span><MessageCircle size={17} /></span><div><strong>Ask your AI companion</strong><small>Get explanations as you learn</small></div></div></div>
         </section>
         <div className="showcase-roadmap landing-container" id="how-it-works">
         <section className="landing-workspace showcase-step showcase-step-one" id="workspace"><div className="landing-section-head"><div><div className="landing-kicker"><span /> YOUR SPACE TO LEARN</div><h2>A workspace made for <span>figuring it out.</span></h2></div><p>Your code, your learning path, and an AI learning companion—together in one place.</p></div><WorkspacePreview /><div className="landing-workspace-foot"><span><span className="landing-tiny-dot" /> A LITTLE STRUCTURE. A LOT OF POSSIBILITY.</span><a href="/workspace">Explore the workspace <ArrowUpRight size={14} /></a></div></section>
