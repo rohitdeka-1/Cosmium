@@ -74,6 +74,32 @@ export function useAppController() {
       setError(getError(e));
     }
   }, [token]);
+  const refreshUserCredits = useCallback(async () => {
+    if (!token) return;
+    try {
+      const freshUser = await api<User>("/auth/me", token);
+      setSession((current) => {
+        if (!current) return current;
+        const updated = { ...current, user: freshUser };
+        sessionRef.current = updated;
+        return updated;
+      });
+    } catch {
+      /* ignore background credit refresh failures */
+    }
+  }, [token]);
+  useEffect(() => {
+    if (view === "workspace") {
+      void refreshUserCredits();
+    }
+  }, [view, refreshUserCredits]);
+  const wasAsking = useRef(false);
+  useEffect(() => {
+    if (wasAsking.current && !asking) {
+      void refreshUserCredits();
+    }
+    wasAsking.current = asking;
+  }, [asking, refreshUserCredits]);
   useEffect(() => {
     const handleExpired = (event: Event) => {
       const expiredToken = (event as CustomEvent<{ token: string }>).detail?.token;
@@ -269,7 +295,7 @@ export function useAppController() {
       });
       const p = await api<Project>(`/projects/${project.id}`, token);
       loadWorkspace(p);
-      await refreshProjects();
+      await Promise.all([refreshProjects(), refreshUserCredits()]);
     } catch (e) {
       setError(getError(e));
     } finally {

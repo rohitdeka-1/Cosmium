@@ -174,14 +174,14 @@ export default function ProfilePage({ user, token, initialSection = "account", u
                   <BookOpen size={16} />
                   <div>
                     <strong>Create tutorial</strong>
-                    <small>{usage?.costs.tutorialSetup ?? 100} credits</small>
+                    <small>Dynamic (token-based)</small>
                   </div>
                 </div>
                 <div className="credits-cost-item">
                   <MessageCircle size={16} />
                   <div>
                     <strong>Ask mentor</strong>
-                    <small>{usage?.costs.mentorQuestion ?? 10} credits</small>
+                    <small>Dynamic (token-based)</small>
                   </div>
                 </div>
                 <div className="credits-cost-item">

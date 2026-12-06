@@ -75,6 +75,71 @@ export class InsufficientCreditsError extends Error {
   }
 }
 
+export const calculateCreditsFromTokens = (
+  inputTokens: number,
+  outputTokens: number
+): number => {
+  const weighted = inputTokens * 0.2 + outputTokens;
+  return Math.max(1, Math.ceil(weighted / 35));
+};
+
+export const assertHasCredits = async (
+  userId: string,
+  minRequired = 1
+): Promise<number> => {
+  await refreshMonthlyCreditsIfDue(userId);
+
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { creditsBalance: true },
+  });
+
+  if (user.creditsBalance < minRequired) {
+    throw new InsufficientCreditsError(minRequired);
+  }
+
+  return user.creditsBalance;
+};
+
+export const deductDynamicCredits = async (
+  userId: string,
+  calculatedAmount: number,
+  reason: string,
+  projectId?: string
+): Promise<number> => {
+  return prisma.$transaction(async (tx) => {
+    const user = await tx.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { creditsBalance: true },
+    });
+
+    const deducted = Math.min(user.creditsBalance, Math.max(1, calculatedAmount));
+    if (deducted === 0) {
+      return 0;
+    }
+
+    const updated = await tx.user.update({
+      where: { id: userId },
+      data: {
+        creditsBalance: { decrement: deducted },
+      },
+      select: { creditsBalance: true },
+    });
+
+    await tx.creditTransaction.create({
+      data: {
+        userId,
+        projectId: projectId ?? null,
+        amount: -deducted,
+        balanceAfter: updated.creditsBalance,
+        reason,
+      },
+    });
+
+    return updated.creditsBalance;
+  });
+};
+
 export const consumeCredits = async (
   userId: string,
   amount: number,
