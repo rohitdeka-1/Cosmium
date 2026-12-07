@@ -16,6 +16,12 @@ const startServer = async () => {
     await prisma.$connect();
     console.log("Prisma Connected");
 
+    if (!envConfig.CASHFREE_APP_ID || !envConfig.CASHFREE_SECRET_KEY) {
+      console.warn("Cashfree is not configured. Checkout will be unavailable until CASHFREE_APP_ID and CASHFREE_SECRET_KEY are set.");
+    } else if (process.env.NODE_ENV === "production" && envConfig.CASHFREE_ENV === "sandbox") {
+      console.warn("Cashfree is in sandbox mode. Checkout accepts test payments only.");
+    }
+
     startAiQueue({
       "setup-workspace": (data) =>
         runSetupWorkspaceJob(data.projectId, data.userId, data.answers),

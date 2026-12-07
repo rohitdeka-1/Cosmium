@@ -49,6 +49,17 @@ services:
     container_name: cosmium-piston
     restart: unless-stopped
     privileged: true
+    cpus: 1.0
+    mem_limit: 1g
+    pids_limit: 256
+    environment:
+      PISTON_DISABLE_NETWORKING: "true"
+      PISTON_MAX_CONCURRENT_JOBS: "4"
+      PISTON_MAX_PROCESS_COUNT: "64"
+      PISTON_COMPILE_TIMEOUT: "10000"
+      PISTON_RUN_TIMEOUT: "3000"
+      PISTON_COMPILE_CPU_TIME: "10000"
+      PISTON_RUN_CPU_TIME: "3000"
     ports:
       - "127.0.0.1:2000:2000"
     volumes:

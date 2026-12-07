@@ -83,12 +83,37 @@ logs with `docker compose logs redis`.
 
 ### Cashfree checkout
 
-Paid plan buttons open Cashfree Checkout. Configure `CASHFREE_APP_ID`,
-`CASHFREE_SECRET_KEY`, and `CASHFREE_ENV` in `server/.env` for local use (or
-in the production Compose environment). Sandbox credentials and
-`CASHFREE_ENV=sandbox` only process test payments. Real purchases require an
-activated Cashfree merchant account, production credentials and
-`CASHFREE_ENV=production`; never expose the secret to the client.
+Paid plan buttons open Cashfree Checkout. For local development, set
+`CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_ENV` in `server/.env`.
+
+For the Azure VM deployment, put the Cashfree settings in **`~/cosmium/.env`**
+on the VM. Production Compose reads its variables from that project-root file;
+`server/.env` is not copied into the Docker image. Keep the existing database
+and JWT settings in the root file. Add a matching pair of Cashfree credentials
+and the environment they belong to:
+
+```env
+CASHFREE_APP_ID=your_cashfree_app_id
+CASHFREE_SECRET_KEY=your_cashfree_secret_key
+CASHFREE_ENV=sandbox
+```
+
+Use sandbox credentials for testing. Real purchases require an activated
+Cashfree merchant account, live credentials, and `CASHFREE_ENV=production`.
+Never commit or share the secret key. After changing the VM file, recreate the
+API container from `~/cosmium`:
+
+```bash
+sudo docker compose -f compose.prod.yaml up -d --build api
+```
+
+You can check whether the container received the settings without printing the
+keys:
+
+```bash
+sudo docker compose -f compose.prod.yaml exec -T api node -e 'console.log("Cashfree keys:", process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY ? "configured" : "missing", "mode:", process.env.CASHFREE_ENV || "sandbox")'
+```
+
 
 Apply the payment database migration before enabling checkout. Configure the
 public webhook URL `/api/v1/payments/webhook` in the Cashfree dashboard and use
@@ -154,6 +179,22 @@ project root:
 ```bash
 docker compose up -d
 ```
+
+Both Compose configurations limit Piston to one CPU, 1 GiB of memory and 256
+processes across the container. Piston runs at most four jobs at once, with a
+limit of 64 processes per job. Compilation has a 10-second wall-clock and CPU
+limit; execution has a 3-second wall-clock and CPU limit. Networking is disabled
+for executed programs. The memory limit is shared across jobs, so a
+memory-intensive job can affect other jobs or cause the container to restart.
+
+After updating a production checkout, recreate Piston to apply these settings:
+
+```bash
+sudo docker compose -f compose.prod.yaml up -d piston
+```
+
+These resource limits do not make a privileged container a security boundary.
+For untrusted production code, run Piston on a separate isolated host or VM.
 
 Piston's upstream container uses privileged mode and runs user-supplied code.
 Use it only in a trusted local development environment, keep its API bound to
