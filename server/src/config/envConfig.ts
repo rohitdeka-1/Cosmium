@@ -34,6 +34,10 @@ const envSchema = z
       .email()
       .default("alkardorhd@gmail.com")
       .transform((v) => v.toLowerCase()),
+    CASHFREE_APP_ID: optionalString,
+    CASHFREE_SECRET_KEY: optionalString,
+    CASHFREE_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
+    CASHFREE_API_VERSION: z.string().min(1).default("2025-01-01"),
   })
   .refine((env) => env.JWT_SECRET !== env.REFRESH_TOKEN_SECRET, {
     message: "REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET",

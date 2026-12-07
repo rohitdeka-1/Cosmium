@@ -145,10 +145,10 @@ export default function LegalPage({ doc }: LegalPageProps) {
                     mentor assistance.
                   </li>
                   <li>
-                    <strong>Paid Subscriptions (Learner, Scholar, Master):</strong>{" "}
-                    Billed in Indian Rupees (INR) on a recurring monthly basis.
-                    Credits reset every 30-day billing cycle and unused monthly
-                    credits do not roll over unless explicitly stated.
+                    <strong>Paid Plans (Learner, Scholar, Master):</strong>{" "}
+                    Each purchase is a one-time payment in Indian Rupees (INR).
+                    The paid plan lasts 30 days and does not renew automatically.
+                    Unused credits remain available after the plan ends.
                   </li>
                   <li>
                     <strong>Dynamic Credit Usage:</strong> AI actions such as
@@ -217,11 +217,10 @@ export default function LegalPage({ doc }: LegalPageProps) {
               <section>
                 <h2>1. Subscription Cancellations</h2>
                 <p>
-                  You may cancel your monthly subscription (Learner, Scholar, or
-                  Master) at any time prior to your next renewal date. Upon
-                  cancellation, you will not be billed for the following cycle,
-                  and you will retain access to your remaining credits and saved
-                  workspaces until the end of your current paid 30-day period.
+                  Paid plans do not renew automatically. To request cancellation of an
+                  active plan, contact billing@cosmium.site. Upon
+                  cancellation, you will retain access to your saved workspaces
+                  and any remaining credits.
                 </p>
               </section>
 
@@ -248,7 +247,7 @@ export default function LegalPage({ doc }: LegalPageProps) {
                     <strong>Partially Used Plans:</strong> Once AI credits from
                     a billing cycle have been used to generate tutorials or
                     mentor responses, that cycle is non-refundable, though you
-                    may cancel future renewals immediately.
+                    no automatic renewal is scheduled.
                   </li>
                 </ul>
               </section>

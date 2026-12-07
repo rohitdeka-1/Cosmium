@@ -1,14 +1,23 @@
 import { useEffect, useState } from "react";
-import { api, type SubscriptionPlan } from "../api";
+import { load } from "@cashfreepayments/cashfree-js";
+import { api, type PlanTier, type SubscriptionPlan } from "../api";
 import { getError } from "./Shared";
 import { ArrowRight, BookOpen, Check, CircleHelp, Code2, MessageCircle, Sparkles } from "lucide-react";
 
-type Props = { goHome: () => Promise<void> };
+type Props = {
+  goHome: () => Promise<void>;
+  token?: string;
+  currentPlan?: PlanTier;
+  onPaymentSuccess?: () => Promise<void>;
+};
 
-export default function PricingPage({ goHome }: Props) {
+export default function PricingPage({ goHome, token, currentPlan, onPaymentSuccess }: Props) {
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [paymentMessage, setPaymentMessage] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+  const [payingTier, setPayingTier] = useState<PlanTier | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
@@ -27,6 +36,60 @@ export default function PricingPage({ goHome }: Props) {
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [attempt]);
+  async function startCheckout(plan: SubscriptionPlan) {
+    if (!token) {
+      sessionStorage.setItem("cosmium-open-pricing", "true");
+      window.location.assign("/workspace?mode=register");
+      return;
+    }
+    setPaymentError("");
+    setPaymentMessage("");
+    setPayingTier(plan.tier);
+    try {
+      const order = await api<{
+        orderId: string;
+        paymentSessionId: string;
+        mode: "sandbox" | "production";
+      }>("/payments/create-order", token, "POST", { planTier: plan.tier });
+
+      const cashfree = await load({ mode: order.mode });
+      if (!cashfree) {
+        throw new Error("Unable to load Cashfree checkout.");
+      }
+      if (order.mode === "sandbox") {
+        setPaymentMessage("Test checkout: no real payment will be collected.");
+      }
+
+      const result = await cashfree.checkout({
+        paymentSessionId: order.paymentSessionId,
+        redirectTarget: "_modal",
+      });
+
+      if (result?.error) {
+        throw new Error(result.error.message || "Payment was cancelled or failed.");
+      }
+
+      const verification = await api<{
+        status: string;
+        planTier: PlanTier;
+        creditsAdded?: number;
+      }>("/payments/verify", token, "POST", { orderId: order.orderId });
+
+      if (verification.status === "PAID") {
+        await onPaymentSuccess?.();
+        setPaymentMessage(
+          `Payment verified! Your ${plan.name} plan is active and ${(verification.creditsAdded ?? 0).toLocaleString("en-IN")} credits were added.`,
+        );
+      } else {
+        setPaymentError(`Payment status: ${verification.status}. If money was deducted, contact support with order ${order.orderId} before paying again.`);
+      }
+    } catch (err) {
+      setPaymentError(getError(err));
+    } finally {
+      setPayingTier(null);
+    }
+  }
+
   return (
     <div className="pricing-page content-width">
       <header className="pricing-hero">
@@ -35,8 +98,11 @@ export default function PricingPage({ goHome }: Props) {
           <h1>Make room for <span>your next idea.</span></h1>
           <p>Explore the plans and choose the space to keep learning.</p>
         </div>
-        <div className="pricing-preview"><span className="pricing-preview-dot" /> PRICING PREVIEW <span>Subscriptions coming soon</span></div>
+        <div className="pricing-preview"><span className="pricing-preview-dot" /> SECURE CHECKOUT <span>Powered by Cashfree</span></div>
       </header>
+
+      {paymentMessage && <p className="pricing-plan-state" role="status">{paymentMessage}</p>}
+      {paymentError && <p className="pricing-plan-state" role="alert">{paymentError}</p>}
 
       {loading && <p className="pricing-plan-state" role="status">Loading plans…</p>}
       {error && <div className="pricing-plan-state" role="alert">Couldn’t load plans: {error} <button onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
@@ -53,7 +119,20 @@ export default function PricingPage({ goHome }: Props) {
             {plan.tier === "FREE" ? (
               <button className="pricing-plan-button pricing-plan-button-free" onClick={() => void goHome()}>Explore your workspace <ArrowRight size={15} /></button>
             ) : (
-              <button className={`pricing-plan-button${plan.isFeatured ? " pricing-plan-button-featured" : ""}`} disabled>Coming soon</button>
+              <button
+                className={`pricing-plan-button${plan.isFeatured ? " pricing-plan-button-featured" : ""}`}
+                disabled={payingTier !== null}
+                onClick={() => void startCheckout(plan)}
+              >
+                {payingTier === plan.tier
+                  ? "Opening checkout…"
+                  : currentPlan === plan.tier
+                    ? `Buy ${plan.name} again`
+                    : token
+                      ? `Upgrade to ${plan.name}`
+                      : `Get ${plan.name}`}
+                <ArrowRight size={15} />
+              </button>
             )}
             <div className="pricing-card-divider" />
             <div className="pricing-includes">WHAT’S INCLUDED</div>
@@ -75,7 +154,7 @@ export default function PricingPage({ goHome }: Props) {
           <div className="pricing-credit-row"><span className="pricing-credit-icon"><MessageCircle size={17} /></span><div><strong>Ask your mentor</strong><p>Get help with your code, one question at a time.</p></div><b>10 <small>credits</small></b></div>
           <div className="pricing-credit-row"><span className="pricing-credit-icon"><Code2 size={17} /></span><div><strong>Keep practicing</strong><p>Edit code and revisit saved tutorials whenever you like.</p></div><b>0 <small>credits</small></b></div>
         </div>
-        <div className="pricing-credit-foot"><CircleHelp size={15} /> Paid subscriptions are not yet available.</div>
+        <div className="pricing-credit-foot"><CircleHelp size={15} /> One-time payments are processed by Cashfree in INR. Plans do not renew automatically.</div>
       </section>
       <footer className="pricing-footer"><span>MADE FOR LEARNING BY DOING</span><span>LEARN AT YOUR OWN PACE <span>✳</span></span></footer>
     </div>

@@ -1,7 +1,7 @@
 import prisma from "../../../config/database.ts";
 import envConfig from "../../../config/envConfig.ts";
 import { PlanTier } from "../../../generated/prisma/enums.ts";
-import { nextResetDate } from "../../credits/services/credits.service.ts";
+import { nextResetDate, PLAN_ALLOWANCES } from "../../credits/services/credits.service.ts";
 import { getPlanAllowance } from "../../credits/services/plans.service.ts";
 
 export const getAdminOverview = async () => {
@@ -62,6 +62,7 @@ export const listAdminUsers = async (search?: string) => {
 export const updateAdminUserPlan = async (userId: string, plan: PlanTier, resetCredits: boolean
 ) => {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
     const existing = await tx.user.findUnique({
       where: { id: userId },
       select: { id: true, creditsBalance: true },
@@ -112,6 +113,7 @@ export const updateAdminUserPlan = async (userId: string, plan: PlanTier, resetC
 export const adjustAdminUserCredits = async (userId: string, amount: number, reason: string
 ) => {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
     const existing = await tx.user.findUnique({
       where: { id: userId },
       select: { id: true, creditsBalance: true },
@@ -148,52 +150,36 @@ export const adjustAdminUserCredits = async (userId: string, amount: number, rea
   });
 };
 
-export const rechargeAdminUserCredits = async (userId: string, amount?: number
-) => {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { id: true, plan: true, creditsBalance: true },
-  });
-  if (!user) {
-    throw new Error("User not found");
-  }
+export const rechargeAdminUserCredits = async (userId: string, amount?: number) => {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: { id: true, plan: true, creditsBalance: true },
+    });
+    if (!user) throw new Error("User not found");
 
-  const targetAllowance = await getPlanAllowance(user.plan);
-  const newBalance =
-    amount !== undefined
+    const plan = await tx.subscriptionPlan.findUnique({ where: { tier: user.plan }, select: { creditsAllowance: true } });
+    const targetAllowance = plan?.creditsAllowance ?? PLAN_ALLOWANCES[user.plan];
+    const newBalance = amount !== undefined
       ? user.creditsBalance + amount
       : Math.max(user.creditsBalance, targetAllowance);
-  const delta = newBalance - user.creditsBalance;
-
-  return prisma.$transaction(async (tx) => {
     const updated = await tx.user.update({
       where: { id: userId },
       data: {
         creditsBalance: newBalance,
         ...(user.plan !== PlanTier.FREE && { creditsResetAt: nextResetDate() }),
       },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        plan: true,
-        creditsBalance: true,
-        creditsResetAt: true,
-      },
+      select: { id: true, name: true, email: true, plan: true, creditsBalance: true, creditsResetAt: true },
     });
-
     await tx.creditTransaction.create({
       data: {
         userId,
-        amount: delta,
+        amount: newBalance - user.creditsBalance,
         balanceAfter: newBalance,
-        reason:
-          amount !== undefined
-            ? "ADMIN_RECHARGE_TOPUP"
-            : "ADMIN_RECHARGE_REFILL",
+        reason: amount !== undefined ? "ADMIN_RECHARGE_TOPUP" : "ADMIN_RECHARGE_REFILL",
       },
     });
-
     return updated;
   });
 };

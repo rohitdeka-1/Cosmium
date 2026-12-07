@@ -18,3 +18,4 @@ function limiter(limit: number) {
 export const authLimiter = limiter(20);
 export const aiLimiter = limiter(30);
 export const executionLimiter = limiter(60);
+export const paymentLimiter = limiter(30);

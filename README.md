@@ -68,6 +68,21 @@ If `REDIS_URL` is omitted, AI jobs run directly without the queue.
 Check the service with `docker compose exec redis redis-cli ping` and inspect its
 logs with `docker compose logs redis`.
 
+### Cashfree checkout
+
+Paid plan buttons open Cashfree Checkout. Configure `CASHFREE_APP_ID`,
+`CASHFREE_SECRET_KEY`, and `CASHFREE_ENV` in `server/.env` for local use (or
+in the production Compose environment). Sandbox credentials and
+`CASHFREE_ENV=sandbox` only process test payments. Real purchases require an
+activated Cashfree merchant account, production credentials and
+`CASHFREE_ENV=production`; never expose the secret to the client.
+
+Apply the payment database migration before enabling checkout. Configure the
+public webhook URL `/api/v1/payments/webhook` in the Cashfree dashboard and use
+an HTTPS frontend origin in `CORS_ORIGIN`. Verify the full checkout and signed
+webhook flow in the sandbox before switching to production. Plans are one-time
+purchases and do not renew automatically.
+
 ### PostgreSQL browser UI
 
 Adminer runs with the Docker stack at `http://localhost:8081`. Sign in with:

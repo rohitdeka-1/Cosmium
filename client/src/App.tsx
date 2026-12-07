@@ -77,6 +77,7 @@ export default function App() {
     goHome,
     goPricing,
     goAdmin,
+    refreshSessionUser,
     updateProfile,
     nextStep,
     step,
@@ -169,7 +170,14 @@ export default function App() {
             deleteProject={deleteProject}
           />
         )}
-        {view === "pricing" && <PricingPage goHome={goHome} />}
+        {view === "pricing" && (
+          <PricingPage
+            goHome={goHome}
+            token={token}
+            currentPlan={session.user.plan}
+            onPaymentSuccess={refreshSessionUser}
+          />
+        )}
         {view === "clarify" && project && (
           <ClarifyPage
             project={project}

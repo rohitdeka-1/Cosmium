@@ -23,7 +23,9 @@ export function useAppController() {
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState<Project | null>(null);
-  const [view, setView] = useState<View>("home");
+  const [view, setView] = useState<View>(() =>
+    sessionStorage.getItem("cosmium-open-pricing") === "true" ? "pricing" : "home",
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [topic, setTopic] = useState("");
@@ -41,6 +43,9 @@ export function useAppController() {
   const [hintOpen, setHintOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const token = session?.token || "";
+  useEffect(() => {
+    if (session && view === "pricing") sessionStorage.removeItem("cosmium-open-pricing");
+  }, [session, view]);
   const {
     files,
     setFiles,
@@ -174,27 +179,62 @@ export function useAppController() {
     sessionRef.current = result;
     localStorage.setItem("cosmium-session", JSON.stringify(result));
     setSession(result);
+    if (sessionStorage.getItem("cosmium-open-pricing") === "true") {
+      setView("pricing");
+      sessionStorage.removeItem("cosmium-open-pricing");
+    }
     if (redirectAdmin && result.user.role === "ADMIN") window.location.assign("/admin");
   }, [loadFiles]);
+
+  const refreshSessionUser = useCallback(async () => {
+    const current = sessionRef.current;
+    if (!current?.token) return;
+    const freshUser = await api<User>("/auth/me", current.token);
+    const updated = { ...current, user: freshUser };
+    sessionRef.current = updated;
+    localStorage.setItem("cosmium-session", JSON.stringify(updated));
+    setSession(updated);
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const verifyToken = params.get("verifyToken");
-    if (!verifyToken) return;
-    params.delete("verifyToken");
-    const nextSearch = params.toString();
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`,
-    );
-    setError("");
-    setLoading(true);
-    void api<Session>("/auth/verify-email", undefined, "POST", { token: verifyToken })
-      .then((result) => completeAuthSession(result))
-      .catch((e) => setError(getError(e)))
-      .finally(() => setLoading(false));
-  }, [completeAuthSession]);
+    const paymentOrderId = params.get("paymentOrderId");
+    if (!verifyToken && !paymentOrderId) return;
+
+    if (verifyToken) {
+      params.delete("verifyToken");
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`,
+      );
+      setError("");
+      setLoading(true);
+      void api<Session>("/auth/verify-email", undefined, "POST", { token: verifyToken })
+        .then((result) => completeAuthSession(result))
+        .catch((e) => setError(getError(e)))
+        .finally(() => setLoading(false));
+      return;
+    }
+
+    if (paymentOrderId && sessionRef.current?.token) {
+      params.delete("paymentOrderId");
+      const nextSearch = params.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`,
+      );
+      setError("");
+      void api<{ status: string }>("/payments/verify", sessionRef.current.token, "POST", {
+        orderId: paymentOrderId,
+      })
+        .then(() => refreshSessionUser())
+        .catch((e) => setError(getError(e)));
+    }
+  }, [completeAuthSession, refreshSessionUser]);
 
   async function auth(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -478,6 +518,7 @@ export function useAppController() {
     goHome,
     goPricing,
     goAdmin,
+    refreshSessionUser,
     updateProfile,
     nextStep,
     step,

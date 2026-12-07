@@ -35,6 +35,13 @@ enum PlanTier {
   MASTER
 }
 
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
 model User {
   id                 String              @id @default(uuid())
   name               String
@@ -52,6 +59,7 @@ model User {
   banReason          String?
   projects           Project[]
   creditTransactions CreditTransaction[]
+  paymentOrders      PaymentOrder[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
@@ -71,6 +79,26 @@ model CreditTransaction {
 
   @@index([userId, createdAt])
   @@map("credit_transactions")
+}
+
+model PaymentOrder {
+  id               String        @id @default(uuid())
+  orderId          String        @unique
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planTier         PlanTier
+  amountInr        Int
+  creditsAmount    Int
+  paymentSessionId String?
+  cfOrderId        String?
+  cfPaymentId      String?
+  status           PaymentStatus @default(PENDING)
+  creditedAt       DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+  @@map("payment_orders")
 }
 
 model SubscriptionPlan {

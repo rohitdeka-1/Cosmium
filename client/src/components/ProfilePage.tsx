@@ -163,8 +163,8 @@ export default function ProfilePage({ user, token, initialSection = "account", u
                     {activePlan === "FREE"
                       ? "One-time starter allowance"
                       : usage?.creditsResetAt
-                        ? `Resets on ${new Date(usage.creditsResetAt).toLocaleDateString()}`
-                        : "Monthly credit allowance"}
+                        ? `Plan ends on ${new Date(usage.creditsResetAt).toLocaleDateString()}`
+                        : "Paid plan"}
                   </span>
                 </div>
               </div>

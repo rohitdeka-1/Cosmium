@@ -15,52 +15,11 @@ export const PLAN_ALLOWANCES: Record<PlanTier, number> = {
 export const nextResetDate = (): Date =>
   new Date(Date.now() + BILLING_CYCLE_MS);
 
-/**
- * Automatically refills credits for paid plans once their 30-day cycle has elapsed.
- */
-export const refreshMonthlyCreditsIfDue = async (userId: string
-): Promise<void> => {
-  await prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUnique({
-      where: { id: userId },
-      select: {
-        plan: true,
-        creditsBalance: true,
-        creditsResetAt: true,
-      },
-    });
-
-    if (!user || user.plan === PlanTier.FREE || !user.creditsResetAt) {
-      return;
-    }
-
-    if (new Date() < user.creditsResetAt) {
-      return;
-    }
-
-    const planRow = await tx.subscriptionPlan.findUnique({
-      where: { tier: user.plan },
-      select: { creditsAllowance: true },
-    });
-    const allowance = planRow?.creditsAllowance ?? PLAN_ALLOWANCES[user.plan];
-    const nextReset = nextResetDate();
-
-    await tx.user.update({
-      where: { id: userId },
-      data: {
-        creditsBalance: allowance,
-        creditsResetAt: nextReset,
-      },
-    });
-
-    await tx.creditTransaction.create({
-      data: {
-        userId,
-        amount: allowance - user.creditsBalance,
-        balanceAfter: allowance,
-        reason: `MONTHLY_CREDIT_RESET_${user.plan}`,
-      },
-    });
+/** Expire a paid plan without issuing credits when its paid period ends. */
+export const refreshMonthlyCreditsIfDue = async (userId: string): Promise<void> => {
+  await prisma.user.updateMany({
+    where: { id: userId, plan: { not: PlanTier.FREE }, creditsResetAt: { lte: new Date() } },
+    data: { plan: PlanTier.FREE, creditsResetAt: null },
   });
 };
 
@@ -100,38 +59,26 @@ export const assertHasCredits = async (userId: string, minRequired = 1
 export const deductDynamicCredits = async (userId: string, calculatedAmount: number, reason: string, projectId?: string
 ): Promise<number> => {
   return prisma.$transaction(async (tx) => {
-    const user = await tx.user.findUniqueOrThrow({
-      where: { id: userId },
-      select: { creditsBalance: true },
-    });
+    while (true) {
+      const user = await tx.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { creditsBalance: true },
+      });
+      const deducted = Math.min(user.creditsBalance, Math.max(1, calculatedAmount));
+      if (deducted <= 0) return user.creditsBalance;
 
-    const deducted = Math.min(
-      user.creditsBalance,
-      Math.max(1, calculatedAmount),
-    );
-    if (deducted === 0) {
-      return 0;
+      const updated = await tx.user.updateMany({
+        where: { id: userId, creditsBalance: user.creditsBalance },
+        data: { creditsBalance: { decrement: deducted } },
+      });
+      if (!updated.count) continue;
+
+      const balanceAfter = user.creditsBalance - deducted;
+      await tx.creditTransaction.create({
+        data: { userId, projectId: projectId ?? null, amount: -deducted, balanceAfter, reason },
+      });
+      return balanceAfter;
     }
-
-    const updated = await tx.user.update({
-      where: { id: userId },
-      data: {
-        creditsBalance: { decrement: deducted },
-      },
-      select: { creditsBalance: true },
-    });
-
-    await tx.creditTransaction.create({
-      data: {
-        userId,
-        projectId: projectId ?? null,
-        amount: -deducted,
-        balanceAfter: updated.creditsBalance,
-        reason,
-      },
-    });
-
-    return updated.creditsBalance;
   });
 };
 
