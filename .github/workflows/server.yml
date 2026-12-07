@@ -1,0 +1,28 @@
+name: Deploy Server to Azure VM
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - "compose.prod.yaml"
+      - "Caddyfile"
+      - ".github/workflows/server.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.AZURE_VM_HOST }}
+          username: ${{ secrets.AZURE_VM_USER }}
+          key: ${{ secrets.AZURE_VM_SSH_KEY }}
+          script: |
+            set -e
+            cd ~/cosmium
+            git pull origin main
+            sudo docker compose -f compose.prod.yaml up -d --build api
+            sudo docker image prune -f
