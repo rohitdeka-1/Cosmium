@@ -13,11 +13,11 @@ const allowedOrigins = envConfig.CORS_ORIGIN.split(",").map((o) => o.trim());
 
 app.use(helmet());
 app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: true,
-    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-  })
+    cors({
+        origin: allowedOrigins,
+        credentials: true,
+        allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+    })
 );
 app.use(cookieParser());
 app.use(express.json());
@@ -27,7 +27,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/", (req: Request, res: Response) => {
     res.json({
         status: "Server is Running Ok",
-        message: "Welcome to Cosmium"
+        message: "Welcome to Cosmium Production Server"
     })
 })
 
