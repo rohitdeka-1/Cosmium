@@ -22,8 +22,20 @@ test("payment verification and credit accounting", { skip: !databaseName }, asyn
   const orderId = `test_${user.id.replaceAll("-", "")}`;
 
   try {
+    const billing = { customerName: "Payment Test", customerPhone: "9876543210", billingAddress: "123 Example Street, India" };
+    let sentCustomer: Record<string, string> | undefined;
+    globalThis.fetch = async (_url, options) => {
+      sentCustomer = JSON.parse(String(options?.body)).customer_details;
+      return Response.json({ payment_session_id: "test-session", cf_order_id: "test-cf-order" });
+    };
+    const created = await createCashfreeOrder(user.id, "LEARNER", billing);
+    assert.equal(sentCustomer?.customer_phone, billing.customerPhone);
+    assert.equal(sentCustomer?.customer_name, billing.customerName);
+    const saved = await prisma.paymentOrder.findUniqueOrThrow({ where: { orderId: created.orderId } });
+    assert.equal(saved.billingAddress, billing.billingAddress);
+    assert.equal(saved.customerPhone, billing.customerPhone);
     globalThis.fetch = async () => Response.json({ message: "Authentication Failed" }, { status: 401 });
-    await assert.rejects(createCashfreeOrder(user.id, "LEARNER"), /payment provider could not authenticate/i);
+    await assert.rejects(createCashfreeOrder(user.id, "LEARNER", billing), /payment provider could not authenticate/i);
     await prisma.paymentOrder.create({ data: { orderId, userId: user.id, planTier: "LEARNER", amountInr: 149, creditsAmount: 500 } });
     const webhook = (type: string, paymentStatus: string) => {
       const raw = JSON.stringify({ type, data: { order: { order_id: orderId }, payment: { payment_status: paymentStatus, cf_payment_id: "attempt-1" } } });

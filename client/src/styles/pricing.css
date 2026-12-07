@@ -53,3 +53,15 @@
 @media (max-width: 800px) { .pricing-page { padding: 35px 20px; } .pricing-hero { align-items: start; flex-direction: column; } }
 @media (max-width: 520px) { .pricing-page { padding: 32px 16px; } .pricing-plans { grid-template-columns: 1fr; } .pricing-credits { padding: 20px 16px; } .pricing-credit-row { gap: 9px; } .pricing-footer { flex-direction: column; } }
 .pricing-plan-state { margin: 24px 0; color: #b8b9c7; font-size: 13px; }.pricing-plan-state button { margin-left: 8px; color: #c7b5ff; background: transparent; text-decoration: underline; }
+.billing-dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100% - 32px); margin: auto; padding: 28px; border: 1px solid #494252; border-radius: 14px; background: #171923; color: #f1eff8; }
+.billing-dialog::backdrop { background: #080910c9; }
+.billing-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.billing-heading h2 { margin-top: 8px; font-size: 24px; }
+.billing-close { border: 0; background: transparent; color: #b9b4c6; font-size: 26px; cursor: pointer; }
+.billing-dialog form > p { margin: 12px 0 22px; color: #a8a8b7; font-size: 13px; line-height: 1.6; }
+.billing-dialog label { display: grid; gap: 7px; margin-top: 15px; color: #dedbe8; font-size: 13px; font-weight: 600; }
+.billing-dialog input, .billing-dialog textarea { width: 100%; padding: 12px; border: 1px solid #45414f; border-radius: 7px; background: #10121a; color: #f1eff8; font: inherit; resize: vertical; }
+.billing-dialog input:focus, .billing-dialog textarea:focus { outline: 2px solid #ac97f2; outline-offset: 1px; }
+.billing-dialog form > .billing-error { margin: 14px 0 0; color: #f0a7a7; }
+.billing-submit { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 7px; background: #b7a4ff; color: #171321; font-weight: 700; cursor: pointer; }
+.billing-submit:disabled, .billing-close:disabled { opacity: .6; cursor: wait; }

@@ -4,6 +4,8 @@ import envConfig from "../../../config/envConfig.ts";
 import { PaymentStatus, PlanTier } from "../../../generated/prisma/enums.ts";
 import { nextResetDate } from "../../credits/services/credits.service.ts";
 import { ensureDefaultPlans } from "../../credits/services/plans.service.ts";
+import type { z } from "zod";
+import type { createOrderSchema } from "../schemas/payments.schema.ts";
 
 export class PaymentError extends Error {
   status: number;
@@ -72,7 +74,7 @@ const fetchCashfreeOrder = async (
 export const createCashfreeOrder = async (
   userId: string,
   planTier: PlanTier,
-  customerPhone?: string
+  billing: Omit<z.infer<typeof createOrderSchema>, "planTier">
 ) => {
   if (!isCashfreeConfigured()) {
     throw new PaymentError("Payment gateway is not configured yet.", 503);
@@ -83,7 +85,7 @@ export const createCashfreeOrder = async (
   const [user, plan] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, name: true, email: true, isBanned: true },
+      select: { id: true, email: true, isBanned: true },
     }),
     prisma.subscriptionPlan.findUnique({
       where: { tier: planTier },
@@ -110,6 +112,8 @@ export const createCashfreeOrder = async (
     data: {
       orderId, userId: user.id, planTier: plan.tier,
       amountInr: plan.priceInr, creditsAmount: plan.creditsAllowance,
+      customerName: billing.customerName, customerPhone: billing.customerPhone,
+      billingAddress: billing.billingAddress,
       status: PaymentStatus.PENDING,
     },
   });
@@ -124,9 +128,9 @@ export const createCashfreeOrder = async (
       order_currency: "INR",
       customer_details: {
         customer_id: user.id,
-        customer_name: user.name.slice(0, 100),
+        customer_name: billing.customerName,
         customer_email: user.email,
-        customer_phone: customerPhone || "9999999999",
+        customer_phone: billing.customerPhone,
       },
       order_meta: {
         return_url: returnUrl,

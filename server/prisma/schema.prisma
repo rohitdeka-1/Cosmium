@@ -89,6 +89,9 @@ model PaymentOrder {
   planTier         PlanTier
   amountInr        Int
   creditsAmount    Int
+  customerName     String?
+  customerPhone    String?
+  billingAddress   String?
   paymentSessionId String?
   cfOrderId        String?
   cfPaymentId      String?

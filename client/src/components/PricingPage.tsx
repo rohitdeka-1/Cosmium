@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { load } from "@cashfreepayments/cashfree-js";
 import { api, type PlanTier, type SubscriptionPlan } from "../api";
 import { getError } from "./Shared";
@@ -18,7 +18,15 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
   const [paymentMessage, setPaymentMessage] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [payingTier, setPayingTier] = useState<PlanTier | null>(null);
+  const [selectedPlan, setSelectedPlan] = useState<SubscriptionPlan | null>(null);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [billingAddress, setBillingAddress] = useState("");
+  const billingDialog = useRef<HTMLDialogElement>(null);
   const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (selectedPlan && !billingDialog.current?.open) billingDialog.current?.showModal();
+  }, [selectedPlan]);
   useEffect(() => {
     let active = true;
     setLoading(true); setError("");
@@ -36,7 +44,7 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [attempt]);
-  async function startCheckout(plan: SubscriptionPlan) {
+  function choosePlan(plan: SubscriptionPlan) {
     if (!token) {
       sessionStorage.setItem("cosmium-open-pricing", "true");
       window.location.assign("/workspace?mode=register");
@@ -44,18 +52,35 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
     }
     setPaymentError("");
     setPaymentMessage("");
+    setSelectedPlan(plan);
+  }
+  async function startCheckout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const plan = selectedPlan;
+    if (!plan || !token || payingTier) return;
+    if (customerName.trim().length < 2 || billingAddress.trim().length < 10) {
+      setPaymentError("Please enter your full name and billing address.");
+      return;
+    }
+    setPaymentError("");
     setPayingTier(plan.tier);
     try {
       const order = await api<{
         orderId: string;
         paymentSessionId: string;
         mode: "sandbox" | "production";
-      }>("/payments/create-order", token, "POST", { planTier: plan.tier });
+      }>("/payments/create-order", token, "POST", {
+        planTier: plan.tier,
+        customerName: customerName.trim(),
+        customerPhone: customerPhone.trim(),
+        billingAddress: billingAddress.trim(),
+      });
 
       const cashfree = await load({ mode: order.mode });
       if (!cashfree) {
         throw new Error("Unable to load Cashfree checkout.");
       }
+      billingDialog.current?.close();
       if (order.mode === "sandbox") {
         setPaymentMessage("Test checkout: no real payment will be collected.");
       }
@@ -133,7 +158,7 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
               <button
                 className={`pricing-plan-button${plan.isFeatured ? " pricing-plan-button-featured" : ""}`}
                 disabled={payingTier !== null}
-                onClick={() => void startCheckout(plan)}
+                onClick={() => choosePlan(plan)}
               >
                 {payingTier === plan.tier
                   ? "Opening checkout…"
@@ -154,6 +179,21 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
           </article>
         ))}
       </div>
+
+      <dialog className="billing-dialog" ref={billingDialog} aria-labelledby="billing-title" onClose={() => setSelectedPlan(null)} onCancel={(event) => { if (payingTier) event.preventDefault(); }}>
+        <form onSubmit={(event) => void startCheckout(event)}>
+          <div className="billing-heading">
+            <div><span className="pricing-section-label">BEFORE CHECKOUT</span><h2 id="billing-title">Billing details</h2></div>
+            <button type="button" className="billing-close" aria-label="Close billing details" disabled={payingTier !== null} onClick={() => billingDialog.current?.close()}>×</button>
+          </div>
+          <p>Enter your details for the {selectedPlan?.name} plan. Your name and phone number will be shared with Cashfree for checkout.</p>
+          <label>Full name<input autoComplete="name" required minLength={2} maxLength={100} value={customerName} onChange={(event) => setCustomerName(event.target.value)} /></label>
+          <label>Indian mobile number<input type="tel" autoComplete="tel-national" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number" required maxLength={10} placeholder="10-digit mobile number" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} /></label>
+          <label>Billing address<textarea autoComplete="street-address" required minLength={10} maxLength={500} rows={3} placeholder="Street, city, state and PIN code" value={billingAddress} onChange={(event) => setBillingAddress(event.target.value)} /></label>
+          {paymentError && <p className="billing-error" role="alert">{paymentError}</p>}
+          <button className="billing-submit" type="submit" disabled={payingTier !== null}>{payingTier ? "Opening checkout…" : `Continue to pay ₹${selectedPlan?.priceInr.toLocaleString("en-IN") ?? ""}`}</button>
+        </form>
+      </dialog>
 
       <section className="pricing-credits">
         <div className="pricing-credits-heading">

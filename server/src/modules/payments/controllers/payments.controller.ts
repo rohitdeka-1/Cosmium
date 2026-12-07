@@ -34,7 +34,11 @@ export const createOrder = async (
     const data = await createCashfreeOrder(
       req.user!.userId,
       parsed.data.planTier as PlanTier,
-      parsed.data.customerPhone
+      {
+        customerName: parsed.data.customerName,
+        customerPhone: parsed.data.customerPhone,
+        billingAddress: parsed.data.billingAddress,
+      }
     );
     res.status(201).json({ success: true, data });
   } catch (err) {
