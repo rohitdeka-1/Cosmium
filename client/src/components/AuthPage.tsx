@@ -1,4 +1,4 @@
-import type { Dispatch, FormEvent, SetStateAction } from "react";
+import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { ArrowRight, Code2, MessageCircle } from "lucide-react";
 import { Logo, Spinner } from "./Shared";
 import TypewriterWord from "./TypewriterWord";
@@ -9,6 +9,9 @@ type Props = {
   error: string;
   loading: boolean;
   auth: (e: FormEvent<HTMLFormElement>) => void;
+  pendingVerificationEmail: string | null;
+  cancelVerification: () => void;
+  resendVerification: () => Promise<void>;
 };
 
 export default function AuthPage({
@@ -18,7 +21,11 @@ export default function AuthPage({
   error,
   loading,
   auth,
+  pendingVerificationEmail,
+  cancelVerification,
+  resendVerification,
 }: Props) {
+  const [resentNote, setResentNote] = useState("");
   return (
     <div className="auth-shell">
       <div className="auth-main">
@@ -43,87 +50,132 @@ export default function AuthPage({
             <div className="auth-card-head">
               <div>
                 <h2>
-                  {authMode === "register"
-                    ? "Create your account"
-                    : "Welcome back"}
+                  {pendingVerificationEmail
+                    ? "Check your email"
+                    : authMode === "register"
+                      ? "Create your account"
+                      : "Welcome back"}
                 </h2>
                 <p>
-                  {authMode === "register"
-                    ? "Start your learning journey."
-                    : "Sign in to continue learning."}
+                  {pendingVerificationEmail
+                    ? `We sent a 6-digit code to ${pendingVerificationEmail}.`
+                    : authMode === "register"
+                      ? "Start your learning journey."
+                      : "Sign in to continue learning."}
                 </p>
               </div>
               <span className="auth-spark" aria-hidden="true">
                 <Code2 size={20} />
               </span>
             </div>
-            <form onSubmit={auth} className="auth-form">
-              {authMode === "register" && (
-                <label>
-                  Name
-                  <input
-                    required
-                    name="name"
-                    minLength={2}
-                    placeholder="Your name"
-                    autoComplete="name"
-                  />
-                </label>
-              )}
-              <label>
-                Email address
-                <input
-                  required
-                  name="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                />
-              </label>
-              <label>
-                Password
-                <input
-                  required
-                  name="password"
-                  type="password"
-                  minLength={6}
-                  placeholder="At least 6 characters"
-                  autoComplete={
-                    authMode === "register"
-                      ? "new-password"
-                      : "current-password"
-                  }
-                />
-              </label>
-              {error && (
-                <div className="error-box" role="alert">
-                  {error}
-                </div>
-              )}
-              <button className="primary auth-submit" disabled={loading}>
-                {loading ? (
-                  <Spinner />
-                ) : authMode === "register" ? (
-                  "Create your account"
-                ) : (
-                  "Sign in"
-                )}{" "}
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </form>
-            <p className="auth-switch text-center">
-              {authMode === "register"
-                ? "Already have an account?"
-                : "New to Cosmium?"}{" "}
-              <button
-                onClick={() => {
-                  setAuthMode(authMode === "register" ? "login" : "register");
-                  setError("");
-                }}
-              >
-                {authMode === "register" ? "Sign in" : "Create an account"}
-              </button>
-            </p>
+            {pendingVerificationEmail ? (
+              <div className="auth-form">
+                <p className="settings-hint" style={{ marginTop: 0 }}>
+                  Click the verification link in your inbox (valid for 15 minutes) to activate your account and open your workspace.
+                </p>
+                {resentNote && <p className="settings-feedback" role="status">{resentNote}</p>}
+                {error && (
+                  <div className="error-box" role="alert">
+                    {error}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="primary auth-submit"
+                  disabled={loading}
+                  onClick={() => {
+                    setResentNote("");
+                    void resendVerification().then(() => setResentNote("A fresh verification link was sent to your inbox."));
+                  }}
+                >
+                  {loading ? <Spinner /> : "Resend verification link"}{" "}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </button>
+                <p className="auth-switch text-center">
+                  Wrong email?{" "}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResentNote("");
+                      setError("");
+                      cancelVerification();
+                    }}
+                  >
+                    Change email
+                  </button>
+                </p>
+              </div>
+            ) : (
+              <>
+                <form onSubmit={auth} className="auth-form">
+                  {authMode === "register" && (
+                    <label>
+                      Name
+                      <input
+                        required
+                        name="name"
+                        minLength={2}
+                        placeholder="Your name"
+                        autoComplete="name"
+                      />
+                    </label>
+                  )}
+                  <label>
+                    Email address
+                    <input
+                      required
+                      name="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                    />
+                  </label>
+                  <label>
+                    Password
+                    <input
+                      required
+                      name="password"
+                      type="password"
+                      minLength={6}
+                      placeholder="At least 6 characters"
+                      autoComplete={
+                        authMode === "register"
+                          ? "new-password"
+                          : "current-password"
+                      }
+                    />
+                  </label>
+                  {error && (
+                    <div className="error-box" role="alert">
+                      {error}
+                    </div>
+                  )}
+                  <button className="primary auth-submit" disabled={loading}>
+                    {loading ? (
+                      <Spinner />
+                    ) : authMode === "register" ? (
+                      "Create your account"
+                    ) : (
+                      "Sign in"
+                    )}{" "}
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </form>
+                <p className="auth-switch text-center">
+                  {authMode === "register"
+                    ? "Already have an account?"
+                    : "New to Cosmium?"}{" "}
+                  <button
+                    onClick={() => {
+                      setAuthMode(authMode === "register" ? "login" : "register");
+                      setError("");
+                    }}
+                  >
+                    {authMode === "register" ? "Sign in" : "Create an account"}
+                  </button>
+                </p>
+              </>
+            )}
           </div>
         </div>
         <footer className="auth-footer">

@@ -5,6 +5,8 @@ import {
 } from "../../../middleware/auth.middleware.ts";
 import {
   adjustUserCredits,
+  banUser,
+  deleteUser,
   listPlans,
   listTransactions,
   listUsers,
@@ -23,6 +25,8 @@ adminRoutes.get("/overview", overview);
 adminRoutes.get("/queues", queueStats);
 adminRoutes.get("/users", listUsers);
 adminRoutes.patch("/users/:userId/plan", updateUserPlan);
+adminRoutes.patch("/users/:userId/ban", banUser);
+adminRoutes.delete("/users/:userId", deleteUser);
 adminRoutes.post("/users/:userId/credits", adjustUserCredits);
 adminRoutes.post("/users/:userId/recharge", rechargeUserCredits);
 adminRoutes.get("/transactions", listTransactions);

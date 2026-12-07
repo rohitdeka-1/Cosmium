@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verify your Cosmium account</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#0c1019;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e7e2fb;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#0c1019;padding:36px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#141822;border:1px solid #262b38;border-radius:16px;padding:32px;">
+            <tr>
+              <td style="padding-bottom:20px;">
+                <span style="font-size:20px;font-weight:700;letter-spacing:-0.02em;color:#ffffff;">
+                  cosmium<span style="color:#a78bfa;">.</span>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:22px;font-weight:700;color:#ffffff;padding-bottom:10px;">
+                Verify your email address
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:15px;line-height:1.6;color:#b7bccb;padding-bottom:26px;">
+                Hi {{name}},<br /><br />
+                Welcome to Cosmium! Click the button below to verify your email address and unlock your interactive coding workspace:
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding-bottom:26px;">
+                <a href="{{verifyUrl}}" target="_blank" rel="noopener noreferrer" style="display:inline-block;background-color:#a78bfa;color:#0c1019;text-decoration:none;font-size:15px;font-weight:700;padding:14px 28px;border-radius:10px;">
+                  Verify Email &amp; Start Learning
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:13px;line-height:1.6;color:#8c90a0;padding-bottom:16px;">
+                This link expires in <strong style="color:#e7e2fb;">{{expiresMinutes}} minutes</strong> and can only be used once. If you didn’t create an account, you can safely ignore this email.
+              </td>
+            </tr>
+            <tr>
+              <td style="font-size:12px;line-height:1.5;color:#6c7282;padding-bottom:20px;word-break:break-all;">
+                If the button doesn’t work, copy and paste this link into your browser:<br />
+                <a href="{{verifyUrl}}" style="color:#a78bfa;">{{verifyUrl}}</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="border-top:1px solid #242834;padding-top:16px;font-size:12px;color:#6c7282;">
+                © {{year}} Cosmium · Learn to code, by coding.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

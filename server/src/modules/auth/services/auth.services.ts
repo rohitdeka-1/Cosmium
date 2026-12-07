@@ -3,12 +3,30 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import {
   createUser,
+  findUserByCanonicalEmail,
   findUserByEmail,
   findUserId,
   findUserWithRefreshTokenById,
   revokeUserSession,
   updateUserRefreshToken,
 } from "../repositories/auth.respository.ts";
+import {
+  assertAllowedRegistrationEmail,
+  BlockedEmailError,
+  normalizeCanonicalEmail,
+} from "./email-guard.ts";
+import {
+  isEmailVerificationEnabled,
+  sendVerificationLinkEmail,
+} from "./mailer.service.ts";
+import {
+  buildVerificationUrl,
+  consumeVerificationToken,
+  createVerificationToken,
+  EmailVerificationError,
+  getPendingVerification,
+} from "./verification.service.ts";
+export { BlockedEmailError, EmailVerificationError };
 import type {
   AuthServiceResult,
   JWTUser,
@@ -21,9 +39,10 @@ import envConfig from "../../../config/envConfig.ts";
 import { getPlanAllowance } from "../../credits/services/plans.service.ts";
 import { PlanTier } from "../../../generated/prisma/enums.ts";
 
-export class UserAlreadyExistsError extends Error {}
-export class InvalidCredentialsError extends Error {}
-export class SessionExpiredError extends Error {}
+export class UserAlreadyExistsError extends Error { }
+export class InvalidCredentialsError extends Error { }
+export class SessionExpiredError extends Error { }
+export class AccountBannedError extends Error { }
 
 const hashToken = (token: string): string => {
   return createHash("sha256").update(token).digest("hex");
@@ -43,26 +62,68 @@ const signRefreshToken = (payload: JWTUser) => {
   );
 };
 
-export const registerUser = async (data: RegisterDTO
+export type RegisterResult =
+  | ({ requiresVerification: false } & AuthServiceResult)
+  | { requiresVerification: true; email: string };
+
+const issueAuthSession = async (
+  user: safeUser,
+  tokenVersion: number
 ): Promise<AuthServiceResult> => {
-  const existingUser = await findUserByEmail(data.email);
-  if (existingUser) {
-    throw new UserAlreadyExistsError("User already exists");
+  const payload: JWTUser = { userId: user.id, email: user.email, tokenVersion };
+  const token = signToken(payload);
+  const refreshToken = signRefreshToken(payload);
+  await updateUserRefreshToken(user.id, hashToken(refreshToken));
+  return { user, token, refreshToken };
+};
+
+export const registerUser = async (
+  data: RegisterDTO
+): Promise<RegisterResult> => {
+  await assertAllowedRegistrationEmail(data.email);
+  const canonicalEmail = normalizeCanonicalEmail(data.email);
+
+  const [existingUser, existingCanonical] = await Promise.all([
+    findUserByEmail(data.email),
+    findUserByCanonicalEmail(canonicalEmail),
+  ]);
+  if (existingUser?.isBanned || existingCanonical?.isBanned) {
+    throw new AccountBannedError("This account has been banned.");
+  }
+  if (existingUser || existingCanonical) {
+    throw new UserAlreadyExistsError("An account with this email already exists");
   }
 
   const SALT = 10;
   const passwordHash = await bcrypt.hash(data.password, SALT);
+
+  if (isEmailVerificationEnabled()) {
+    const token = await createVerificationToken({
+      name: data.name,
+      email: data.email,
+      canonicalEmail,
+      passwordHash,
+    });
+    const verifyUrl = buildVerificationUrl(token);
+    await sendVerificationLinkEmail({
+      to: data.email,
+      name: data.name,
+      verifyUrl,
+      expiresMinutes: 15,
+    });
+    return { requiresVerification: true, email: data.email };
+  }
 
   let user;
   try {
     user = await createUser({
       name: data.name,
       email: data.email,
+      canonicalEmail,
       passwordHash,
       creditsBalance: await getPlanAllowance(PlanTier.FREE),
     });
   } catch (err) {
-    // Another request may have registered the email after the initial lookup.
     if (
       typeof err === "object" &&
       err !== null &&
@@ -74,16 +135,58 @@ export const registerUser = async (data: RegisterDTO
     throw err;
   }
 
-  const payload: JWTUser = {
-    userId: user.id,
-    email: user.email,
-    tokenVersion: 0,
-  };
-  const token = signToken(payload);
-  const refreshToken = signRefreshToken(payload);
-  await updateUserRefreshToken(user.id, hashToken(refreshToken));
+  const session = await issueAuthSession(user, 0);
+  return { requiresVerification: false, ...session };
+};
 
-  return { user, token, refreshToken };
+export const verifyEmailToken = async (
+  token: string
+): Promise<AuthServiceResult> => {
+  const pending = await consumeVerificationToken(token);
+
+  const [existingUser, existingCanonical] = await Promise.all([
+    findUserByEmail(pending.email),
+    findUserByCanonicalEmail(pending.canonicalEmail),
+  ]);
+  if (existingUser?.isBanned || existingCanonical?.isBanned) {
+    throw new AccountBannedError("This account has been banned.");
+  }
+  if (existingUser || existingCanonical) {
+    throw new UserAlreadyExistsError("An account with this email already exists");
+  }
+
+  const user = await createUser({
+    name: pending.name,
+    email: pending.email,
+    canonicalEmail: pending.canonicalEmail,
+    passwordHash: pending.passwordHash,
+    creditsBalance: await getPlanAllowance(PlanTier.FREE),
+  });
+
+  return issueAuthSession(user, 0);
+};
+
+export const resendVerificationEmail = async (email: string): Promise<void> => {
+  const pending = await getPendingVerification(email);
+  if (!pending) {
+    throw new EmailVerificationError(
+      "No pending verification found for this email. Please sign up again."
+    );
+  }
+
+  const token = await createVerificationToken({
+    name: pending.name,
+    email: pending.email,
+    canonicalEmail: pending.canonicalEmail,
+    passwordHash: pending.passwordHash,
+  });
+  const verifyUrl = buildVerificationUrl(token);
+  await sendVerificationLinkEmail({
+    to: pending.email,
+    name: pending.name,
+    verifyUrl,
+    expiresMinutes: 15,
+  });
 };
 
 export const loginUser = async (data: LoginDTO): Promise<AuthServiceResult> => {
@@ -91,6 +194,14 @@ export const loginUser = async (data: LoginDTO): Promise<AuthServiceResult> => {
 
   if (!user) {
     throw new InvalidCredentialsError("Invalid email or password");
+  }
+
+  if (user.isBanned) {
+    throw new AccountBannedError(
+      user.banReason
+        ? `Your account has been banned: ${user.banReason}`
+        : "Your account has been banned."
+    );
   }
 
   const isMatch = await bcrypt.compare(data.password, user.passwordHash);
@@ -104,6 +215,9 @@ export const loginUser = async (data: LoginDTO): Promise<AuthServiceResult> => {
     refreshTokenHash: _rt,
     tokenVersion,
     creditsResetAt: _cra,
+    isBanned: _ib,
+    bannedAt: _ba,
+    banReason: _br,
     ...rest
   } = user;
 
@@ -130,6 +244,9 @@ export const refreshUserToken = async (refreshToken: string
   }
 
   const user = await findUserWithRefreshTokenById(decoded.userId);
+  if (user?.isBanned) {
+    throw new SessionExpiredError("Your account has been banned.");
+  }
   if (
     !user ||
     !user.refreshTokenHash ||

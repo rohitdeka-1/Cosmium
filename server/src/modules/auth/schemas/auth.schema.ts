@@ -28,3 +28,11 @@ export type RefreshTokenInput = z.infer<typeof refreshTokenSchema>;
 export const updateProfileSchema = z.object({
   name: registerSchema.shape.name,
 });
+
+export const verifyEmailSchema = z.object({
+  token: z.string().trim().min(1, "Verification token is required"),
+});
+
+export const resendVerificationSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Invalid email address"),
+});

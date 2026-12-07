@@ -1,4 +1,5 @@
 import prisma from "../../../config/database.ts";
+import envConfig from "../../../config/envConfig.ts";
 import { PlanTier } from "../../../generated/prisma/enums.ts";
 import { nextResetDate } from "../../credits/services/credits.service.ts";
 import { getPlanAllowance } from "../../credits/services/plans.service.ts";
@@ -47,6 +48,9 @@ export const listAdminUsers = async (search?: string) => {
       plan: true,
       creditsBalance: true,
       creditsResetAt: true,
+      isBanned: true,
+      bannedAt: true,
+      banReason: true,
       createdAt: true,
       _count: {
         select: { projects: true },
@@ -204,4 +208,101 @@ export const listRecentCreditTransactions = async () => {
       },
     },
   });
+};
+
+export class AdminActionError extends Error {
+  status: number;
+  constructor(message: string, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export const isOwnerEmail = (email?: string): boolean =>
+  Boolean(email && email.toLowerCase() === envConfig.OWNER_EMAIL);
+
+export const setAdminUserBanStatus = async (
+  userId: string,
+  banned: boolean,
+  actorUserId: string,
+  actorEmail: string,
+  reason?: string
+) => {
+  if (!banned && !isOwnerEmail(actorEmail)) {
+    throw new AdminActionError(
+      `Only the owner (${envConfig.OWNER_EMAIL}) can unban users.`,
+      403
+    );
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true },
+  });
+  if (!target) {
+    throw new AdminActionError("User not found", 404);
+  }
+
+  if (banned) {
+    if (target.id === actorUserId) {
+      throw new AdminActionError("You cannot ban your own account.", 400);
+    }
+    if (isOwnerEmail(target.email)) {
+      throw new AdminActionError("The owner account cannot be banned.", 403);
+    }
+  }
+
+  return prisma.user.update({
+    where: { id: userId },
+    data: banned
+      ? {
+          isBanned: true,
+          bannedAt: new Date(),
+          banReason: reason?.trim() || null,
+          refreshTokenHash: null,
+          tokenVersion: { increment: 1 },
+        }
+      : {
+          isBanned: false,
+          bannedAt: null,
+          banReason: null,
+        },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      plan: true,
+      creditsBalance: true,
+      creditsResetAt: true,
+      isBanned: true,
+      bannedAt: true,
+      banReason: true,
+    },
+  });
+};
+
+export const deleteAdminUser = async (
+  userId: string,
+  actorUserId: string
+) => {
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, email: true },
+  });
+  if (!target) {
+    throw new AdminActionError("User not found", 404);
+  }
+  if (target.id === actorUserId) {
+    throw new AdminActionError("You cannot delete your own account.", 400);
+  }
+  if (isOwnerEmail(target.email)) {
+    throw new AdminActionError("The owner account cannot be deleted.", 403);
+  }
+
+  await prisma.user.delete({
+    where: { id: userId },
+  });
+
+  return { id: target.id, email: target.email };
 };

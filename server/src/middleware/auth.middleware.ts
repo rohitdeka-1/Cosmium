@@ -30,6 +30,14 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
   try {
     const decoded = jwt.verify(token, envConfig.JWT_SECRET!) as JWTUser;
     const activeUser = await findUserWithRefreshTokenById(decoded.userId);
+    if (activeUser?.isBanned) {
+      res.status(403).json({
+        success: false,
+        code: "ACCOUNT_BANNED",
+        message: "Your account has been banned.",
+      });
+      return;
+    }
     if (
       !activeUser ||
       !activeUser.refreshTokenHash ||

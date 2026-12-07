@@ -27,6 +27,13 @@ const envSchema = z
       .url()
       .default("http://127.0.0.1:2000/api/v2/execute"),
     REDIS_URL: optionalString,
+    GOOGLE_APP_GMAIL: optionalString,
+    GOOGLE_APP_PASSWORD: optionalString,
+    OWNER_EMAIL: z
+      .string()
+      .email()
+      .default("alkardorhd@gmail.com")
+      .transform((v) => v.toLowerCase()),
   })
   .refine((env) => env.JWT_SECRET !== env.REFRESH_TOKEN_SECRET, {
     message: "REFRESH_TOKEN_SECRET must be distinct from JWT_SECRET",

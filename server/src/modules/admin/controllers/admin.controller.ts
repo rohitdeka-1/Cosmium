@@ -3,6 +3,7 @@ import type { PlanTier } from "../../../generated/prisma/enums.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import {
   adjustCreditsSchema,
+  banUserSchema,
   planTierParamSchema,
   rechargeCreditsSchema,
   updateSubscriptionPlanSchema,
@@ -15,11 +16,14 @@ import {
 } from "../../credits/services/plans.service.ts";
 import { getAiQueueStats } from "../../../queues/ai.queue.ts";
 import {
+  AdminActionError,
   adjustAdminUserCredits,
+  deleteAdminUser,
   getAdminOverview,
   listAdminUsers,
   listRecentCreditTransactions,
   rechargeAdminUserCredits,
+  setAdminUserBanStatus,
   updateAdminUserPlan,
 } from "../services/admin.service.ts";
 
@@ -226,6 +230,77 @@ export const queueStats = async (_req: AuthRequest, res: Response
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to load queue stats";
+    res.status(500).json({ success: false, message });
+  }
+};
+
+export const banUser = async (req: AuthRequest, res: Response
+): Promise<void> => {
+  const parsedParams = userIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid user ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  const parsedBody = banUserSchema.safeParse(req.body);
+  if (!parsedBody.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsedBody.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const user = await setAdminUserBanStatus(
+      parsedParams.data.userId,
+      parsedBody.data.banned,
+      req.user!.userId,
+      req.user!.email,
+      parsedBody.data.reason,
+    );
+    res.status(200).json({ success: true, data: user });
+  } catch (err) {
+    if (err instanceof AdminActionError) {
+      res.status(err.status).json({ success: false, message: err.message });
+      return;
+    }
+    const message =
+      err instanceof Error ? err.message : "Failed to update ban status";
+    res.status(500).json({ success: false, message });
+  }
+};
+
+export const deleteUser = async (req: AuthRequest, res: Response
+): Promise<void> => {
+  const parsedParams = userIdParamSchema.safeParse(req.params);
+  if (!parsedParams.success) {
+    res.status(400).json({
+      success: false,
+      message: "Invalid user ID",
+      errors: parsedParams.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const deleted = await deleteAdminUser(
+      parsedParams.data.userId,
+      req.user!.userId,
+    );
+    res.status(200).json({ success: true, data: deleted });
+  } catch (err) {
+    if (err instanceof AdminActionError) {
+      res.status(err.status).json({ success: false, message: err.message });
+      return;
+    }
+    const message =
+      err instanceof Error ? err.message : "Failed to delete user";
     res.status(500).json({ success: false, message });
   }
 };

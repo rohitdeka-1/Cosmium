@@ -2,17 +2,24 @@ import type { CookieOptions, Request, Response } from "express";
 import {
   loginSchema,
   registerSchema,
+  resendVerificationSchema,
   updateProfileSchema,
+  verifyEmailSchema,
 } from "../schemas/auth.schema.ts";
 import {
+  AccountBannedError,
+  BlockedEmailError,
+  EmailVerificationError,
   getCurrentUser,
   InvalidCredentialsError,
   loginUser,
   logoutUser,
   refreshUserToken,
   registerUser,
+  resendVerificationEmail,
   SessionExpiredError,
   UserAlreadyExistsError,
+  verifyEmailToken,
 } from "../services/auth.services.ts";
 import { updateUserName } from "../repositories/auth.respository.ts";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
@@ -53,14 +60,31 @@ export const register = async (req: Request, res: Response): Promise<void> => {
   }
 
   try {
-    const { user, token, refreshToken } = await registerUser(parsed.data);
-    setRefreshCookie(res, refreshToken);
+    const result = await registerUser(parsed.data);
+    if (result.requiresVerification) {
+      res.status(200).json({
+        success: true,
+        message: "Verification link sent to your email",
+        data: { requiresVerification: true, email: result.email },
+      });
+      return;
+    }
+
+    setRefreshCookie(res, result.refreshToken);
     res.status(201).json({
       success: true,
       message: "User registered successfully",
-      data: { user, token },
+      data: { user: result.user, token: result.token },
     });
   } catch (err) {
+    if (err instanceof AccountBannedError) {
+      res.status(403).json({ success: false, code: "ACCOUNT_BANNED", message: err.message });
+      return;
+    }
+    if (err instanceof BlockedEmailError) {
+      res.status(400).json({ success: false, code: "BLOCKED_EMAIL_DOMAIN", message: err.message });
+      return;
+    }
     if (err instanceof UserAlreadyExistsError) {
       res.status(409).json({ success: false, message: err.message });
       return;
@@ -70,6 +94,87 @@ export const register = async (req: Request, res: Response): Promise<void> => {
       success: false,
       message: "Internal server error",
     });
+  }
+};
+
+export const verifyEmail = async (req: Request, res: Response): Promise<void> => {
+  const parsed = verifyEmailSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    const { user, token, refreshToken } = await verifyEmailToken(
+      parsed.data.token
+    );
+    setRefreshCookie(res, refreshToken);
+    res.status(201).json({
+      success: true,
+      message: "Email verified and account created",
+      data: { user, token },
+    });
+  } catch (err) {
+    if (err instanceof AccountBannedError) {
+      res.status(403).json({ success: false, code: "ACCOUNT_BANNED", message: err.message });
+      return;
+    }
+    if (err instanceof EmailVerificationError) {
+      res.status(400).json({
+        success: false,
+        code: "INVALID_VERIFICATION_TOKEN",
+        message: err.message,
+      });
+      return;
+    }
+    if (err instanceof UserAlreadyExistsError) {
+      res.status(409).json({ success: false, message: err.message });
+      return;
+    }
+    console.error(err);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+export const resendVerification = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
+  const parsed = resendVerificationSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: parsed.error.flatten().fieldErrors,
+    });
+    return;
+  }
+
+  try {
+    await resendVerificationEmail(parsed.data.email);
+    res.status(200).json({
+      success: true,
+      message: "A new verification link has been sent to your email",
+    });
+  } catch (err) {
+    if (err instanceof AccountBannedError) {
+      res.status(403).json({ success: false, code: "ACCOUNT_BANNED", message: err.message });
+      return;
+    }
+    if (err instanceof EmailVerificationError) {
+      res.status(400).json({
+        success: false,
+        code: "INVALID_VERIFICATION_TOKEN",
+        message: err.message,
+      });
+      return;
+    }
+    console.error(err);
+    res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
 
@@ -93,6 +198,10 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       data: { user, token },
     });
   } catch (err) {
+    if (err instanceof AccountBannedError) {
+      res.status(403).json({ success: false, code: "ACCOUNT_BANNED", message: err.message });
+      return;
+    }
     if (err instanceof InvalidCredentialsError) {
       res.status(401).json({ success: false, message: err.message });
       return;

@@ -20,6 +20,7 @@ export function useAppController() {
   sessionRef.current = session;
   const expiredUserId = useRef<string | null>(null);
   const [authMode, setAuthMode] = useState<"login" | "register">(() => new URLSearchParams(window.location.search).get("mode") === "login" ? "login" : "register");
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [project, setProject] = useState<Project | null>(null);
   const [view, setView] = useState<View>("home");
@@ -158,13 +159,50 @@ export function useAppController() {
       /* preserve the workspace if saving fails */
     }
   }
+  const completeAuthSession = useCallback((result: Session, redirectAdmin = false) => {
+    if (expiredUserId.current && expiredUserId.current !== result.user.id) {
+      setProject(null);
+      setProjects([]);
+      setView("home");
+      loadFiles([]);
+      setHelpOpen(false);
+      setMessages([]);
+      setSelectedCode(null);
+    }
+    expiredUserId.current = null;
+    setPendingVerificationEmail(null);
+    sessionRef.current = result;
+    localStorage.setItem("cosmium-session", JSON.stringify(result));
+    setSession(result);
+    if (redirectAdmin && result.user.role === "ADMIN") window.location.assign("/admin");
+  }, [loadFiles]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const verifyToken = params.get("verifyToken");
+    if (!verifyToken) return;
+    params.delete("verifyToken");
+    const nextSearch = params.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`,
+    );
+    setError("");
+    setLoading(true);
+    void api<Session>("/auth/verify-email", undefined, "POST", { token: verifyToken })
+      .then((result) => completeAuthSession(result))
+      .catch((e) => setError(getError(e)))
+      .finally(() => setLoading(false));
+  }, [completeAuthSession]);
+
   async function auth(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
     setLoading(true);
     const data = new FormData(e.currentTarget);
     try {
-      const result = await api<Session>(
+      const result = await api<Session & { requiresVerification?: boolean; email?: string }>(
         `/auth/${authMode}`,
         undefined,
         "POST",
@@ -174,20 +212,25 @@ export function useAppController() {
           password: data.get("password"),
         },
       );
-      if (expiredUserId.current && expiredUserId.current !== result.user.id) {
-        setProject(null);
-        setProjects([]);
-        setView("home");
-        loadFiles([]);
-        setHelpOpen(false);
-        setMessages([]);
-        setSelectedCode(null);
+      if (result.requiresVerification && result.email) {
+        setPendingVerificationEmail(result.email);
+        return;
       }
-      expiredUserId.current = null;
-      sessionRef.current = result;
-      localStorage.setItem("cosmium-session", JSON.stringify(result));
-      setSession(result);
-      if (authMode === "login" && result.user.role === "ADMIN") window.location.assign("/admin");
+      completeAuthSession(result, authMode === "login");
+    } catch (e) {
+      setError(getError(e));
+    } finally {
+      setLoading(false);
+    }
+  }
+  async function resendVerification() {
+    if (!pendingVerificationEmail) return;
+    setError("");
+    setLoading(true);
+    try {
+      await api("/auth/resend-verification", undefined, "POST", {
+        email: pendingVerificationEmail,
+      });
     } catch (e) {
       setError(getError(e));
     } finally {
@@ -425,6 +468,9 @@ export function useAppController() {
     selectFile,
     logout,
     auth,
+    pendingVerificationEmail,
+    setPendingVerificationEmail,
+    resendVerification,
     openProject,
     deleteProject,
     startProject,

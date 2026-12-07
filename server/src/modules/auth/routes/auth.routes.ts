@@ -6,12 +6,16 @@ import {
   logout,
   refresh,
   register,
+  resendVerification,
   updateProfile,
+  verifyEmail,
 } from "../controllers/auth.controller.ts";
 
 const authRoutes = Router();
 
 authRoutes.post("/register", register);
+authRoutes.post("/verify-email", verifyEmail);
+authRoutes.post("/resend-verification", resendVerification);
 authRoutes.post("/login", login);
 authRoutes.post("/refresh", refresh);
 authRoutes.post("/logout", requireAuth, logout);

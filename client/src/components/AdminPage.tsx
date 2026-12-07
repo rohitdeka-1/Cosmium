@@ -4,15 +4,17 @@ import { api } from "../api";
 import { getError, initials } from "./Shared";
 import AdminPlans from "./AdminPlans";
 
+const OWNER_EMAIL = "alkardorhd@gmail.com";
 type Plan = "FREE" | "LEARNER" | "SCHOLAR" | "MASTER";
-type AdminUser = { id: string; name: string; email: string; role: string; plan: Plan; creditsBalance: number; createdAt: string; _count: { projects: number } };
+type AdminUser = { id: string; name: string; email: string; role: string; plan: Plan; creditsBalance: number; isBanned: boolean; bannedAt?: string | null; banReason?: string | null; createdAt: string; _count: { projects: number } };
 type Overview = { totalUsers: number; totalProjects: number; totalCreditsSpent: number; usersByPlan: Record<string, number> };
 type Transaction = { id: string; amount: number; balanceAfter: number; reason: string; createdAt: string; user: { name: string; email: string; plan: Plan } };
 const plans: Plan[] = ["FREE", "LEARNER", "SCHOLAR", "MASTER"];
 const number = (value: number) => new Intl.NumberFormat().format(value);
 const date = (value: string) => new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-export default function AdminPage({ token }: { token: string }) {
+export default function AdminPage({ token, currentUserEmail = "", currentUserId = "" }: { token: string; currentUserEmail?: string; currentUserId?: string }) {
+  const isOwner = currentUserEmail.toLowerCase() === OWNER_EMAIL;
   const drawer = useRef<HTMLDialogElement>(null);
   const [overview, setOverview] = useState<Overview | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -26,6 +28,7 @@ export default function AdminPage({ token }: { token: string }) {
   const [resetCredits, setResetCredits] = useState(false);
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
+  const [banReason, setBanReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
 
@@ -49,7 +52,7 @@ export default function AdminPage({ token }: { token: string }) {
   }, [selected]);
 
   function selectUser(user: AdminUser) {
-    setSelected(user); setPlan(user.plan); setResetCredits(false); setAmount(""); setReason(""); setFeedback(""); setError("");
+    setSelected(user); setPlan(user.plan); setResetCredits(false); setAmount(""); setReason(""); setBanReason(""); setFeedback(""); setError("");
   }
   async function changePlan(event: FormEvent) {
     event.preventDefault();
@@ -74,6 +77,35 @@ export default function AdminPage({ token }: { token: string }) {
     } catch (err) { setError(getError(err)); }
     finally { setSaving(false); }
   }
+  async function toggleBan(banned: boolean) {
+    if (!selected) return;
+    const actionLabel = banned ? "ban" : "unban";
+    if (!window.confirm(`Are you sure you want to ${actionLabel} ${selected.name} (${selected.email})?`)) return;
+    setSaving(true); setError(""); setFeedback("");
+    try {
+      const updated = await api<Partial<AdminUser>>(`/admin/users/${selected.id}/ban`, token, "PATCH", {
+        banned,
+        ...(banned && banReason.trim() ? { reason: banReason.trim() } : {}),
+      });
+      setSelected({ ...selected, ...updated });
+      setBanReason("");
+      setFeedback(banned ? "User banned and active sessions revoked." : "User unbanned.");
+      await load();
+    } catch (err) { setError(getError(err)); }
+    finally { setSaving(false); }
+  }
+  async function deleteAccount() {
+    if (!selected) return;
+    if (!window.confirm(`Permanently delete ${selected.name} (${selected.email}) and all of their projects and credit history? This cannot be undone.`)) return;
+    setSaving(true); setError(""); setFeedback("");
+    try {
+      await api(`/admin/users/${selected.id}`, token, "DELETE");
+      drawer.current?.close();
+      setSelected(null);
+      await load();
+    } catch (err) { setError(getError(err)); }
+    finally { setSaving(false); }
+  }
   const filteredUsers = users.filter((user) => `${user.name} ${user.email}`.toLowerCase().includes(search.trim().toLowerCase()));
   const displayedUsers = tab === "overview" ? users.slice(0, 5) : filteredUsers;
 
@@ -89,7 +121,7 @@ export default function AdminPage({ token }: { token: string }) {
       </div>}
       {(tab === "overview" || tab === "users") && <div className="admin-grid"><section className="admin-card admin-users"><div className="admin-card-header"><div><span className="admin-section-label">YOUR COMMUNITY</span><h2>{tab === "overview" ? "Recent users" : "Users"}</h2><p>{tab === "overview" ? "The latest accounts to join." : "Find an account and manage its plan or credits."}</p></div>{tab === "overview" && <button className="admin-text-button" onClick={() => setTab("users")}>View all →</button>}</div>
         {tab === "users" && <label className="admin-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or email" aria-label="Search users" /></label>}
-        <div className="admin-table-scroll"><table><thead><tr><th>USER</th><th>PLAN</th><th>CREDITS</th><th>PROJECTS</th><th>JOINED</th><th><span className="admin-sr-only">Actions</span></th></tr></thead><tbody>{displayedUsers.map((user) => <tr key={user.id}><td><div className="admin-user-cell"><span className="admin-user-avatar">{initials(user.name)}</span><span><strong>{user.name}</strong><small>{user.email}</small></span></div></td><td><span className="admin-plan">{user.plan.toLowerCase()}</span></td><td>{number(user.creditsBalance)}</td><td>{number(user._count.projects)}</td><td>{date(user.createdAt)}</td><td><button className="admin-manage" onClick={() => selectUser(user)}>Manage</button></td></tr>)}</tbody></table></div>
+        <div className="admin-table-scroll"><table><thead><tr><th>USER</th><th>PLAN</th><th>CREDITS</th><th>PROJECTS</th><th>JOINED</th><th><span className="admin-sr-only">Actions</span></th></tr></thead><tbody>{displayedUsers.map((user) => <tr key={user.id}><td><div className="admin-user-cell"><span className="admin-user-avatar">{initials(user.name)}</span><span><strong>{user.name}{user.isBanned && <span className="admin-banned-badge">Banned</span>}</strong><small>{user.email}</small></span></div></td><td><span className="admin-plan">{user.plan.toLowerCase()}</span></td><td>{number(user.creditsBalance)}</td><td>{number(user._count.projects)}</td><td>{date(user.createdAt)}</td><td><button className="admin-manage" onClick={() => selectUser(user)}>Manage</button></td></tr>)}</tbody></table></div>
         {displayedUsers.length === 0 && <div className="admin-empty">{search ? "No users match your search." : "No users yet."}</div>}
       </section>
       {tab === "overview" && <aside className="admin-card admin-plan-card"><span className="admin-section-label">AT A GLANCE</span><h2>Plans</h2><p>Accounts by current plan.</p><div className="admin-plan-list">{plans.map((item) => <div key={item}><span><i className={`admin-plan-dot ${item.toLowerCase()}`} />{item.toLowerCase()}</span><strong>{number(overview.usersByPlan[item] || 0)}</strong></div>)}</div></aside>}</div>}
@@ -100,6 +132,32 @@ export default function AdminPage({ token }: { token: string }) {
       {feedback && <p className="admin-success" role="status">{feedback}</p>}
       <form className="admin-form" onSubmit={changePlan}><h3>Plan</h3><p>Choose a plan for this account.</p><label htmlFor="admin-plan">Plan tier</label><select id="admin-plan" value={plan} onChange={(event) => setPlan(event.target.value as Plan)}>{plans.map((item) => <option key={item} value={item}>{item}</option>)}</select><label className="admin-checkbox"><input type="checkbox" checked={resetCredits} onChange={(event) => setResetCredits(event.target.checked)} /> Reset credits to the plan allowance</label><button type="submit" disabled={saving || (plan === selected.plan && !resetCredits)}>Update plan</button></form>
       <form className="admin-form" onSubmit={adjustCredits}><h3>Adjust credits</h3><p>Use a negative amount to remove credits. Balances cannot go below zero.</p><label htmlFor="admin-amount">Amount</label><input id="admin-amount" type="number" step="1" required value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="e.g. 100 or -50" /><label htmlFor="admin-reason">Reason</label><input id="admin-reason" required minLength={2} maxLength={200} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="Why are credits being adjusted?" /><button type="submit" disabled={saving || !amount || Number(amount) === 0 || reason.trim().length < 2}>Update credits</button></form>
+      <div className="admin-form">
+        <h3>Access &amp; moderation</h3>
+        {selected.isBanned ? (
+          <>
+            <div className="admin-ban-notice">
+              <strong>Account banned</strong>
+              {selected.bannedAt && <span> on {date(selected.bannedAt)}</span>}
+              {selected.banReason && <p>Reason: {selected.banReason}</p>}
+            </div>
+            {!isOwner && <p>Only the owner ({OWNER_EMAIL}) can unban accounts.</p>}
+            <button type="button" className="admin-unban-btn" disabled={saving || !isOwner} onClick={() => void toggleBan(false)}>Unban user</button>
+          </>
+        ) : (
+          <>
+            <p>Banning immediately revokes active sessions and prevents login or re-registration.</p>
+            <label htmlFor="admin-ban-reason">Ban reason (optional)</label>
+            <input id="admin-ban-reason" maxLength={300} value={banReason} onChange={(event) => setBanReason(event.target.value)} placeholder="e.g. Abuse of free credits" />
+            <button type="button" className="admin-danger-btn" disabled={saving || selected.id === currentUserId || selected.email.toLowerCase() === OWNER_EMAIL} onClick={() => void toggleBan(true)}>Ban user</button>
+          </>
+        )}
+      </div>
+      <div className="admin-form">
+        <h3>Delete account</h3>
+        <p>Permanently removes this user, their projects, and credit transactions.</p>
+        <button type="button" className="admin-danger-btn" disabled={saving || selected.id === currentUserId || selected.email.toLowerCase() === OWNER_EMAIL} onClick={() => void deleteAccount()}>Delete user permanently</button>
+      </div>
       {error && <div className="admin-alert" role="alert">{error}</div>}
     </dialog>}
   </div>;

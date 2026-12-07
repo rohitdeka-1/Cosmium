@@ -33,6 +33,11 @@
 .admin-catalog-item .admin-manage { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .admin-plan-editor { margin-top: 25px; padding-top: 24px; border-top: 1px solid #3a3847; }
 .admin-plan-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; margin-top: 20px; }
+.admin-banned-badge { display: inline-block; margin-left: 7px; padding: 2px 6px; border: 1px solid #703e48; border-radius: 5px; background: #342027; color: #f2b5b9; font-size: 9px; font-weight: 700; text-transform: uppercase; vertical-align: middle; }
+.admin-ban-notice { margin: 10px 0 12px; padding: 12px; border: 1px solid #703e48; border-radius: 8px; background: #342027; color: #f2b5b9; font-size: 12px; }
+.admin-ban-notice p { margin: 6px 0 0; color: #e8c7ca; }
+.admin-form button.admin-danger-btn { background: #dc6873; color: #190d11; }
+.admin-form button.admin-unban-btn { background: #8ed1ac; color: #0f2117; }
 .admin-plan-fields label { display: grid; gap: 7px; color: #c7c5d1; font-size: 11px; font-weight: 700; }.admin-plan-fields label small { color: #8b8e9d; font-weight: 400; }
 .admin-plan-fields input, .admin-plan-fields textarea { width: 100%; padding: 11px; border: 1px solid #3d3e4d; border-radius: 7px; background: #11141c; color: #eeeef5; font: inherit; font-size: 13px; }.admin-plan-fields textarea { resize: vertical; }
 .admin-plan-wide { grid-column: 1 / -1; }.admin-plan-toggles { display: flex; flex-wrap: wrap; gap: 20px; }.admin-plan-save { margin-top: 22px; padding: 11px 16px; border-radius: 7px; color: #1c1728; background: #b9a5fa; font-size: 12px; font-weight: 700; }

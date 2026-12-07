@@ -25,6 +25,11 @@ export const rechargeCreditsSchema = z.object({
     .optional(),
 });
 
+export const banUserSchema = z.object({
+  banned: z.boolean(),
+  reason: z.string().trim().max(300).optional(),
+});
+
 export const planTierParamSchema = z.object({
   tier: z.enum(["FREE", "LEARNER", "SCHOLAR", "MASTER"]),
 });

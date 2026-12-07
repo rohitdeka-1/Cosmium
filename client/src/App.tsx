@@ -67,6 +67,9 @@ export default function App() {
     selectFile,
     logout,
     auth,
+    pendingVerificationEmail,
+    setPendingVerificationEmail,
+    resendVerification,
     openProject,
     deleteProject,
     startProject,
@@ -88,6 +91,9 @@ export default function App() {
         error={error}
         loading={loading}
         auth={auth}
+        pendingVerificationEmail={pendingVerificationEmail}
+        cancelVerification={() => setPendingVerificationEmail(null)}
+        resendVerification={resendVerification}
       />
     );
   return (

@@ -18,6 +18,13 @@ export const findUserByEmail = async (email: string) => {
   });
 };
 
+export const findUserByCanonicalEmail = async (canonicalEmail: string) => {
+  return prisma.user.findFirst({
+    where: { canonicalEmail },
+    select: { id: true, isBanned: true },
+  });
+};
+
 export const findUserId = async (id: string): Promise<safeUser | null> => {
   return prisma.user.findUnique({
     where: { id },
@@ -25,7 +32,7 @@ export const findUserId = async (id: string): Promise<safeUser | null> => {
   });
 };
 
-export const createUser = async (data: { name: string; email: string; passwordHash: string; creditsBalance: number; }) => {
+export const createUser = async (data: { name: string; email: string; canonicalEmail: string; passwordHash: string; creditsBalance: number; }) => {
   return prisma.user.create({
     data,
     select: safeUserSelect,
@@ -48,6 +55,7 @@ export const findUserWithRefreshTokenById = async (id: string) => {
       id: true,
       email: true,
       role: true,
+      isBanned: true,
       refreshTokenHash: true,
       tokenVersion: true,
     },
