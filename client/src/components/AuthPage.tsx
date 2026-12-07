@@ -58,7 +58,7 @@ export default function AuthPage({
                 </h2>
                 <p>
                   {pendingVerificationEmail
-                    ? `We sent a 6-digit code to ${pendingVerificationEmail}.`
+                    ? `We sent a verification link to ${pendingVerificationEmail}.`
                     : authMode === "register"
                       ? "Start your learning journey."
                       : "Sign in to continue learning."}
