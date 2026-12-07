@@ -75,7 +75,7 @@ const DEFAULT_PLANS = [
 ];
 
 export const ensureDefaultPlans = async (): Promise<void> => {
-  if (await prisma.subscriptionPlan.count() >= DEFAULT_PLANS.length) return;
+  if ((await prisma.subscriptionPlan.count()) >= DEFAULT_PLANS.length) return;
   await prisma.subscriptionPlan.createMany({
     data: DEFAULT_PLANS.map((plan) => ({
       ...plan,
@@ -102,20 +102,7 @@ export const getPlanAllowance = async (tier: PlanTier): Promise<number> => {
   return plan?.creditsAllowance ?? PLAN_ALLOWANCES[tier];
 };
 
-export const updateSubscriptionPlan = async (
-  tier: PlanTier,
-  data: {
-    name?: string;
-    description?: string;
-    priceInr?: number;
-    creditsAllowance?: number;
-    periodLabel?: string;
-    features?: string[];
-    exampleNote?: string;
-    isFeatured?: boolean;
-    isActive?: boolean;
-    sortOrder?: number;
-  }
+export const updateSubscriptionPlan = async (tier: PlanTier, data: { name?: string; description?: string; priceInr?: number; creditsAllowance?: number; periodLabel?: string; features?: string[]; exampleNote?: string; isFeatured?: boolean; isActive?: boolean; sortOrder?: number; }
 ) => {
   await ensureDefaultPlans();
   return prisma.subscriptionPlan.update({

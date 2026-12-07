@@ -20,7 +20,11 @@ const looksLikeGibberish = (topic: string): boolean => {
 
   // Reject single long random-looking token with no vowels (e.g. "asdfghjkl")
   const words = trimmed.split(/\s+/);
-  if (words.length === 1 && words[0].length >= 6 && !/[aeiouy]/i.test(words[0])) {
+  if (
+    words.length === 1 &&
+    words[0].length >= 6 &&
+    !/[aeiouy]/i.test(words[0])
+  ) {
     return true;
   }
 

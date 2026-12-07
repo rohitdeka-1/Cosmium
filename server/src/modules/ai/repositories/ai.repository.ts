@@ -7,7 +7,8 @@ import type {
 } from "../../projects/types/projects.types.ts";
 
 // Store the first tour alongside the plan without overwriting other plan updates.
-export const saveProjectWalkthrough = async (projectId: string, walkthrough: unknown, previous: unknown) => {
+export const saveProjectWalkthrough = async (projectId: string, walkthrough: unknown, previous: unknown
+) => {
   const rows = await prisma.$queryRaw<Array<{ walkthrough: unknown }>>`
     UPDATE "projects"
     SET "curriculumPlan" = jsonb_set("curriculumPlan", '{walkthrough}', ${JSON.stringify(walkthrough)}::jsonb, true)
@@ -19,11 +20,7 @@ export const saveProjectWalkthrough = async (projectId: string, walkthrough: unk
 };
 
 // Update only this step and only while the plan is still the one we read.
-export const saveStepGuidance = async (
-  projectId: string,
-  stepIndex: number,
-  originalStep: unknown,
-  guidance: unknown,
+export const saveStepGuidance = async (projectId: string, stepIndex: number, originalStep: unknown, guidance: unknown
 ) => {
   const rows = await prisma.$queryRaw<Array<{ guidance: unknown }>>`
     UPDATE "projects"
@@ -38,9 +35,7 @@ export const saveStepGuidance = async (
   return rows[0]?.guidance;
 };
 
-export const findOwnedProjectWithContext = async (
-  projectId: string,
-  userId: string
+export const findOwnedProjectWithContext = async (projectId: string, userId: string
 ) => {
   return prisma.project.findFirst({
     where: { id: projectId, userId },
@@ -56,9 +51,7 @@ export const findOwnedProjectWithContext = async (
   });
 };
 
-export const saveClarificationData = async (
-  projectId: string,
-  clarificationData: ClarificationData
+export const saveClarificationData = async (projectId: string, clarificationData: ClarificationData
 ) => {
   return prisma.project.update({
     where: { id: projectId },
@@ -68,14 +61,7 @@ export const saveClarificationData = async (
   });
 };
 
-export const saveGeneratedSetup = async (
-  projectId: string,
-  data: {
-    title: string;
-    language: string;
-    clarificationData: ClarificationData;
-    curriculumPlan: CurriculumPlan;
-  }
+export const saveGeneratedSetup = async (projectId: string, data: { title: string; language: string; clarificationData: ClarificationData; curriculumPlan: CurriculumPlan; }
 ) => {
   return prisma.project.update({
     where: { id: projectId },
@@ -91,13 +77,7 @@ export const saveGeneratedSetup = async (
   });
 };
 
-export const createChatMessage = async (data: {
-  projectId: string;
-  role: MessageRole;
-  content: string;
-  stepIndex?: number;
-  toolCalls?: Record<string, unknown>;
-}) => {
+export const createChatMessage = async (data: { projectId: string; role: MessageRole; content: string; stepIndex?: number; toolCalls?: Record<string, unknown>; }) => {
   return prisma.message.create({
     data: {
       projectId: data.projectId,

@@ -18,7 +18,11 @@ export const adjustCreditsSchema = z.object({
 });
 
 export const rechargeCreditsSchema = z.object({
-  amount: z.number().int().positive("Recharge amount must be positive").optional(),
+  amount: z
+    .number()
+    .int()
+    .positive("Recharge amount must be positive")
+    .optional(),
 });
 
 export const planTierParamSchema = z.object({
@@ -31,7 +35,11 @@ export const updateSubscriptionPlanSchema = z.object({
   priceInr: z.number().int().min(0).max(2147483647).optional(),
   creditsAllowance: z.number().int().min(0).max(2147483647).optional(),
   periodLabel: z.string().trim().min(1).max(40).optional(),
-  features: z.array(z.string().trim().min(1).max(120)).min(1).max(30).optional(),
+  features: z
+    .array(z.string().trim().min(1).max(120))
+    .min(1)
+    .max(30)
+    .optional(),
   exampleNote: z.string().trim().min(1).max(160).optional(),
   isFeatured: z.boolean().optional(),
   isActive: z.boolean().optional(),

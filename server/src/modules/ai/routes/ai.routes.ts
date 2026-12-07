@@ -1,6 +1,12 @@
 import { Router } from "express";
 import { requireAuth } from "../../../middleware/auth.middleware.ts";
-import { clarify, guidance, setup, stuck, walkthrough } from "../controllers/ai.controller.ts";
+import {
+  clarify,
+  guidance,
+  setup,
+  stuck,
+  walkthrough,
+} from "../controllers/ai.controller.ts";
 
 const aiRoutes = Router({ mergeParams: true });
 

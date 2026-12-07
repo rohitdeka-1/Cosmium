@@ -7,7 +7,7 @@ export const setupSchema = z.object({
         questionId: z.string().min(1),
         question: z.string().min(1),
         answer: z.string().trim().min(1, "Answer is required"),
-      })
+      }),
     )
     .min(1, "At least one clarification answer is required"),
 });
@@ -32,22 +32,49 @@ export const stepGuidanceSchema = z.object({
           z.object({
             heading: z.string().min(1),
             body: z.string().min(1),
-          })
+          }),
         )
         .min(1)
         .max(4),
     })
     .nullish(),
-  concepts: z.array(z.object({ term: z.string().min(1), explanation: z.string().min(1) })).max(4),
-  actions: z.array(z.object({ title: z.string().min(1), instruction: z.string().min(1), code: z.string().nullish(), codeExplanation: z.string().nullish() })).min(1).max(6),
+  concepts: z
+    .array(
+      z.object({ term: z.string().min(1), explanation: z.string().min(1) }),
+    )
+    .max(4),
+  actions: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        instruction: z.string().min(1),
+        code: z.string().nullish(),
+        codeExplanation: z.string().nullish(),
+      }),
+    )
+    .min(1)
+    .max(6),
   check: z.string().min(1),
 });
 
 export const projectWalkthroughSchema = z.object({
   overview: z.string().min(1),
   starter: z.string().min(1),
-  files: z.array(z.object({ path: z.string().min(1), explanation: z.string().min(1) })).max(20),
-  yourWork: z.array(z.object({ feature: z.string().min(1), path: z.string().nullish(), description: z.string().min(1) })).min(1).max(8),
+  files: z
+    .array(
+      z.object({ path: z.string().min(1), explanation: z.string().min(1) }),
+    )
+    .max(20),
+  yourWork: z
+    .array(
+      z.object({
+        feature: z.string().min(1),
+        path: z.string().nullish(),
+        description: z.string().min(1),
+      }),
+    )
+    .min(1)
+    .max(8),
 });
 
 export type SetupInput = z.infer<typeof setupSchema>;

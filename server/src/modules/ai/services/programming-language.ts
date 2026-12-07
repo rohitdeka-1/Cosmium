@@ -10,7 +10,10 @@ const languagePatterns: Array<[string, RegExp]> = [
   ["c#", /(?:^|[^\w])c#(?=$|[^\w#])/i],
   ["java", /\bjava\b/i],
   ["c", /(?:^|[^\w+#])c(?=$|[^\w+#])/i],
-  ["go", /^\s*go\s*$|\b(?:golang|go language|go programming)\b|\b(?:in|learn|using) go\b/i],
+  [
+    "go",
+    /^\s*go\s*$|\b(?:golang|go language|go programming)\b|\b(?:in|learn|using) go\b/i,
+  ],
   ["rust", /\brust\b/i],
   ["ruby", /\bruby\b/i],
   ["php", /\bphp\b/i],
@@ -22,18 +25,41 @@ const languagePatterns: Array<[string, RegExp]> = [
 export function findExplicitLanguage(text: string): string | null {
   const matches = languagePatterns.filter(([, pattern]) => pattern.test(text));
   const withoutNode = text.replace(/\bnode(?:\.js|js)?\b/gi, "");
-  if (matches.length === 2 && matches.some(([language]) => language === "typescript") && matches.some(([language]) => language === "javascript") && !/\b(?:javascript|java\s*script|js)\b/i.test(withoutNode)) return "typescript";
+  if (
+    matches.length === 2 &&
+    matches.some(([language]) => language === "typescript") &&
+    matches.some(([language]) => language === "javascript") &&
+    !/\b(?:javascript|java\s*script|js)\b/i.test(withoutNode)
+  )
+    return "typescript";
   return matches.length === 1 ? matches[0][0] : null;
 }
 
-export function ensureLanguageQuestion(topic: string, questions: ClarificationQuestion[]): ClarificationQuestion[] {
+export function ensureLanguageQuestion(topic: string, questions: ClarificationQuestion[]
+): ClarificationQuestion[] {
   if (findExplicitLanguage(topic)) return questions;
-  const withoutDuplicates = questions.filter((question) =>
-    question.id !== LANGUAGE_QUESTION_ID && !/\b(?:programming|coding)\s+language\b|\bwhich language\b|\bpreferred language\b/i.test(question.question),
+  const withoutDuplicates = questions.filter(
+    (question) =>
+      question.id !== LANGUAGE_QUESTION_ID &&
+      !/\b(?:programming|coding)\s+language\b|\bwhich language\b|\bpreferred language\b/i.test(
+        question.question,
+      ),
   );
-  return [{
-    id: LANGUAGE_QUESTION_ID,
-    question: "Which programming language would you like to use?",
-    options: ["Python", "JavaScript", "TypeScript", "C++", "Java", "C", "Go", "Rust"],
-  }, ...withoutDuplicates];
+  return [
+    {
+      id: LANGUAGE_QUESTION_ID,
+      question: "Which programming language would you like to use?",
+      options: [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "C++",
+        "Java",
+        "C",
+        "Go",
+        "Rust",
+      ],
+    },
+    ...withoutDuplicates,
+  ];
 }

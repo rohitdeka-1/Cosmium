@@ -1,5 +1,8 @@
 import { Router } from "express";
-import { requireAdmin, requireAuth } from "../../../middleware/auth.middleware.ts";
+import {
+  requireAdmin,
+  requireAuth,
+} from "../../../middleware/auth.middleware.ts";
 import {
   adjustUserCredits,
   listPlans,

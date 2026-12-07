@@ -12,13 +12,13 @@ export const PLAN_ALLOWANCES: Record<PlanTier, number> = {
   [PlanTier.MASTER]: 2600,
 };
 
-export const nextResetDate = (): Date => new Date(Date.now() + BILLING_CYCLE_MS);
+export const nextResetDate = (): Date =>
+  new Date(Date.now() + BILLING_CYCLE_MS);
 
 /**
  * Automatically refills credits for paid plans once their 30-day cycle has elapsed.
  */
-export const refreshMonthlyCreditsIfDue = async (
-  userId: string
+export const refreshMonthlyCreditsIfDue = async (userId: string
 ): Promise<void> => {
   await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({
@@ -69,23 +69,19 @@ export class InsufficientCreditsError extends Error {
   constructor(required: number, message?: string) {
     super(
       message ??
-        `Insufficient credits: your credits have been exhausted (requires ${required} credits).`
+        `Insufficient credits: your credits have been exhausted (requires ${required} credits).`,
     );
     this.required = required;
   }
 }
 
-export const calculateCreditsFromTokens = (
-  inputTokens: number,
-  outputTokens: number
+export const calculateCreditsFromTokens = (inputTokens: number, outputTokens: number
 ): number => {
   const weighted = inputTokens * 0.2 + outputTokens;
   return Math.max(1, Math.ceil(weighted / 35));
 };
 
-export const assertHasCredits = async (
-  userId: string,
-  minRequired = 1
+export const assertHasCredits = async (userId: string, minRequired = 1
 ): Promise<number> => {
   await refreshMonthlyCreditsIfDue(userId);
 
@@ -101,11 +97,7 @@ export const assertHasCredits = async (
   return user.creditsBalance;
 };
 
-export const deductDynamicCredits = async (
-  userId: string,
-  calculatedAmount: number,
-  reason: string,
-  projectId?: string
+export const deductDynamicCredits = async (userId: string, calculatedAmount: number, reason: string, projectId?: string
 ): Promise<number> => {
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.findUniqueOrThrow({
@@ -113,7 +105,10 @@ export const deductDynamicCredits = async (
       select: { creditsBalance: true },
     });
 
-    const deducted = Math.min(user.creditsBalance, Math.max(1, calculatedAmount));
+    const deducted = Math.min(
+      user.creditsBalance,
+      Math.max(1, calculatedAmount),
+    );
     if (deducted === 0) {
       return 0;
     }
@@ -140,11 +135,7 @@ export const deductDynamicCredits = async (
   });
 };
 
-export const consumeCredits = async (
-  userId: string,
-  amount: number,
-  reason: string,
-  projectId?: string
+export const consumeCredits = async (userId: string, amount: number, reason: string, projectId?: string
 ): Promise<number> => {
   await refreshMonthlyCreditsIfDue(userId);
 
@@ -182,11 +173,7 @@ export const consumeCredits = async (
   });
 };
 
-export const refundCredits = async (
-  userId: string,
-  amount: number,
-  reason: string,
-  projectId?: string
+export const refundCredits = async (userId: string, amount: number, reason: string, projectId?: string
 ): Promise<number> => {
   return prisma.$transaction(async (tx) => {
     const user = await tx.user.update({

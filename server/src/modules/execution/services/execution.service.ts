@@ -57,21 +57,29 @@ interface PistonResponse {
 }
 
 export const getProjectRuntimes = async (projectId: string, userId: string) => {
-  if (!(await findOwnedProject(projectId, userId))) throw new Error("Project not found");
+  if (!(await findOwnedProject(projectId, userId)))
+    throw new Error("Project not found");
   const url = new URL(envConfig.PISTON_API_URL);
   url.pathname = url.pathname.replace(/\/execute\/?$/, "/runtimes");
   const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
-  if (!response.ok) throw new Error("Could not load installed sandbox runtimes");
+  if (!response.ok)
+    throw new Error("Could not load installed sandbox runtimes");
   const runtimes: unknown = await response.json();
-  if (!Array.isArray(runtimes)) throw new Error("Invalid sandbox runtime response");
-  return runtimes.filter((runtime): runtime is { language: string; version: string; aliases: string[] } =>
-    !!runtime && typeof runtime === "object" && typeof runtime.language === "string" && typeof runtime.version === "string" && Array.isArray(runtime.aliases) && runtime.aliases.every((alias: unknown) => typeof alias === "string"),
+  if (!Array.isArray(runtimes))
+    throw new Error("Invalid sandbox runtime response");
+  return runtimes.filter(
+    (runtime
+    ): runtime is { language: string; version: string; aliases: string[] } =>
+      !!runtime &&
+      typeof runtime === "object" &&
+      typeof runtime.language === "string" &&
+      typeof runtime.version === "string" &&
+      Array.isArray(runtime.aliases) &&
+      runtime.aliases.every((alias: unknown) => typeof alias === "string"),
   );
 };
 
-const resolveLanguage = (
-  explicitLang?: string,
-  entryFilePath?: string
+const resolveLanguage = (explicitLang?: string, entryFilePath?: string
 ): string => {
   if (explicitLang) {
     const normalized = explicitLang.trim().toLowerCase();
@@ -86,8 +94,7 @@ const resolveLanguage = (
   return "javascript";
 };
 
-export const runProjectCode = async (
-  dto: RunCodeDTO
+export const runProjectCode = async (dto: RunCodeDTO
 ): Promise<ExecutionResult> => {
   const project = await findOwnedProject(dto.projectId, dto.userId);
   if (!project) {
@@ -111,7 +118,11 @@ export const runProjectCode = async (
 
   const language = resolveLanguage(dto.language, entryFile.path);
 
-  const orderedFiles = await prepareExecutionFiles(language, entryFile, codeFiles);
+  const orderedFiles = await prepareExecutionFiles(
+    language,
+    entryFile,
+    codeFiles,
+  );
 
   const response = await fetch(envConfig.PISTON_API_URL, {
     method: "POST",
@@ -128,24 +139,35 @@ export const runProjectCode = async (
   if (!response.ok) {
     const errText = await response.text();
     if (response.status === 400 && /runtime is unknown/i.test(errText)) {
-      throw new Error(`The ${language} runtime is not installed or available in Piston. Install it on your Piston instance, then try again. See the local Piston setup in the README.`);
+      throw new Error(
+        `The ${language} runtime is not installed or available in Piston. Install it on your Piston instance, then try again. See the local Piston setup in the README.`,
+      );
     }
-    throw new Error(`Sandbox execution failed (${response.status}): ${errText}`);
+    throw new Error(
+      `Sandbox execution failed (${response.status}): ${errText}`,
+    );
   }
 
   const result = (await response.json()) as PistonResponse;
-  const compileFailed = !!result.compile && (result.compile.code !== 0 || !!result.compile.signal);
+  const compileFailed =
+    !!result.compile && (result.compile.code !== 0 || !!result.compile.signal);
   const compileErr = result.compile?.stderr ?? "";
   const runErr = result.run?.stderr ?? "";
 
   return {
     language: result.language,
     version: result.version,
-    stdout: [result.compile?.stdout, result.run?.stdout].filter(Boolean).join("\n"),
-    stderr: [compileErr, result.compile?.message, runErr, result.run?.message].filter(Boolean).join("\n"),
+    stdout: [result.compile?.stdout, result.run?.stdout]
+      .filter(Boolean)
+      .join("\n"),
+    stderr: [compileErr, result.compile?.message, runErr, result.run?.message]
+      .filter(Boolean)
+      .join("\n"),
     exitCode: compileFailed
       ? (result.compile?.code ?? null)
       : (result.run?.code ?? null),
-    signal: compileFailed ? (result.compile?.signal ?? null) : (result.run?.signal ?? null),
+    signal: compileFailed
+      ? (result.compile?.signal ?? null)
+      : (result.run?.signal ?? null),
   };
 };

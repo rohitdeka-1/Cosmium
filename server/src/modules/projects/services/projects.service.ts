@@ -9,7 +9,6 @@ import {
   updateProjectState,
 } from "../repositories/projects.repository.ts";
 
-
 import type {
   CreateProjectDTO,
   CurriculumPlan,
@@ -38,9 +37,7 @@ export const getStudentProjects = async (userId: string) => {
   return findProjectsByUserId(userId);
 };
 
-export const getStudentProjectById = async (
-  projectId: string,
-  userId: string
+export const getStudentProjectById = async (projectId: string, userId: string
 ) => {
   const project = await findProjectById(projectId, userId);
   if (!project) {
@@ -49,17 +46,14 @@ export const getStudentProjectById = async (
   return project;
 };
 
-export const transitionProjectState = async (
-  projectId: string,
-  userId: string,
-  data: UpdateProjectStateDTO
+export const transitionProjectState = async (projectId: string, userId: string, data: UpdateProjectStateDTO
 ) => {
   const project = await getStudentProjectById(projectId, userId);
 
   const allowedNext = ALLOWED_TRANSITIONS[project.state];
   if (!allowedNext.includes(data.state)) {
     throw new Error(
-      `Invalid state transition from ${project.state} to ${data.state}`
+      `Invalid state transition from ${project.state} to ${data.state}`,
     );
   }
 
@@ -73,9 +67,7 @@ export const transitionProjectState = async (
   return updateProjectState(projectId, data);
 };
 
-export const deleteStudentProject = async (
-  projectId: string,
-  userId: string
+export const deleteStudentProject = async (projectId: string, userId: string
 ) => {
   const result = await deleteProjectById(projectId, userId);
   if (result.count === 0) {

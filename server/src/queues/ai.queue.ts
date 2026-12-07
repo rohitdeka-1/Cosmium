@@ -52,7 +52,7 @@ export const startAiQueue = (handlers: AiJobHandlers): void => {
       connection: workerConn,
       // Limit concurrent Gemini calls so we don't hit API rate limits
       concurrency: 3,
-    }
+    },
   );
 
   aiWorker.on("failed", (job, err) => {
@@ -66,10 +66,7 @@ export const startAiQueue = (handlers: AiJobHandlers): void => {
  * Enqueues an AI job on BullMQ and waits for the worker result.
  * Falls back to direct execution when Redis is not configured.
  */
-export const enqueueAiJob = async <K extends AiJobName, R>(
-  name: K,
-  data: AiJobMap[K],
-  directFallback: (payload: AiJobMap[K]) => Promise<R>
+export const enqueueAiJob = async <K extends AiJobName, R>(name: K, data: AiJobMap[K], directFallback: (payload: AiJobMap[K]) => Promise<R>
 ): Promise<R> => {
   if (!aiQueue || !aiQueueEvents) {
     return directFallback(data);
@@ -89,7 +86,7 @@ export const getAiQueueStats = async () => {
     "waiting",
     "active",
     "completed",
-    "failed"
+    "failed",
   );
 
   return {

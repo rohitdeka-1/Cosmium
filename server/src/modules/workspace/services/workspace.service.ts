@@ -37,10 +37,7 @@ export const getProjectFiles = async (projectId: string, userId: string) => {
   return listWorkspaceFiles(projectId);
 };
 
-export const saveProjectFile = async (
-  projectId: string,
-  userId: string,
-  input: SaveFileInput
+export const saveProjectFile = async (projectId: string, userId: string, input: SaveFileInput
 ) => {
   await assertOwnership(projectId, userId);
   const path = normalizeWorkspacePath(input.path);
@@ -53,10 +50,7 @@ export const saveProjectFile = async (
   });
 };
 
-export const createProjectEntry = async (
-  projectId: string,
-  userId: string,
-  input: CreateEntryInput
+export const createProjectEntry = async (projectId: string, userId: string, input: CreateEntryInput
 ) => {
   await assertOwnership(projectId, userId);
   const path = normalizeWorkspacePath(input.path);
@@ -75,10 +69,7 @@ export const createProjectEntry = async (
   });
 };
 
-export const deleteProjectEntry = async (
-  projectId: string,
-  userId: string,
-  rawPath: string
+export const deleteProjectEntry = async (projectId: string, userId: string, rawPath: string
 ) => {
   await assertOwnership(projectId, userId);
   const path = normalizeWorkspacePath(rawPath);
@@ -94,11 +85,7 @@ export const deleteProjectEntry = async (
 
 export const vfsService = {
   getSnapshot: (projectId: string) => listWorkspaceFiles(projectId),
-  writeFile: (
-    projectId: string,
-    rawPath: string,
-    content: string,
-    language?: string
+  writeFile: (projectId: string, rawPath: string, content: string, language?: string
   ) =>
     upsertWorkspaceFile({
       projectId,

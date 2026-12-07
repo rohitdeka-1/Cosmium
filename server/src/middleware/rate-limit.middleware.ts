@@ -8,7 +8,10 @@ function limiter(limit: number) {
     limit,
     standardHeaders: "draft-8",
     legacyHeaders: false,
-    message: { success: false, message: "Too many requests. Please try again later." },
+    message: {
+      success: false,
+      message: "Too many requests. Please try again later.",
+    },
   });
 }
 

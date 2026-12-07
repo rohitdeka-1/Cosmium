@@ -3,9 +3,7 @@ import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import { getUserUsage } from "../services/credits.service.ts";
 import { listSubscriptionPlans } from "../services/plans.service.ts";
 
-export const getPublicPlans = async (
-  _req: Request,
-  res: Response
+export const getPublicPlans = async (_req: Request, res: Response
 ): Promise<void> => {
   try {
     const plans = await listSubscriptionPlans(true);
@@ -17,9 +15,7 @@ export const getPublicPlans = async (
   }
 };
 
-export const getMyUsage = async (
-  req: AuthRequest,
-  res: Response
+export const getMyUsage = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });

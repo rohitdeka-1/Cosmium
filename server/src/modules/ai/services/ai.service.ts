@@ -81,7 +81,8 @@ const walkthroughInProgress = new Map<string, Promise<unknown>>();
 const clarificationInProgress = new Map<string, Promise<ClarifyResponse>>();
 const setupInProgress = new Map<string, Promise<unknown>>();
 
-export const runProjectWalkthroughJob = async (projectId: string, userId: string) => {
+export const runProjectWalkthroughJob = async (projectId: string, userId: string
+) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) throw new Error("Project not found");
 
@@ -97,13 +98,11 @@ export const runProjectWalkthroughJob = async (projectId: string, userId: string
   if (existing) return existing;
 
   const generate = async () => {
-    const files = project.files
-      .slice(0, 20)
-      .map((file) => ({
-        path: file.path,
-        isDirectory: file.isDirectory,
-        content: file.isDirectory ? "" : file.content.slice(0, 5000),
-      }));
+    const files = project.files.slice(0, 20).map((file) => ({
+      path: file.path,
+      isDirectory: file.isDirectory,
+      content: file.isDirectory ? "" : file.content.slice(0, 5000),
+    }));
 
     const response = await getAiClient().models.generateContent({
       model: envConfig.GEMINI_MODEL,
@@ -155,7 +154,8 @@ export const runProjectWalkthroughJob = async (projectId: string, userId: string
   }
 };
 
-export const generateProjectWalkthrough = (projectId: string, userId: string) => {
+export const generateProjectWalkthrough = (projectId: string, userId: string
+) => {
   return enqueueAiJob("generate-walkthrough", { projectId, userId }, (data) =>
     runProjectWalkthroughJob(data.projectId, data.userId),
   );
@@ -164,7 +164,8 @@ export const generateProjectWalkthrough = (projectId: string, userId: string) =>
 // Share an in-progress request so concurrent page loads do not start duplicate AI calls.
 const guidanceInProgress = new Map<string, Promise<unknown>>();
 
-export const runStepGuidanceJob = async (projectId: string, userId: string, requestedStepIndex?: number) => {
+export const runStepGuidanceJob = async (projectId: string, userId: string, requestedStepIndex?: number
+) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) throw new Error("Project not found");
 
@@ -251,7 +252,8 @@ Return only JSON: {"overview":"...", "article":{"headline":"...", "sections":[{"
   }
 };
 
-export const generateStepGuidance = (projectId: string, userId: string, requestedStepIndex?: number) => {
+export const generateStepGuidance = (projectId: string, userId: string, requestedStepIndex?: number
+) => {
   return enqueueAiJob(
     "generate-guidance",
     { projectId, userId, stepIndex: requestedStepIndex },
@@ -259,7 +261,8 @@ export const generateStepGuidance = (projectId: string, userId: string, requeste
   );
 };
 
-export const generateClarifyingQuestions = async (projectId: string, userId: string): Promise<ClarifyResponse> => {
+export const generateClarifyingQuestions = async (projectId: string, userId: string
+): Promise<ClarifyResponse> => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) {
     throw new Error("Project not found");
@@ -306,7 +309,8 @@ export const generateClarifyingQuestions = async (projectId: string, userId: str
   }
 };
 
-export const runSetupWorkspaceJob = async (projectId: string, userId: string, answers: ClarificationAnswer[]) => {
+export const runSetupWorkspaceJob = async (projectId: string, userId: string, answers: ClarificationAnswer[]
+) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) {
     throw new Error("Project not found");
@@ -407,7 +411,8 @@ export const runSetupWorkspaceJob = async (projectId: string, userId: string, an
   }
 };
 
-export const setupProjectWorkspace = (projectId: string, userId: string, answers: ClarificationAnswer[]) => {
+export const setupProjectWorkspace = (projectId: string, userId: string, answers: ClarificationAnswer[]
+) => {
   return enqueueAiJob(
     "setup-workspace",
     { projectId, userId, answers },
@@ -415,7 +420,8 @@ export const setupProjectWorkspace = (projectId: string, userId: string, answers
   );
 };
 
-export const streamStuckHelp = async (projectId: string, userId: string, input: StuckRequestDTO, onToken: (chunk: string) => void): Promise<string> => {
+export const streamStuckHelp = async (projectId: string, userId: string, input: StuckRequestDTO, onToken: (chunk: string) => void
+): Promise<string> => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) {
     throw new Error("Project not found");
@@ -438,8 +444,7 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
   const prompt = buildStuckContextPrompt({
     topic: project.topic,
     currentStepIndex: project.currentStepIndex,
-    curriculumPlan:
-      project.curriculumPlan as unknown as CurriculumPlan | null,
+    curriculumPlan: project.curriculumPlan as unknown as CurriculumPlan | null,
     files: project.files,
     activeFilePath: input.activeFilePath,
     selectedCode: input.selectedCode,

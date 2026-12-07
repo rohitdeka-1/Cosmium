@@ -55,10 +55,7 @@ export const listAdminUsers = async (search?: string) => {
   });
 };
 
-export const updateAdminUserPlan = async (
-  userId: string,
-  plan: PlanTier,
-  resetCredits: boolean
+export const updateAdminUserPlan = async (userId: string, plan: PlanTier, resetCredits: boolean
 ) => {
   return prisma.$transaction(async (tx) => {
     const existing = await tx.user.findUnique({
@@ -108,10 +105,7 @@ export const updateAdminUserPlan = async (
   });
 };
 
-export const adjustAdminUserCredits = async (
-  userId: string,
-  amount: number,
-  reason: string
+export const adjustAdminUserCredits = async (userId: string, amount: number, reason: string
 ) => {
   return prisma.$transaction(async (tx) => {
     const existing = await tx.user.findUnique({
@@ -150,9 +144,7 @@ export const adjustAdminUserCredits = async (
   });
 };
 
-export const rechargeAdminUserCredits = async (
-  userId: string,
-  amount?: number
+export const rechargeAdminUserCredits = async (userId: string, amount?: number
 ) => {
   const user = await prisma.user.findUnique({
     where: { id: userId },
@@ -191,7 +183,10 @@ export const rechargeAdminUserCredits = async (
         userId,
         amount: delta,
         balanceAfter: newBalance,
-        reason: amount !== undefined ? "ADMIN_RECHARGE_TOPUP" : "ADMIN_RECHARGE_REFILL",
+        reason:
+          amount !== undefined
+            ? "ADMIN_RECHARGE_TOPUP"
+            : "ADMIN_RECHARGE_REFILL",
       },
     });
 

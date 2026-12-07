@@ -25,14 +25,10 @@ export type AiJobHandlers = {
   [K in AiJobName]: (data: AiJobMap[K]) => Promise<unknown>;
 };
 
-export const runAiJob = async (
-  handlers: AiJobHandlers,
-  name: string,
-  data: unknown
+export const runAiJob = async (handlers: AiJobHandlers, name: string, data: unknown
 ): Promise<unknown> => {
   const handler = handlers[name as AiJobName] as
-    | ((payload: unknown) => Promise<unknown>)
-    | undefined;
+    ((payload: unknown) => Promise<unknown>) | undefined;
 
   if (!handler) {
     throw new Error(`No handler registered for AI job: ${name}`);

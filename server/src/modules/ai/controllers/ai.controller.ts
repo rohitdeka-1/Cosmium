@@ -2,7 +2,11 @@ import type { Response } from "express";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import { projectIdParamSchema } from "../../projects/schemas/projects.schema.ts";
 import { InsufficientCreditsError } from "../../credits/services/credits.service.ts";
-import { guidanceRequestSchema, setupSchema, stuckSchema } from "../schemas/ai.schema.ts";
+import {
+  guidanceRequestSchema,
+  setupSchema,
+  stuckSchema,
+} from "../schemas/ai.schema.ts";
 import {
   generateClarifyingQuestions,
   generateProjectWalkthrough,
@@ -11,39 +15,84 @@ import {
   streamStuckHelp,
 } from "../services/ai.service.ts";
 
-export const walkthrough = async (req: AuthRequest, res: Response): Promise<void> => {
-  if (!req.user) { res.status(401).json({ success: false, message: "Unauthorized" }); return; }
+export const walkthrough = async (req: AuthRequest, res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
   const params = projectIdParamSchema.safeParse(req.params);
-  if (!params.success) { res.status(400).json({ success: false, message: "Invalid project ID" }); return; }
+  if (!params.success) {
+    res.status(400).json({ success: false, message: "Invalid project ID" });
+    return;
+  }
   try {
-    const data = await generateProjectWalkthrough(params.data.projectId, req.user.userId);
+    const data = await generateProjectWalkthrough(
+      params.data.projectId,
+      req.user.userId,
+    );
     res.status(200).json({ success: true, data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "";
-    if (message === "Project not found" || message === "Learning plan not found") res.status(404).json({ success: false, message });
-    else { console.error("Failed to generate project walkthrough", err); res.status(502).json({ success: false, message: "Couldn't prepare the project walkthrough. Please try again." }); }
+    if (
+      message === "Project not found" ||
+      message === "Learning plan not found"
+    )
+      res.status(404).json({ success: false, message });
+    else {
+      console.error("Failed to generate project walkthrough", err);
+      res
+        .status(502)
+        .json({
+          success: false,
+          message:
+            "Couldn't prepare the project walkthrough. Please try again.",
+        });
+    }
   }
 };
 
-export const guidance = async (req: AuthRequest, res: Response): Promise<void> => {
-  if (!req.user) { res.status(401).json({ success: false, message: "Unauthorized" }); return; }
+export const guidance = async (req: AuthRequest, res: Response
+): Promise<void> => {
+  if (!req.user) {
+    res.status(401).json({ success: false, message: "Unauthorized" });
+    return;
+  }
   const params = projectIdParamSchema.safeParse(req.params);
 
-  if (!params.success) { res.status(400).json({ success: false, message: "Invalid project ID" }); return; }
+  if (!params.success) {
+    res.status(400).json({ success: false, message: "Invalid project ID" });
+    return;
+  }
 
   const body = guidanceRequestSchema.safeParse(req.body ?? {});
 
-  if (!body.success) { res.status(400).json({ success: false, message: "Invalid step index" }); return; }
+  if (!body.success) {
+    res.status(400).json({ success: false, message: "Invalid step index" });
+    return;
+  }
   try {
-    const data = await generateStepGuidance(params.data.projectId, req.user.userId, body.data.stepIndex);
+    const data = await generateStepGuidance(
+      params.data.projectId,
+      req.user.userId,
+      body.data.stepIndex,
+    );
     res.status(200).json({ success: true, data });
   } catch (err) {
     const message = err instanceof Error ? err.message : "";
-    if (message === "Project not found" || message === "Current step not found") {
+    if (
+      message === "Project not found" ||
+      message === "Current step not found"
+    ) {
       res.status(404).json({ success: false, message });
     } else {
       console.error("Failed to generate step guidance", err);
-      res.status(502).json({ success: false, message: "Couldn't prepare the step-by-step guide. Please try again." });
+      res
+        .status(502)
+        .json({
+          success: false,
+          message: "Couldn't prepare the step-by-step guide. Please try again.",
+        });
     }
   }
 };
@@ -53,9 +102,7 @@ const writeSseEvent = (res: Response, event: string, data: unknown) => {
   res.write(`data: ${JSON.stringify(data)}\n\n`);
 };
 
-export const clarify = async (
-  req: AuthRequest,
-  res: Response
+export const clarify = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -75,7 +122,7 @@ export const clarify = async (
   try {
     const result = await generateClarifyingQuestions(
       parsedParams.data.projectId,
-      req.user.userId
+      req.user.userId,
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
@@ -86,10 +133,7 @@ export const clarify = async (
   }
 };
 
-export const setup = async (
-  req: AuthRequest,
-  res: Response
-): Promise<void> => {
+export const setup = async (req: AuthRequest, res: Response): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
     return;
@@ -119,7 +163,7 @@ export const setup = async (
     const result = await setupProjectWorkspace(
       parsedParams.data.projectId,
       req.user.userId,
-      parsedBody.data.answers
+      parsedBody.data.answers,
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
@@ -136,15 +180,17 @@ export const setup = async (
     }
     const message =
       err instanceof Error ? err.message : "Failed to setup workspace";
-    const status = message === "Project not found" ? 404 : message.startsWith("Please choose a programming language") ? 400 : 500;
+    const status =
+      message === "Project not found"
+        ? 404
+        : message.startsWith("Please choose a programming language")
+          ? 400
+          : 500;
     res.status(status).json({ success: false, message });
   }
 };
 
-export const stuck = async (
-  req: AuthRequest,
-  res: Response
-): Promise<void> => {
+export const stuck = async (req: AuthRequest, res: Response): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
     return;
@@ -187,7 +233,7 @@ export const stuck = async (
       (token) => {
         startStream();
         writeSseEvent(res, "token", { token });
-      }
+      },
     );
 
     startStream();
@@ -209,7 +255,10 @@ export const stuck = async (
         err instanceof Error ? err.message : "Failed to stream AI response";
       res.status(message === "Project not found" ? 404 : 502).json({
         success: false,
-        message: message === "Project not found" ? message : "Failed to stream AI response",
+        message:
+          message === "Project not found"
+            ? message
+            : "Failed to stream AI response",
       });
     } else {
       writeSseEvent(res, "error", { message: "Failed to stream AI response" });

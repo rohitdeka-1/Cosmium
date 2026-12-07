@@ -51,9 +51,7 @@ export const findProjectById = async (projectId: string, userId: string) => {
   });
 };
 
-export const updateProjectState = async (
-  projectId: string,
-  data: UpdateProjectStateDTO
+export const updateProjectState = async (projectId: string, data: UpdateProjectStateDTO
 ) => {
   return prisma.project.update({
     where: { id: projectId },

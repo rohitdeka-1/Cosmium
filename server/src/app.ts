@@ -13,37 +13,36 @@ const allowedOrigins = envConfig.CORS_ORIGIN.split(",").map((o) => o.trim());
 
 app.use(helmet());
 app.use(
-    cors({
-        origin: allowedOrigins,
-        credentials: true,
-        allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
-    })
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+  }),
 );
 app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-
 app.get("/", (req: Request, res: Response) => {
-    res.json({
-        status: "Server is Running Ok",
-        message: "Welcome to Cosmium Production Server"
-    })
-})
+  res.json({
+    status: "Server is Running Ok",
+    message: "Welcome to Cosmium Production Server",
+  });
+});
 
 app.use("/api/v1", apiRoutes);
 
 app.get("/health/database", async (_elreq: Request, res: Response) => {
-    try {
-        await prisma.$queryRaw`SELECT 1`;
-        res.json({ status: "ok", database: "connected" });
-    } catch {
-        res.status(503).json({ status: "error", database: "unavailable" });
-    }
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", database: "connected" });
+  } catch {
+    res.status(503).json({ status: "error", database: "unavailable" });
+  }
 });
 
 app.use((_req: Request, res: Response) => {
-    res.status(404).json({ success: false, message: "Route not found" });
+  res.status(404).json({ success: false, message: "Route not found" });
 });
 
 app.use(errorHandler);

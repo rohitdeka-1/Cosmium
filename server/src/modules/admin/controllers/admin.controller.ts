@@ -23,9 +23,7 @@ import {
   updateAdminUserPlan,
 } from "../services/admin.service.ts";
 
-export const overview = async (
-  _req: AuthRequest,
-  res: Response
+export const overview = async (_req: AuthRequest, res: Response
 ): Promise<void> => {
   try {
     const data = await getAdminOverview();
@@ -37,9 +35,7 @@ export const overview = async (
   }
 };
 
-export const listUsers = async (
-  req: AuthRequest,
-  res: Response
+export const listUsers = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   const search =
     typeof req.query.search === "string" ? req.query.search.trim() : undefined;
@@ -48,15 +44,12 @@ export const listUsers = async (
     const users = await listAdminUsers(search);
     res.status(200).json({ success: true, data: users });
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to load users";
+    const message = err instanceof Error ? err.message : "Failed to load users";
     res.status(500).json({ success: false, message });
   }
 };
 
-export const updateUserPlan = async (
-  req: AuthRequest,
-  res: Response
+export const updateUserPlan = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   const parsedParams = userIdParamSchema.safeParse(req.params);
   if (!parsedParams.success) {
@@ -82,7 +75,7 @@ export const updateUserPlan = async (
     const user = await updateAdminUserPlan(
       parsedParams.data.userId,
       parsedBody.data.plan as PlanTier,
-      parsedBody.data.resetCredits
+      parsedBody.data.resetCredits,
     );
     res.status(200).json({ success: true, data: user });
   } catch (err) {
@@ -93,9 +86,7 @@ export const updateUserPlan = async (
   }
 };
 
-export const adjustUserCredits = async (
-  req: AuthRequest,
-  res: Response
+export const adjustUserCredits = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   const parsedParams = userIdParamSchema.safeParse(req.params);
   if (!parsedParams.success) {
@@ -121,7 +112,7 @@ export const adjustUserCredits = async (
     const user = await adjustAdminUserCredits(
       parsedParams.data.userId,
       parsedBody.data.amount,
-      parsedBody.data.reason
+      parsedBody.data.reason,
     );
     res.status(200).json({ success: true, data: user });
   } catch (err) {
@@ -132,9 +123,7 @@ export const adjustUserCredits = async (
   }
 };
 
-export const rechargeUserCredits = async (
-  req: AuthRequest,
-  res: Response
+export const rechargeUserCredits = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   const parsedParams = userIdParamSchema.safeParse(req.params);
   if (!parsedParams.success) {
@@ -159,7 +148,7 @@ export const rechargeUserCredits = async (
   try {
     const user = await rechargeAdminUserCredits(
       parsedParams.data.userId,
-      parsedBody.data.amount
+      parsedBody.data.amount,
     );
     res.status(200).json({ success: true, data: user });
   } catch (err) {
@@ -170,9 +159,7 @@ export const rechargeUserCredits = async (
   }
 };
 
-export const listTransactions = async (
-  _req: AuthRequest,
-  res: Response
+export const listTransactions = async (_req: AuthRequest, res: Response
 ): Promise<void> => {
   try {
     const transactions = await listRecentCreditTransactions();
@@ -184,9 +171,7 @@ export const listTransactions = async (
   }
 };
 
-export const listPlans = async (
-  _req: AuthRequest,
-  res: Response
+export const listPlans = async (_req: AuthRequest, res: Response
 ): Promise<void> => {
   try {
     const plans = await listSubscriptionPlans(false);
@@ -198,9 +183,7 @@ export const listPlans = async (
   }
 };
 
-export const updatePlan = async (
-  req: AuthRequest,
-  res: Response
+export const updatePlan = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   const parsedParams = planTierParamSchema.safeParse(req.params);
   if (!parsedParams.success) {
@@ -225,7 +208,7 @@ export const updatePlan = async (
   try {
     const updated = await updateSubscriptionPlan(
       parsedParams.data.tier as PlanTier,
-      parsedBody.data
+      parsedBody.data,
     );
     res.status(200).json({ success: true, data: updated });
   } catch (err) {
@@ -235,9 +218,7 @@ export const updatePlan = async (
   }
 };
 
-export const queueStats = async (
-  _req: AuthRequest,
-  res: Response
+export const queueStats = async (_req: AuthRequest, res: Response
 ): Promise<void> => {
   try {
     const stats = await getAiQueueStats();

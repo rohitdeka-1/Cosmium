@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { requireAuth } from "../../../middleware/auth.middleware.ts";
-import { getMyUsage, getPublicPlans } from "../controllers/credits.controller.ts";
+import {
+  getMyUsage,
+  getPublicPlans,
+} from "../controllers/credits.controller.ts";
 
 const creditsRoutes = Router();
 

@@ -26,3 +26,4 @@ jobs:
             git pull origin main
             sudo docker compose -f compose.prod.yaml up -d --build api
             sudo docker image prune -f
+

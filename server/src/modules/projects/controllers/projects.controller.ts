@@ -15,7 +15,8 @@ import {
   transitionProjectState,
 } from "../services/projects.service.ts";
 
-export const create = async (req: AuthRequest, res: Response): Promise<void> => {
+export const create = async (req: AuthRequest, res: Response
+): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
     return;
@@ -68,9 +69,7 @@ export const list = async (req: AuthRequest, res: Response): Promise<void> => {
   }
 };
 
-export const getById = async (
-  req: AuthRequest,
-  res: Response
+export const getById = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -90,7 +89,7 @@ export const getById = async (
   try {
     const project = await getStudentProjectById(
       parsedParams.data.projectId,
-      req.user.userId
+      req.user.userId,
     );
     res.status(200).json({ success: true, data: project });
   } catch (err) {
@@ -100,9 +99,7 @@ export const getById = async (
   }
 };
 
-export const updateState = async (
-  req: AuthRequest,
-  res: Response
+export const updateState = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -136,7 +133,7 @@ export const updateState = async (
       {
         state: parsedBody.data.state as ProjectState,
         currentStepIndex: parsedBody.data.currentStepIndex,
-      }
+      },
     );
     res.status(200).json({ success: true, data: updated });
   } catch (err) {
@@ -153,7 +150,8 @@ export const updateState = async (
   }
 };
 
-export const remove = async (req: AuthRequest, res: Response): Promise<void> => {
+export const remove = async (req: AuthRequest, res: Response
+): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
     return;
@@ -172,7 +170,7 @@ export const remove = async (req: AuthRequest, res: Response): Promise<void> => 
   try {
     const result = await deleteStudentProject(
       parsedParams.data.projectId,
-      req.user.userId
+      req.user.userId,
     );
     res.status(200).json({
       success: true,

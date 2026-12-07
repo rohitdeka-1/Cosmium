@@ -13,7 +13,8 @@ import {
   saveProjectFile,
 } from "../services/workspace.service.ts";
 
-const handleWorkspaceError = (res: Response, err: unknown, fallback: string) => {
+const handleWorkspaceError = (res: Response, err: unknown, fallback: string
+) => {
   const message = err instanceof Error ? err.message : fallback;
   const status =
     message === "Project not found" || message === "File or folder not found"
@@ -26,9 +27,7 @@ const handleWorkspaceError = (res: Response, err: unknown, fallback: string) => 
   res.status(status).json({ success: false, message });
 };
 
-export const listFiles = async (
-  req: AuthRequest,
-  res: Response
+export const listFiles = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -48,7 +47,7 @@ export const listFiles = async (
   try {
     const files = await getProjectFiles(
       parsedParams.data.projectId,
-      req.user.userId
+      req.user.userId,
     );
     res.status(200).json({ success: true, data: files });
   } catch (err) {
@@ -56,9 +55,7 @@ export const listFiles = async (
   }
 };
 
-export const saveFile = async (
-  req: AuthRequest,
-  res: Response
+export const saveFile = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -89,7 +86,7 @@ export const saveFile = async (
     const file = await saveProjectFile(
       parsedParams.data.projectId,
       req.user.userId,
-      parsedBody.data
+      parsedBody.data,
     );
     res.status(200).json({ success: true, data: file });
   } catch (err) {
@@ -97,9 +94,7 @@ export const saveFile = async (
   }
 };
 
-export const createEntry = async (
-  req: AuthRequest,
-  res: Response
+export const createEntry = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -130,7 +125,7 @@ export const createEntry = async (
     const entry = await createProjectEntry(
       parsedParams.data.projectId,
       req.user.userId,
-      parsedBody.data
+      parsedBody.data,
     );
     res.status(201).json({ success: true, data: entry });
   } catch (err) {
@@ -138,9 +133,7 @@ export const createEntry = async (
   }
 };
 
-export const deleteEntry = async (
-  req: AuthRequest,
-  res: Response
+export const deleteEntry = async (req: AuthRequest, res: Response
 ): Promise<void> => {
   if (!req.user) {
     res.status(401).json({ success: false, message: "Unauthorized" });
@@ -171,7 +164,7 @@ export const deleteEntry = async (
     const result = await deleteProjectEntry(
       parsedParams.data.projectId,
       req.user.userId,
-      parsedBody.data.path
+      parsedBody.data.path,
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {

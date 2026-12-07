@@ -17,15 +17,27 @@ test("unmatched routes return JSON and authentication requests are rate limited"
     const base = `http://127.0.0.1:${address.port}`;
     const missing = await fetch(`${base}/missing`);
     assert.equal(missing.status, 404);
-    assert.deepEqual(await missing.json(), { success: false, message: "Route not found" });
+    assert.deepEqual(await missing.json(), {
+      success: false,
+      message: "Route not found",
+    });
 
     for (let i = 0; i < 20; i++) {
-      const response = await fetch(`${base}/api/v1/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+      const response = await fetch(`${base}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{}",
+      });
       assert.notEqual(response.status, 429);
     }
-    const limited = await fetch(`${base}/api/v1/auth/login`, { method: "POST" });
+    const limited = await fetch(`${base}/api/v1/auth/login`, {
+      method: "POST",
+    });
     assert.equal(limited.status, 429);
-    assert.deepEqual(await limited.json(), { success: false, message: "Too many requests. Please try again later." });
+    assert.deepEqual(await limited.json(), {
+      success: false,
+      message: "Too many requests. Please try again later.",
+    });
     assert.ok(limited.headers.get("retry-after"));
   } finally {
     server.close();
