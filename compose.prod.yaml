@@ -53,6 +53,7 @@ services:
         condition: service_started
     environment:
       NODE_ENV: production
+      TRUST_PROXY_HOPS: 1
       PORT: 8080
       DATABASE_URL: postgresql://${POSTGRES_USER:-cosmium_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-cosmium}?schema=public
       REDIS_URL: redis://redis:6379

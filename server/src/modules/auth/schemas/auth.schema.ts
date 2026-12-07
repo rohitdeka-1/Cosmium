@@ -9,8 +9,8 @@ export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email address"),
   password: z
     .string()
-    .min(6, "Password must be at least 6 characters")
-    .max(100, "Password is too long"),
+    .min(8, "Password must be at least 8 characters")
+    .refine((password) => Buffer.byteLength(password, "utf8") <= 72, "Password must be at most 72 UTF-8 bytes"),
 });
 
 export const loginSchema = z.object({

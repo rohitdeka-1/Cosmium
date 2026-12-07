@@ -2,6 +2,7 @@ import app from "./app.ts";
 import envConfig from "./config/envConfig.ts";
 import prisma from "./config/database.ts";
 import { closeAiQueue, startAiQueue } from "./queues/ai.queue.ts";
+import { closeVerificationStore } from "./modules/auth/services/verification.service.ts";
 import {
   runProjectWalkthroughJob,
   runSetupWorkspaceJob,
@@ -37,6 +38,7 @@ void startServer();
 
 const shutdown = async () => {
   await closeAiQueue();
+  await closeVerificationStore();
   await prisma.$disconnect();
   process.exit(0);
 };

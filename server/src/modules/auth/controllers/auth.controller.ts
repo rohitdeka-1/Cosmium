@@ -10,6 +10,7 @@ import {
   AccountBannedError,
   BlockedEmailError,
   EmailVerificationError,
+  EmailVerificationUnavailableError,
   getCurrentUser,
   InvalidCredentialsError,
   loginUser,
@@ -53,7 +54,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
   if (!parsed.success) {
     res.status(400).json({
-      message: "validation Failed",
+      message: parsed.error.issues[0]?.message || "Validation failed",
       errors: parsed.error.flatten().fieldErrors,
     });
     return;
@@ -61,22 +62,16 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
   try {
     const result = await registerUser(parsed.data);
-    if (result.requiresVerification) {
-      res.status(200).json({
-        success: true,
-        message: "Verification link sent to your email",
-        data: { requiresVerification: true, email: result.email },
-      });
-      return;
-    }
-
-    setRefreshCookie(res, result.refreshToken);
-    res.status(201).json({
+    res.status(200).json({
       success: true,
-      message: "User registered successfully",
-      data: { user: result.user, token: result.token },
+      message: "Verification link sent to your email",
+      data: { requiresVerification: true, email: result.email },
     });
   } catch (err) {
+    if (err instanceof EmailVerificationUnavailableError) {
+      res.status(503).json({ success: false, message: err.message });
+      return;
+    }
     if (err instanceof AccountBannedError) {
       res.status(403).json({ success: false, code: "ACCOUNT_BANNED", message: err.message });
       return;

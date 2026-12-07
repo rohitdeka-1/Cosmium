@@ -43,6 +43,7 @@ export class UserAlreadyExistsError extends Error { }
 export class InvalidCredentialsError extends Error { }
 export class SessionExpiredError extends Error { }
 export class AccountBannedError extends Error { }
+export class EmailVerificationUnavailableError extends Error { }
 
 const hashToken = (token: string): string => {
   return createHash("sha256").update(token).digest("hex");
@@ -62,9 +63,7 @@ const signRefreshToken = (payload: JWTUser) => {
   );
 };
 
-export type RegisterResult =
-  | ({ requiresVerification: false } & AuthServiceResult)
-  | { requiresVerification: true; email: string };
+export type RegisterResult = { requiresVerification: true; email: string };
 
 const issueAuthSession = async (
   user: safeUser,
@@ -80,6 +79,10 @@ const issueAuthSession = async (
 export const registerUser = async (
   data: RegisterDTO
 ): Promise<RegisterResult> => {
+  if (!isEmailVerificationEnabled()) {
+    throw new EmailVerificationUnavailableError("Email verification is unavailable. Please try again later.");
+  }
+
   await assertAllowedRegistrationEmail(data.email);
   const canonicalEmail = normalizeCanonicalEmail(data.email);
 
@@ -97,46 +100,20 @@ export const registerUser = async (
   const SALT = 10;
   const passwordHash = await bcrypt.hash(data.password, SALT);
 
-  if (isEmailVerificationEnabled()) {
-    const token = await createVerificationToken({
-      name: data.name,
-      email: data.email,
-      canonicalEmail,
-      passwordHash,
-    });
-    const verifyUrl = buildVerificationUrl(token);
-    await sendVerificationLinkEmail({
-      to: data.email,
-      name: data.name,
-      verifyUrl,
-      expiresMinutes: 15,
-    });
-    return { requiresVerification: true, email: data.email };
-  }
-
-  let user;
-  try {
-    user = await createUser({
-      name: data.name,
-      email: data.email,
-      canonicalEmail,
-      passwordHash,
-      creditsBalance: await getPlanAllowance(PlanTier.FREE),
-    });
-  } catch (err) {
-    if (
-      typeof err === "object" &&
-      err !== null &&
-      "code" in err &&
-      err.code === "P2002"
-    ) {
-      throw new UserAlreadyExistsError("User already exists");
-    }
-    throw err;
-  }
-
-  const session = await issueAuthSession(user, 0);
-  return { requiresVerification: false, ...session };
+  const token = await createVerificationToken({
+    name: data.name,
+    email: data.email,
+    canonicalEmail,
+    passwordHash,
+  });
+  const verifyUrl = buildVerificationUrl(token);
+  await sendVerificationLinkEmail({
+    to: data.email,
+    name: data.name,
+    verifyUrl,
+    expiresMinutes: 15,
+  });
+  return { requiresVerification: true, email: data.email };
 };
 
 export const verifyEmailToken = async (

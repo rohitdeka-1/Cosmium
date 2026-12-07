@@ -49,6 +49,19 @@ npm run dev
 
 Check the database connection at `http://localhost:8080/health/database`.
 
+### Account verification and proxy settings
+
+Signup requires email verification. Set `GOOGLE_APP_GMAIL` and
+`GOOGLE_APP_PASSWORD` in `server/.env`; registration returns an error rather
+than creating an unverified account when they are missing. New passwords must
+have at least eight characters and fit within bcrypt's 72-byte UTF-8 limit.
+Existing accounts can continue using their current passwords.
+
+The API does not trust forwarded client addresses by default. The production
+Compose stack sets `TRUST_PROXY_HOPS=1` for its single Caddy proxy. Only change
+this setting to match the trusted proxies directly in front of the API, and do
+not expose the API directly when trusting a proxy.
+
 ### Redis and BullMQ
 
 Docker Compose starts Redis with a persistent volume and a health check. The

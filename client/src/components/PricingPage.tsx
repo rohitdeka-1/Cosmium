@@ -98,7 +98,18 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
           <h1>Make room for <span>your next idea.</span></h1>
           <p>Explore the plans and choose the space to keep learning.</p>
         </div>
-        <div className="pricing-preview"><span className="pricing-preview-dot" /> SECURE CHECKOUT <span>Powered by Cashfree</span></div>
+        <div className="pricing-preview">
+          <span className="pricing-preview-dot" /> SECURE CHECKOUT
+          <span className="pricing-cashfree-badge">
+            Powered by
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect width="24" height="24" rx="6" fill="#6933D3" />
+              <path d="M7.5 14.5L11.5 7.5H16.5L12.5 14.5H7.5Z" fill="#00D09C" />
+              <path d="M10.5 16.5L13 12H16.5L14 16.5H10.5Z" fill="#FFFFFF" />
+            </svg>
+            <strong>Cashfree</strong>
+          </span>
+        </div>
       </header>
 
       {paymentMessage && <p className="pricing-plan-state" role="status">{paymentMessage}</p>}

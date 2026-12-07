@@ -136,7 +136,7 @@ export default function AuthPage({
                       required
                       name="password"
                       type="password"
-                      minLength={6}
+                      minLength={authMode === "register" ? 8 : undefined}
                       placeholder="At least 6 characters"
                       autoComplete={
                         authMode === "register"

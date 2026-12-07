@@ -11,6 +11,7 @@ const optionalString = z.preprocess(
 const envSchema = z
   .object({
     PORT: z.coerce.number().int().positive().default(8080),
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
     DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
     CORS_ORIGIN: z.string().min(1).default("http://localhost:5173"),
     JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),

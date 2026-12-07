@@ -33,6 +33,11 @@ const getRedis = (): Redis | null => {
   return redisClient;
 };
 
+export const closeVerificationStore = async (): Promise<void> => {
+  if (redisClient) await redisClient.quit();
+  redisClient = undefined;
+};
+
 const verifyKey = (email: string) => `cosmium:verify:${email.toLowerCase()}`;
 
 export const buildVerificationUrl = (token: string): string => {
@@ -102,20 +107,33 @@ export const consumeVerificationToken = async (
     throw new EmailVerificationError("Invalid verification link.");
   }
 
-  const record = await getPendingVerification(decoded.email);
-  if (!record || record.nonce !== decoded.nonce) {
+  const key = verifyKey(decoded.email);
+  const redis = getRedis();
+  let record: PendingRegistration | null = null;
+
+  if (redis) {
+    // Compare the nonce and delete the matching record in one Redis operation.
+    const result = await redis.eval(`
+      local raw = redis.call("GET", KEYS[1])
+      if not raw then return nil end
+      local pending = cjson.decode(raw)
+      if pending.nonce ~= ARGV[1] then return nil end
+      redis.call("DEL", KEYS[1])
+      return raw
+    `, 1, key, decoded.nonce);
+    if (typeof result === "string") record = JSON.parse(result) as PendingRegistration;
+  } else {
+    const pending = memoryStore.get(key);
+    if (pending && pending.nonce === decoded.nonce && Date.now() <= pending.expiresAt) {
+      memoryStore.delete(key);
+      record = pending;
+    }
+  }
+
+  if (!record) {
     throw new EmailVerificationError(
       "Verification link has already been used or expired. Please sign up again."
     );
-  }
-
-  // Single-use: remove from store immediately
-  const key = verifyKey(decoded.email);
-  const redis = getRedis();
-  if (redis) {
-    await redis.del(key);
-  } else {
-    memoryStore.delete(key);
   }
 
   return record;

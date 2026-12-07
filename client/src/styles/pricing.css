@@ -6,6 +6,8 @@
 .pricing-hero p { max-width: 530px; margin-top: 13px; color: #9da0ae; font-size: 14px; line-height: 1.7; }
 .pricing-preview { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex: none; color: #a99bd0; font-size: 9px; font-weight: 700; letter-spacing: .11em; }
 .pricing-preview > span:last-child { width: 100%; padding-left: 14px; color: #777b8d; font-size: 11px; font-weight: 400; letter-spacing: 0; }
+.pricing-cashfree-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; }
+.pricing-cashfree-badge strong { color: #e2ddf8; font-weight: 700; letter-spacing: -.01em; }
 .pricing-preview-dot { width: 7px; height: 7px; border-radius: 50%; background: #ad98f2; }
 .pricing-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
 .pricing-card { display: flex; flex-direction: column; min-width: 0; padding: 23px 20px 20px; border: 1px solid #30323e; border-radius: 12px; background: #151821; }
