@@ -284,3 +284,12 @@
 .auth-terms a:hover {
   color: #e2d9ff;
 }
+.auth-forgot { justify-self: end; padding: 0; color: #bbaaf2; background: none; font-size: 12px; }
+.auth-forgot:hover { color: #ded5ff; }
+.reset-request-form { margin-top: 0; }
+.reset-page { min-height: 100dvh; padding: 38px 7%; display: flex; flex-direction: column; }
+.reset-page header a { display: inline-block; text-decoration: none; }
+.reset-card { width: min(100%, 440px); margin: auto; padding: 30px; }
+.reset-card h1 { font-size: 24px; }
+.reset-card > p { margin-top: 10px; color: #a3a5b4; font-size: 14px; line-height: 1.6; }
+.reset-link-button { display: flex; justify-content: center; padding: 12px; margin-top: 24px; text-decoration: none; }

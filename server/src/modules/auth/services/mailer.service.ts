@@ -61,3 +61,12 @@ export const sendVerificationLinkEmail = async (params: {
     html,
   });
 };
+
+export const sendPasswordResetEmail = async (email: string, resetUrl: string): Promise<void> => {
+  await getTransporter().sendMail({
+    from: `"Cosmium" <${envConfig.GOOGLE_APP_GMAIL}>`,
+    to: email,
+    subject: "Reset your Cosmium password",
+    text: `We received a request to reset your password.\n\nOpen this link within 15 minutes:\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
+  });
+};

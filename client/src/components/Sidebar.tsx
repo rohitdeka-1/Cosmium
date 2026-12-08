@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { Code2, CreditCard, ChevronRight, PanelLeftClose, Plus, ShieldCheck, Sparkles, X } from "lucide-react";
+import { Code2, CreditCard, ChevronRight, PanelLeftClose, Plus, ShieldCheck, X } from "lucide-react";
 import type { Project, User } from "../api";
 import { Logo, initials } from "./Shared";
 type Props = {
@@ -86,7 +86,7 @@ export default function Sidebar({
       <div className="side-bottom">
         <button className="side-credits-card" onClick={() => void goProfile("subscription")} aria-label="View credit usage and plan">
           <div className="side-credits-top">
-            <span>{(session.user.plan ?? "FREE")} PLAN</span>
+            <span>{(session.user.plan ?? "FREE").toLowerCase()} plan</span>
             <strong>{(session.user.creditsBalance ?? 200).toLocaleString()} credits</strong>
           </div>
           <div className="side-credits-track">
@@ -98,17 +98,6 @@ export default function Sidebar({
             />
           </div>
         </button>
-        <div className="side-note">
-          <span className="note-icon">
-            <Sparkles size={16} />
-          </span>
-          <p>
-            Every expert was
-            <br />
-            <strong>once a beginner.</strong>
-          </p>
-          <span className="note-star">✦</span>
-        </div>
         <button className="profile profile-link" onClick={() => void goProfile()} aria-label="Open profile">
           <span className="avatar">{initials(session.user.name)}</span>
           <span className="profile-info">

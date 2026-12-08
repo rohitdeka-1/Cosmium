@@ -2,6 +2,8 @@ import { useState, type Dispatch, type FormEvent, type SetStateAction } from "re
 import { ArrowRight, Code2, MessageCircle } from "lucide-react";
 import { Logo, Spinner } from "./Shared";
 import TypewriterWord from "./TypewriterWord";
+import { api } from "../api";
+import { getError } from "./Shared";
 type Props = {
   authMode: "login" | "register";
   setAuthMode: Dispatch<SetStateAction<"login" | "register">>;
@@ -26,6 +28,25 @@ export default function AuthPage({
   resendVerification,
 }: Props) {
   const [resentNote, setResentNote] = useState("");
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetSent, setResetSent] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetError, setResetError] = useState("");
+
+  async function requestReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setResetError("");
+    setResetLoading(true);
+    try {
+      await api("/auth/forgot-password", undefined, "POST", { email: resetEmail });
+      setResetSent(true);
+    } catch (err) {
+      setResetError(getError(err));
+    } finally {
+      setResetLoading(false);
+    }
+  }
   return (
     <div className="auth-shell">
       <div className="auth-main">
@@ -52,6 +73,8 @@ export default function AuthPage({
                 <h2>
                   {pendingVerificationEmail
                     ? "Check your email"
+                    : forgotOpen
+                      ? "Reset your password"
                     : authMode === "register"
                       ? "Create your account"
                       : "Welcome back"}
@@ -59,6 +82,8 @@ export default function AuthPage({
                 <p>
                   {pendingVerificationEmail
                     ? `We sent a verification link to ${pendingVerificationEmail}.`
+                    : forgotOpen
+                      ? "We’ll email you a link to choose a new password."
                     : authMode === "register"
                       ? "Start your learning journey."
                       : "Sign in to continue learning."}
@@ -105,6 +130,19 @@ export default function AuthPage({
                   </button>
                 </p>
               </div>
+            ) : forgotOpen ? (
+              <div className="auth-form">
+                {resetSent ? (
+                  <p role="status">If an account exists for this email, a reset link will be sent. Please check your inbox.</p>
+                ) : (
+                  <form className="auth-form reset-request-form" onSubmit={(event) => void requestReset(event)}>
+                    <label>Email address<input type="email" autoComplete="email" required value={resetEmail} onChange={(event) => setResetEmail(event.target.value)} placeholder="you@example.com" /></label>
+                    {resetError && <div className="error-box" role="alert">{resetError}</div>}
+                    <button className="primary auth-submit" disabled={resetLoading}>{resetLoading ? <Spinner /> : "Send reset link"}</button>
+                  </form>
+                )}
+                <p className="auth-switch text-center"><button type="button" onClick={() => { setForgotOpen(false); setResetSent(false); setResetError(""); }}>Back to sign in</button></p>
+              </div>
             ) : (
               <>
                 <form onSubmit={auth} className="auth-form">
@@ -137,7 +175,7 @@ export default function AuthPage({
                       name="password"
                       type="password"
                       minLength={authMode === "register" ? 8 : undefined}
-                      placeholder="At least 6 characters"
+                      placeholder={authMode === "register" ? "At least 8 characters" : "Your password"}
                       autoComplete={
                         authMode === "register"
                           ? "new-password"
@@ -145,6 +183,7 @@ export default function AuthPage({
                       }
                     />
                   </label>
+                  {authMode === "login" && <button type="button" className="auth-forgot" onClick={() => { setError(""); setForgotOpen(true); }}>Forgot password?</button>}
                   {authMode === "register" && (
                     <label className="auth-terms">
                       <input type="checkbox" name="termsAccepted" required />

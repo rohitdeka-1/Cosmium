@@ -39,3 +39,9 @@ export const verifyEmailSchema = z.object({
 export const resendVerificationSchema = z.object({
   email: z.string().trim().toLowerCase().email("Invalid email address"),
 });
+
+export const forgotPasswordSchema = resendVerificationSchema;
+export const resetPasswordSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/, "Invalid reset link"),
+  password: registerSchema.shape.password,
+});

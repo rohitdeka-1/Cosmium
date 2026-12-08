@@ -38,7 +38,7 @@
   border-bottom: 1px solid #30303c;
   background: #1b1c26;
 }
-.creation-brand, .creation-live {
+.creation-brand {
   display: flex;
   align-items: center;
   gap: 7px;
@@ -49,9 +49,6 @@
   white-space: nowrap;
 }
 .creation-brand-mark { color: #b9a5f6; font-size: 18px; line-height: 1; }
-.creation-header-divider { height: 13px; width: 1px; margin: 0 3px; background: #474553; }
-.creation-live { gap: 6px; color: #a9a0c4; font-size: 9px; letter-spacing: .06em; }
-.creation-live > span { width: 6px; height: 6px; border-radius: 50%; background: #b7a0f2; box-shadow: 0 0 8px #b7a0f280; }
 .creation-content { padding: 30px 28px 25px; }
 .creation-icon {
   display: grid;
@@ -75,13 +72,11 @@
   border-radius: 9px;
   background: #1e1e29;
 }
-.creation-topic-label { grid-column: 1 / -1; color: #81808f; font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .creation-topic-name { overflow: hidden; color: #dedce8; font-size: 13px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .creation-topic svg { align-self: center; color: #9d8dc9; }
 .creation-progress { height: 3px; overflow: hidden; margin-top: 25px; border-radius: 4px; background: #34323f; }
 .creation-progress span { display: block; width: 40%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, #ad96ee, #d4c8ff); animation: creation-progress-slide 1.8s ease-in-out infinite; }
-.creation-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; color: #858391; font-size: 11px; }
-.creation-current { display: inline-flex; align-items: center; gap: 8px; color: #c9c2d8; font-weight: 600; }
+.creation-footer { display: flex; align-items: center; gap: 8px; margin-top: 15px; color: #a4a3b0; font-size: 11px; }
 .creation-spinner { width: 13px; height: 13px; border: 1.5px solid #514b62; border-top-color: #c9b6fa; border-radius: 50%; animation: creation-spin 1s linear infinite; }
 @keyframes creation-progress-slide { from { transform: translateX(-110%); } to { transform: translateX(260%); } }
 @keyframes creation-spin { to { transform: rotate(360deg); } }
@@ -91,7 +86,6 @@
   .creation-brand { font-size: 8px; }
   .creation-content { padding: 25px 21px 22px; }
   .creation-card h2 { font-size: 21px; }
-  .creation-footer { align-items: flex-start; flex-direction: column; gap: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .creation-progress span, .creation-spinner { animation: none; }

@@ -54,6 +54,8 @@ model User {
   creditsResetAt     DateTime?
   refreshTokenHash   String?
   tokenVersion       Int                 @default(0)
+  passwordResetHash  String?             @unique
+  passwordResetExpiresAt DateTime?
   isBanned           Boolean             @default(false)
   bannedAt           DateTime?
   banReason          String?

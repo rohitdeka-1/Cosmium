@@ -9,7 +9,7 @@ import apiRoutes from "./routes/route.ts";
 
 const app: Express = express();
 
-// Only trust the reverse proxies explicitly configured for this deployment.
+// Only trust  reverse proxies explicitly configured for this deployment.
 app.set("trust proxy", envConfig.TRUST_PROXY_HOPS);
 
 const allowedOrigins = envConfig.CORS_ORIGIN.split(",").map((o) => o.trim());

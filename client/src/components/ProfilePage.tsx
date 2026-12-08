@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Bell, BookOpen, Code2, CreditCard, LogOut, Mail, MessageCircle, Sparkles, UserRound, X } from "lucide-react";
+import { ArrowUpRight, Bell, BookOpen, Code2, CreditCard, LogOut, Mail, MessageCircle, UserRound, X } from "lucide-react";
 import { api, type CreditUsage, type PlanTier, type User } from "../api";
 import { getError, initials } from "./Shared";
 
@@ -60,7 +60,10 @@ export default function ProfilePage({ user, token, initialSection = "account", u
     const bodyOverflow = body.style.overflow;
     root.style.overflow = "hidden";
     body.style.overflow = "hidden";
-    if (element && !element.open) element.showModal();
+    if (element && !element.open) {
+      element.showModal();
+      element.focus();
+    }
     return () => {
       root.style.overflow = rootOverflow;
       body.style.overflow = bodyOverflow;
@@ -102,11 +105,10 @@ export default function ProfilePage({ user, token, initialSection = "account", u
   const meterTone = balance <= 10 ? "danger" : pct <= 30 ? "warn" : "healthy";
 
   return (
-    <dialog className="settings-dialog" ref={dialog} aria-labelledby="settings-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <dialog className="settings-dialog" ref={dialog} tabIndex={-1} aria-labelledby="settings-title" onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="settings-layout">
         <aside className="settings-sidebar">
           <div className="settings-user"><span className="avatar">{initials(user.name)}</span><div><strong>{user.name}</strong><small>Account settings</small></div></div>
-          <span className="settings-nav-label">YOUR SETTINGS</span>
           <nav aria-label="Settings">
             <button className={section === "account" ? "settings-nav-active" : ""} aria-current={section === "account" ? "page" : undefined} onClick={() => setSection("account")}><UserRound size={17} /> Account</button>
             <button className={section === "subscription" ? "settings-nav-active" : ""} aria-current={section === "subscription" ? "page" : undefined} onClick={() => setSection("subscription")}><CreditCard size={17} /> Credits &amp; Plan</button>
@@ -115,7 +117,7 @@ export default function ProfilePage({ user, token, initialSection = "account", u
           <button className="settings-signout" onClick={() => { void logout().then(onClose); }}><LogOut size={17} /> Sign out</button>
         </aside>
         <section className="settings-content">
-          <div className="settings-content-header"><div><span className="settings-kicker">YOUR SETTINGS</span><h1 id="settings-title">{section === "account" ? "Account settings" : section === "subscription" ? "Credits & Plan" : "Manage notifications"}</h1><p>{section === "account" ? "Manage the details for your Cosmium account." : section === "subscription" ? "Track your remaining credits, usage costs, and plan allowance." : "Choose how you hear from Cosmium."}</p></div><button className="settings-close" onClick={() => dialog.current?.close()} aria-label="Close settings" title="Close settings"><X size={20} /><small>ESC</small></button></div>
+          <div className="settings-content-header"><div><h1 id="settings-title">{section === "account" ? "Account settings" : section === "subscription" ? "Credits & Plan" : "Manage notifications"}</h1><p>{section === "account" ? "Manage your account details." : section === "subscription" ? "View your balance and recent usage." : "Choose how you hear from Cosmium."}</p></div><button className="settings-close" onClick={() => dialog.current?.close()} aria-label="Close settings" title="Close settings"><X size={20} /></button></div>
           {section === "account" ? (
             <div className="settings-account-card"><div className="settings-account-banner" /><div className="settings-account-identity"><span className="avatar settings-large-avatar">{initials(user.name)}</span><div><h2>{user.name}</h2><p>{user.email}</p></div></div>
               <form className="settings-form" onSubmit={save}>
@@ -136,7 +138,7 @@ export default function ProfilePage({ user, token, initialSection = "account", u
               <div className="credits-hero-card">
                 <div className="credits-hero-top">
                   <div>
-                    <span className="credits-plan-pill"><Sparkles size={13} /> {PLAN_LABELS[activePlan]} Plan</span>
+                    <span className="credits-plan-pill">{PLAN_LABELS[activePlan]} plan</span>
                     <div className="credits-balance-row">
                       <strong>{balance.toLocaleString()}</strong>
                       <span>/ {maxCredits.toLocaleString()} credits remaining</span>
@@ -153,7 +155,7 @@ export default function ProfilePage({ user, token, initialSection = "account", u
                   </button>
                 </div>
 
-                <div className="credits-bar-track" role="progressbar" aria-valuenow={balance} aria-valuemin={0} aria-valuemax={maxCredits}>
+                <div className="credits-bar-track" role="progressbar" aria-label="Credits remaining" aria-valuenow={balance} aria-valuemin={0} aria-valuemax={maxCredits}>
                   <div className={`credits-bar-fill ${meterTone}`} style={{ width: `${pct}%` }} />
                 </div>
 

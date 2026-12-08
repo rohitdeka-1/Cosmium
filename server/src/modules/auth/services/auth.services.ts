@@ -198,6 +198,8 @@ export const loginUser = async (data: LoginDTO): Promise<AuthServiceResult> => {
   const {
     passwordHash: _,
     refreshTokenHash: _rt,
+    passwordResetHash: _prh,
+    passwordResetExpiresAt: _pre,
     tokenVersion,
     creditsResetAt: _cra,
     isBanned: _ib,

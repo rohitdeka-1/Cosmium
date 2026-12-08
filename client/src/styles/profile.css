@@ -90,3 +90,56 @@
 .credits-tx-amount.negative { color: #f39c9c; }
 .credits-empty { font-size: 13px; color: #8c90a0; margin: 4px 0; }
 @media (max-width: 720px) { .credits-costs-grid { grid-template-columns: 1fr; } }
+
+/* Settings surfaces */
+.settings-dialog { border-color: #30333d; border-radius: 10px; background: #171a21; color: #e9eaf0; }
+.settings-dialog::backdrop { background: #080a0ee6; }
+.settings-sidebar { background: #13161d; }
+.settings-user { padding-bottom: 22px; }
+.settings-sidebar nav { margin-top: 20px; }
+.settings-sidebar nav button, .settings-signout { border-radius: 6px; font-weight: 500; }
+.settings-sidebar nav button:hover { background: #20232c; }
+.settings-sidebar nav .settings-nav-active { color: #f0eef6; background: #292936; }
+.settings-sidebar nav .settings-nav-active svg { color: #b7adcd; }
+.settings-content { scrollbar-width: thin; scrollbar-color: #484b57 transparent; }
+.settings-content::-webkit-scrollbar { width: 8px; }
+.settings-content::-webkit-scrollbar-thumb { background: #484b57; border: 2px solid #171a21; border-radius: 8px; }
+.settings-content-header h1 { margin-top: 0; font-size: 25px; font-weight: 650; letter-spacing: -.025em; }
+.settings-content-header p { color: #9699a6; }
+.settings-close { width: 34px; height: 34px; border-radius: 6px; }
+.settings-close:hover { background: #292b35; }
+.credits-panel { gap: 14px; margin-top: 26px; }
+.credits-hero-card, .credits-history-card { border: 1px solid #30333d; border-radius: 8px; background: #15181f; }
+.credits-hero-card { padding: 22px; gap: 15px; }
+.credits-plan-pill { padding: 0; border-radius: 0; background: none; color: #a4a7b3; font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.credits-balance-row { margin-top: 12px; }
+.credits-balance-row strong { font-size: 30px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.credits-upgrade-btn { border: 1px solid #41434f; border-radius: 6px; background: #242630; color: #e4e3e9; font-size: 12px; }
+.credits-upgrade-btn:hover { background: #30313d; }
+.credits-bar-track { height: 5px; background: #30333d; }
+.credits-bar-fill.healthy { background: #aaa0c7; }
+.credits-bar-fill.warn { background: #c5a66e; }
+.credits-bar-fill.danger { background: #c77d83; }
+.credits-costs-grid { gap: 0; overflow: hidden; border: 1px solid #30333d; border-radius: 8px; background: #15181f; }
+.credits-cost-item { min-width: 0; padding: 15px; border: 0; border-radius: 0; background: transparent; color: #aaa2bc; }
+.credits-cost-item + .credits-cost-item { border-left: 1px solid #30333d; }
+.credits-cost-item strong { font-weight: 600; }
+.credits-cost-item small { display: block; margin-top: 4px; }
+.credits-history-card { padding: 20px 22px; }
+.credits-history-head { margin-bottom: 4px; }
+.credits-history-head h2 { font-size: 14px; font-weight: 650; }
+.credits-tx-list { gap: 0; }
+.credits-tx-row { gap: 14px; padding: 14px 0; border-color: #292d37; }
+.credits-tx-row:last-child { padding-bottom: 0; }
+.credits-tx-row strong { text-transform: none; font-weight: 550; }
+.credits-tx-row small { display: block; margin-top: 4px; }
+.credits-tx-amount.positive { color: #93b7a4; }
+.credits-tx-amount.negative { color: #d2a3a6; }
+@media (max-width: 720px) {
+  .credits-cost-item + .credits-cost-item { border-left: 0; border-top: 1px solid #30333d; }
+}
+@media (max-width: 600px) {
+  .settings-sidebar nav { margin-top: 10px; }
+  .settings-content-header h1 { font-size: 22px; }
+  .credits-hero-card, .credits-history-card { padding: 18px; }
+}

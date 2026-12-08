@@ -21,6 +21,7 @@ const AdminPortal = lazy(() => import("./components/AdminPortal"));
 const App = lazy(() => import("./App"));
 const LegalPage = lazy(() => import("./components/LegalPage"));
 const PublicPricingPage = lazy(() => import("./components/PublicPricingPage"));
+const ResetPasswordPage = lazy(() => import("./components/ResetPasswordPage"));
 
 const pathname = window.location.pathname;
 
@@ -29,6 +30,8 @@ createRoot(document.getElementById("root")!).render(
     <Suspense fallback={<div className="workspace-loading" role="status">Loading…</div>}>
     {pathname === "/" ? (
       <LandingPage />
+    ) : pathname === "/reset-password" ? (
+      <ResetPasswordPage />
     ) : pathname === "/admin" ? (
       <AdminPortal />
     ) : pathname === "/pricing" ? (

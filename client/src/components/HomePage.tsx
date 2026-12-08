@@ -44,13 +44,9 @@ export default function HomePage({
     <div className="home content-width">
       <div className="welcome-row">
         <div>
-          <div className="eyebrow">
-            <span className="eyebrow-dot" /> YOUR LEARNING SPACE
-          </div>
           <h1>
             Hey {session.user.name.split(" ")[0]}, <span>let’s learn.</span>
           </h1>
-          <p>Good to see you. What are you curious about today?</p>
         </div>
         <div className="welcome-flower">✳</div>
       </div>
@@ -58,17 +54,13 @@ export default function HomePage({
         <div className="panel-orbit panel-orbit-one" />
         <div className="panel-orbit panel-orbit-two" />
         <div className="create-content">
-          <div className="panel-label">
-            <Sparkles size={15} /> YOUR NEXT IDEA STARTS HERE
-          </div>
           <h2>
             What do you want
             <br />
             to learn today<span>?</span>
           </h2>
           <p>
-            Pick a topic or a project to practice. We’ll make a learning path just
-            for you.
+            Choose a topic and we’ll create your learning path.
           </p>
           <form className="prompt-box" onSubmit={startProject}>
             <span className="prompt-spark">✳</span>
@@ -90,7 +82,6 @@ export default function HomePage({
             </button>
           </form>
           <div className="suggestions">
-            <span>NEED A LITTLE INSPIRATION?</span>
             {examples.map((example) => (
               <button key={example} onClick={() => setTopic(example)}>
                 {example} <Plus size={13} />
