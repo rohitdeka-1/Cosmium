@@ -56,13 +56,23 @@ function StepGuide({
     ++requestVersion.current;
     setRefreshing(true);
     setRefreshError("");
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 75_000);
     try {
-      const improved = await api<StepGuidance | null>(`/projects/${projectId}/ai/guidance`, token, "POST", { stepIndex, refresh: true });
+      const improved = await api<StepGuidance | null>(`/projects/${projectId}/ai/guidance`, token, "POST", { stepIndex, refresh: true }, controller.signal);
       if (!improved) throw new Error("Guide unavailable");
+      if ((guide?.actions.some((action) => action.code?.trim()) && !improved.actions.some((action) => action.code?.trim())) || improved.actions.some((action) => action.code?.trim() && (action.codeBreakdown?.length ?? 0) < 2)) {
+        throw new Error("The server returned a guide without the detailed code breakdown. Please make sure the latest backend is deployed, then try again.");
+      }
       setGuide(improved);
-    } catch {
-      setRefreshError("Couldn’t update the guide. Please try again.");
+    } catch (err) {
+      setRefreshError(controller.signal.aborted
+        ? "Updating took too long. Please try again; the previous guide is still available."
+        : err instanceof Error && err.message.startsWith("The server returned")
+          ? err.message
+          : "Couldn’t update the guide. Please try again; the previous guide is still available.");
     } finally {
+      window.clearTimeout(timer);
       setRefreshing(false);
     }
   }
@@ -82,6 +92,13 @@ function StepGuide({
         <p>{error}</p>
         <button onClick={() => setRetry((n) => n + 1)}>Try again</button>{" "}
         <button onClick={openHelp}>Ask your mentor</button>
+      </div>
+    );
+  if (refreshing)
+    return (
+      <div className="guide-loading" role="status" aria-live="polite">
+        <LoaderCircle className="spin" size={17} />
+        <div><strong>Adding detailed explanations</strong><p>We’re breaking down the code and its arguments. This can take a little while.</p></div>
       </div>
     );
   if (!guide) return <div className="guide-unavailable"><p>No detailed guide was saved for this step.</p><button className="guide-refresh" disabled={refreshing} onClick={() => void refreshGuide()}>{refreshing ? "Preparing guide…" : "Create detailed guide"}</button>{refreshError && <p role="alert">{refreshError}</p>}</div>;

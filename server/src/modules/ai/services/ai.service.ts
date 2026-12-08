@@ -226,6 +226,9 @@ Return only JSON: {"overview":"...", "article":{"headline":"...", "sections":[{"
     const guide = newStepGuidanceSchema.parse(
       parseJsonResponse<unknown>(response.text),
     );
+    if (refresh && saved.success && saved.data.actions.some((action) => action.code?.trim()) && !guide.actions.some((action) => action.code?.trim())) {
+      throw new Error("The updated guide did not include a code example; please retry.");
+    }
     const stored = await saveStepGuidance(projectId, stepIndex, step, guide);
     if (stored) return stepGuidanceSchema.parse(stored);
 
@@ -234,7 +237,7 @@ Return only JSON: {"overview":"...", "article":{"headline":"...", "sections":[{"
     const latestPlan =
       latest?.curriculumPlan as unknown as CurriculumPlan | null;
     const latestStep = latestPlan?.steps?.[stepIndex];
-    const latestGuide = stepGuidanceSchema.safeParse(
+    const latestGuide = (refresh ? newStepGuidanceSchema : stepGuidanceSchema).safeParse(
       (latestStep as { guidance?: unknown } | undefined)?.guidance,
     );
     if (latestGuide.success) return latestGuide.data;

@@ -146,11 +146,13 @@ export async function api<T>(
   token?: string,
   method = "GET",
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const response = await authenticatedFetch(path, {
     method,
     headers: body === undefined ? {} : { "Content-Type": "application/json" },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal,
   }, token);
   const data = await response.json().catch(() => ({}));
   if (!response.ok)
