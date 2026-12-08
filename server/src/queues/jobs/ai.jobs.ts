@@ -16,6 +16,7 @@ export type AiJobMap = {
     projectId: string;
     userId: string;
     stepIndex?: number;
+    refresh?: boolean;
   };
 };
 

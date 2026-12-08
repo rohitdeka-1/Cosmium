@@ -28,7 +28,7 @@ const startServer = async () => {
       "generate-walkthrough": (data) =>
         runProjectWalkthroughJob(data.projectId, data.userId),
       "generate-guidance": (data) =>
-        runStepGuidanceJob(data.projectId, data.userId, data.stepIndex),
+        runStepGuidanceJob(data.projectId, data.userId, data.stepIndex, data.refresh),
     });
 
     app.listen(PORT, () => {

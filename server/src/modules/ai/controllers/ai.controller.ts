@@ -77,6 +77,7 @@ export const guidance = async (req: AuthRequest, res: Response
       params.data.projectId,
       req.user.userId,
       body.data.stepIndex,
+      body.data.refresh,
     );
     res.status(200).json({ success: true, data });
   } catch (err) {

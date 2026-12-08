@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import {
   BookOpen,
   CheckCircle2,
@@ -26,33 +26,46 @@ function StepGuide({
   const [loading, setLoading] = useState(!initialGuide);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshError, setRefreshError] = useState("");
+  const requestVersion = useRef(0);
   useEffect(() => {
-    if (initialGuide) {
-      setGuide(initialGuide);
-      setLoading(false);
-      return;
-    }
     let current = true;
-    setGuide(null);
+    const version = ++requestVersion.current;
+    setGuide(initialGuide ?? null);
     setError("");
-    setLoading(true);
+    setLoading(!initialGuide);
     api<StepGuidance | null>(`/projects/${projectId}/ai/guidance`, token, "POST", { stepIndex })
       .then((data) => {
-        if (current) setGuide(data);
+        if (current && requestVersion.current === version) setGuide(data);
       })
       .catch(() => {
-        if (current)
+        if (current && requestVersion.current === version && !initialGuide)
           setError(
             "We couldn’t prepare the detailed guide just now. You can retry or ask your mentor for help.",
           );
       })
       .finally(() => {
-        if (current) setLoading(false);
+        if (current && requestVersion.current === version) setLoading(false);
       });
     return () => {
       current = false;
     };
   }, [projectId, stepIndex, token, retry, initialGuide]);
+  async function refreshGuide() {
+    ++requestVersion.current;
+    setRefreshing(true);
+    setRefreshError("");
+    try {
+      const improved = await api<StepGuidance | null>(`/projects/${projectId}/ai/guidance`, token, "POST", { stepIndex, refresh: true });
+      if (!improved) throw new Error("Guide unavailable");
+      setGuide(improved);
+    } catch {
+      setRefreshError("Couldn’t update the guide. Please try again.");
+    } finally {
+      setRefreshing(false);
+    }
+  }
   if (loading)
     return (
       <div className="guide-loading" role="status">
@@ -71,7 +84,7 @@ function StepGuide({
         <button onClick={openHelp}>Ask your mentor</button>
       </div>
     );
-  if (!guide) return <p className="guide-unavailable">No detailed guide was saved for this step. The original instructions are shown above.</p>;
+  if (!guide) return <div className="guide-unavailable"><p>No detailed guide was saved for this step.</p><button className="guide-refresh" disabled={refreshing} onClick={() => void refreshGuide()}>{refreshing ? "Preparing guide…" : "Create detailed guide"}</button>{refreshError && <p role="alert">{refreshError}</p>}</div>;
   return (
     <div className="step-guide">
       <section className="guide-intro">
@@ -129,6 +142,16 @@ function StepGuide({
                     <code>{action.code}</code>
                   </pre>
                   {action.codeExplanation && <p>{action.codeExplanation}</p>}
+                  {!!action.codeBreakdown?.length && (
+                    <div className="guide-code-breakdown">
+                      <h4>Understanding the code</h4>
+                      <dl>
+                        {action.codeBreakdown.map((part, partIndex) => (
+                          <div key={partIndex}><dt><code>{part.fragment}</code></dt><dd>{part.explanation}</dd></div>
+                        ))}
+                      </dl>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -144,6 +167,8 @@ function StepGuide({
       <button className="guide-help" onClick={openHelp}>
         <Sparkles size={15} /> Still unsure? Ask your mentor
       </button>
+      <button className="guide-refresh" disabled={refreshing} onClick={() => void refreshGuide()}>{refreshing ? "Updating explanations…" : "Explain this step in more detail"}</button>
+      {refreshError && <p className="guide-refresh-error" role="alert">{refreshError}</p>}
     </div>
   );
 }

@@ -265,3 +265,13 @@
   margin: 0;
   white-space: pre-line;
 }
+
+.guide-code-breakdown { margin-top: 16px; padding-top: 14px; border-top: 1px solid #343640; }
+.guide-code-breakdown h4 { color: #e3dfed; font-size: 12px; font-weight: 700; }
+.guide-code-breakdown dl { display: grid; gap: 14px; margin: 12px 0 0; }
+.guide-code-breakdown dt code { display: inline-block; max-width: 100%; padding: 3px 6px; overflow-wrap: anywhere; border-radius: 4px; background: #292530; color: #e2cfaa; font: 12px/1.5 "SFMono-Regular", Consolas, monospace; }
+.guide-code-breakdown dd { margin: 5px 0 0; color: #c2c1cc; font-size: 13px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.guide-refresh { display: block; margin: 14px auto 0; padding: 7px; color: #bcaee2; background: transparent; font-size: 12px; font-weight: 600; }
+.guide-refresh:hover:not(:disabled) { color: #e7deff; }
+.guide-refresh:disabled { cursor: wait; }
+.guide-refresh-error { margin-top: 8px; color: #e2a2a7; font-size: 12px; text-align: center; }

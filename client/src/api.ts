@@ -14,7 +14,7 @@ export type StepGuidance = {
   overview: string;
   article?: { headline: string; sections: { heading: string; body: string }[] } | null;
   concepts: { term: string; explanation: string }[];
-  actions: { title: string; instruction: string; code?: string | null; codeExplanation?: string | null }[];
+  actions: { title: string; instruction: string; code?: string | null; codeExplanation?: string | null; codeBreakdown?: { fragment: string; explanation: string }[] }[];
   check: string;
 };
 export type Step = {

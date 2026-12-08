@@ -2,6 +2,7 @@ import { GoogleGenAI } from "@google/genai";
 import envConfig from "../../../config/envConfig.ts";
 import {
   projectWalkthroughSchema,
+  newStepGuidanceSchema,
   stepGuidanceSchema,
 } from "../schemas/ai.schema.ts";
 import { MessageRole } from "../../../generated/prisma/enums.ts";
@@ -165,7 +166,7 @@ export const generateProjectWalkthrough = (projectId: string, userId: string
 // Share an in-progress request so concurrent page loads do not start duplicate AI calls.
 const guidanceInProgress = new Map<string, Promise<unknown>>();
 
-export const runStepGuidanceJob = async (projectId: string, userId: string, requestedStepIndex?: number
+export const runStepGuidanceJob = async (projectId: string, userId: string, requestedStepIndex?: number, refresh = false
 ) => {
   const project = await findOwnedProjectWithContext(projectId, userId);
   if (!project) throw new Error("Project not found");
@@ -181,12 +182,12 @@ export const runStepGuidanceJob = async (projectId: string, userId: string, requ
   const saved = stepGuidanceSchema.safeParse(
     (step as { guidance?: unknown }).guidance,
   );
-  if (saved.success) return saved.data;
+  if (saved.success && !refresh) return saved.data;
 
-  if (stepIndex !== project.currentStepIndex || project.state === "COMPLETED")
+  if (!refresh && (stepIndex !== project.currentStepIndex || project.state === "COMPLETED"))
     return null;
 
-  const key = `${projectId}:${stepIndex}:${JSON.stringify(step)}`;
+  const key = `${projectId}:${stepIndex}:${refresh}:${JSON.stringify(step)}`;
   const existingRequest = guidanceInProgress.get(key);
   if (existingRequest) return existingRequest;
 
@@ -213,16 +214,16 @@ Before jumping into coding steps, teach the concept conversationally:
 1. "overview": A friendly 2-3 sentence hook explaining what we're tackling and why it matters.
 2. "article": A short, engaging mini-article ("headline" + 2-3 "sections") written like a dev community post—use real-world analogies, explain the problem it solves ("why don't we just...?"), and explain how it works under the hood in plain conversational language (never dry textbook bullet points).
 3. "concepts": Up to 4 key terms defined simply.
-4. "actions": 3-5 small ordered hands-on actions, saying exactly where to edit and what each action does. Provide short relevant code examples when useful, explain them line by line in plain language, and avoid inventing APIs or assuming a missing file exists.
+4. "actions": 3-5 small ordered hands-on actions, saying exactly where to edit and what each action does. Provide short relevant code examples when useful. For every example, include a "codeBreakdown" array that teaches its meaningful parts in execution order. Each item has "fragment" (the exact code being discussed) and "explanation" (what it is, what value it represents, and why it is used). Explain function calls, arguments separately, return values, variables, callbacks and unfamiliar syntax in the context of this example. Explain a literal's role, not just its value. For instance, in queue.add('send-email', req.body), explain that 'send-email' is the job name and req.body supplies the job data from the HTTP request; also explain what queue.add returns and why it is awaited when present. Adapt to the actual code and API; do not invent behavior. Do not merely paraphrase the entire line. Keep each explanation beginner-friendly and concrete. Avoid inventing APIs or assuming a missing file exists.
 5. "check": Concrete visual checks of the code itself. The Output panel can run a selected file through a configured execution service and show its output; it is not an interactive terminal and may not provide dependencies, network access, live TypeScript error squiggles, or automatic verification, so do not assume those are available.
 
-Return only JSON: {"overview":"...", "article":{"headline":"...", "sections":[{"heading":"...", "body":"..."}]}, "concepts":[{"term":"word", "explanation":"simple definition"}], "actions":[{"title":"short action", "instruction":"specific instructions", "code":"optional short snippet", "codeExplanation":"plain explanation of snippet"}], "check":"how to recognize the intended result"}.`,
+Return only JSON: {"overview":"...", "article":{"headline":"...", "sections":[{"heading":"...", "body":"..."}]}, "concepts":[{"term":"word", "explanation":"simple definition"}], "actions":[{"title":"short action", "instruction":"specific instructions", "code":"optional short snippet", "codeExplanation":"brief overall explanation", "codeBreakdown":[{"fragment":"exact code fragment", "explanation":"clear explanation of this specific part"}]}], "check":"how to recognize the intended result"}. For every action containing code, provide at least two codeBreakdown items.`,
         responseMimeType: "application/json",
       },
     };
 
     const response = await client.models.generateContent(request);
-    const guide = stepGuidanceSchema.parse(
+    const guide = newStepGuidanceSchema.parse(
       parseJsonResponse<unknown>(response.text),
     );
     const stored = await saveStepGuidance(projectId, stepIndex, step, guide);
@@ -253,12 +254,12 @@ Return only JSON: {"overview":"...", "article":{"headline":"...", "sections":[{"
   }
 };
 
-export const generateStepGuidance = (projectId: string, userId: string, requestedStepIndex?: number
+export const generateStepGuidance = (projectId: string, userId: string, requestedStepIndex?: number, refresh = false
 ) => {
   return enqueueAiJob(
     "generate-guidance",
-    { projectId, userId, stepIndex: requestedStepIndex },
-    (data) => runStepGuidanceJob(data.projectId, data.userId, data.stepIndex),
+    { projectId, userId, stepIndex: requestedStepIndex, refresh },
+    (data) => runStepGuidanceJob(data.projectId, data.userId, data.stepIndex, data.refresh),
   );
 };
 

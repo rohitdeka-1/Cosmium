@@ -20,6 +20,7 @@ export const stuckSchema = z.object({
 });
 export const guidanceRequestSchema = z.object({
   stepIndex: z.number().int().nonnegative().optional(),
+  refresh: z.boolean().optional().default(false),
 });
 
 export const stepGuidanceSchema = z.object({
@@ -50,11 +51,22 @@ export const stepGuidanceSchema = z.object({
         instruction: z.string().min(1),
         code: z.string().nullish(),
         codeExplanation: z.string().nullish(),
+        codeBreakdown: z.array(z.object({ fragment: z.string().min(1), explanation: z.string().min(1) })).max(12).optional(),
       }),
     )
     .min(1)
     .max(6),
   check: z.string().min(1),
+});
+
+// Older saved guides remain readable; newly generated examples must explain
+// individual parts of the code rather than only summarizing the whole snippet.
+export const newStepGuidanceSchema = stepGuidanceSchema.superRefine((guide, ctx) => {
+  guide.actions.forEach((action, index) => {
+    if (action.code?.trim() && (action.codeBreakdown?.length ?? 0) < 2) {
+      ctx.addIssue({ code: "custom", path: ["actions", index, "codeBreakdown"], message: "Explain at least two meaningful parts of each code example." });
+    }
+  });
 });
 
 export const projectWalkthroughSchema = z.object({
