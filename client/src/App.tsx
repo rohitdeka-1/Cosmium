@@ -4,6 +4,7 @@ import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
 import ClarifyPage from "./components/ClarifyPage";
+import CreationOverlay from "./components/CreationOverlay";
 import PricingPage from "./components/PricingPage";
 import ProfilePage from "./components/ProfilePage";
 import { initials } from "./components/Shared";
@@ -26,6 +27,7 @@ export default function App() {
     view,
     setView,
     loading,
+    creationStage,
     error,
     setError,
     topic,
@@ -255,6 +257,7 @@ export default function App() {
         )}
       </main>
       {profileOpen && <ProfilePage user={session.user} token={token} initialSection={profileSection} updateProfile={updateProfile} goPricing={goPricing} logout={logout} onClose={() => setProfileOpen(false)} />}
+      {creationStage && <CreationOverlay stage={creationStage} topic={creationStage === "questions" ? topic : project?.topic || ""} />}
     </div>
   );
 }

@@ -114,7 +114,6 @@ keys:
 sudo docker compose -f compose.prod.yaml exec -T api node -e 'console.log("Cashfree keys:", process.env.CASHFREE_APP_ID && process.env.CASHFREE_SECRET_KEY ? "configured" : "missing", "mode:", process.env.CASHFREE_ENV || "sandbox")'
 ```
 
-
 Apply the payment database migration before enabling checkout. Configure the
 public webhook URL `/api/v1/payments/webhook` in the Cashfree dashboard and use
 an HTTPS frontend origin in `CORS_ORIGIN`. Verify the full checkout and signed

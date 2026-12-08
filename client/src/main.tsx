@@ -5,6 +5,7 @@ import LandingPage from "./components/LandingPage";
 import "./styles/base.css";
 import "./styles/auth.css";
 import "./styles/app.css";
+import "./styles/creation.css";
 import "./styles/workspace.css";
 import "./styles/responsive.css";
 import "./styles/editor.css";

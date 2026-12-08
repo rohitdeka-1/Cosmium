@@ -27,6 +27,8 @@ export function useAppController() {
     sessionStorage.getItem("cosmium-open-pricing") === "true" ? "pricing" : "home",
   );
   const [loading, setLoading] = useState(false);
+  const [creationStage, setCreationStage] = useState<"questions" | "workspace" | null>(null);
+  const creationInFlight = useRef(false);
   const [error, setError] = useState("");
   const [topic, setTopic] = useState("");
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -339,7 +341,9 @@ export function useAppController() {
   }
   async function startProject(e?: FormEvent) {
     e?.preventDefault();
-    if (!topic.trim()) return;
+    if (!topic.trim() || creationInFlight.current) return;
+    creationInFlight.current = true;
+    setCreationStage("questions");
     setLoading(true);
     setError("");
     try {
@@ -362,10 +366,14 @@ export function useAppController() {
       setError(getError(e));
     } finally {
       setLoading(false);
+      setCreationStage(null);
+      creationInFlight.current = false;
     }
   }
   async function setup() {
-    if (!project || questions.some((q) => !answers[q.id]?.trim())) return;
+    if (!project || creationInFlight.current || questions.some((q) => !answers[q.id]?.trim())) return;
+    creationInFlight.current = true;
+    setCreationStage("workspace");
     setLoading(true);
     setError("");
     try {
@@ -383,6 +391,8 @@ export function useAppController() {
       setError(getError(e));
     } finally {
       setLoading(false);
+      setCreationStage(null);
+      creationInFlight.current = false;
     }
   }
   async function goHome() {
@@ -467,6 +477,7 @@ export function useAppController() {
     view,
     setView,
     loading,
+    creationStage,
     error,
     setError,
     topic,
