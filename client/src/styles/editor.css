@@ -295,8 +295,13 @@
 .execution-panel.is-open {
   display: flex;
   flex-direction: column;
-  height: min(270px, 45%);
+  height: 42%;
+  overflow: hidden;
 }
+.execution-panel.is-open.is-expanded { height: 72%; }
+#execution-content { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
+.execution-mode { flex: none; }
+.execution-panel .project-session { flex: 1; min-height: 0; max-height: none; }
 .execution-panel .terminal-bar {
   flex: none;
   padding: 5px 12px;
@@ -311,6 +316,9 @@
   font-size: 11px;
 }
 .output-toggle { letter-spacing: .08em; }
+.output-expand { display: inline-flex; align-items: center; justify-content: center; margin-left: auto; padding: 7px; border-radius: 5px; background: transparent; color: #b5b7c3; }
+.output-expand:hover { color: #f0edf7; background: #373741; }
+.output-expand + .run-button { margin-left: 0; }
 .output-toggle:hover { color: #f0edf7; }
 .run-button {
   margin-left: auto;

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, Play, Terminal } from "lucide-react";
+import { ChevronDown, ChevronUp, Maximize2, Minimize2, Play, Terminal } from "lucide-react";
 import { api, type FileEntry } from "../api";
 import { getError, Spinner } from "./Shared";
 import ProjectSessionPanel from "./ProjectSessionPanel";
@@ -33,7 +33,8 @@ type Runtime = { language: string; version: string; aliases: string[] };
 
 export default function ExecutionPanel({ projectId, token, files, activePath, flush }: Props) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"snippet" | "project">("snippet");
+  const [modeOverride, setModeOverride] = useState<"snippet" | "project" | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [entryOverride, setEntryOverride] = useState("");
   const [stdin, setStdin] = useState("");
   const [running, setRunning] = useState(false);
@@ -41,6 +42,18 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
   const [error, setError] = useState("");
   const [runtimes, setRuntimes] = useState<Runtime[] | null>(null);
   const [runtimeRefresh, setRuntimeRefresh] = useState(0);
+  // Choose the project runner only for APIs it can actually support. Keep the
+  // manual switch available for projects that need a different entry point.
+  const manifest = files.find((file) => file.path === "package.json" && !file.isDirectory);
+  let dependencies: Record<string, unknown> = {};
+  try {
+    const parsed = manifest ? JSON.parse(manifest.content) : {};
+    dependencies = { ...parsed.dependencies, ...parsed.devDependencies };
+  } catch { /* An incomplete package.json should not prevent editing. */ }
+  const hasSupportedImports = files.some((file) => !file.isDirectory && /\.[cm]?[jt]sx?$/.test(file.path) && /(?:from\s*|require\s*\()\s*['"](?:express|bullmq|ioredis)['"]/.test(file.content));
+  const hasServer = files.some((file) => !file.isDirectory && /(^|\/)server\.[jt]s$/.test(file.path));
+  const recommendedMode = hasServer && (Boolean(dependencies.express || dependencies.bullmq || dependencies.ioredis) || hasSupportedImports) ? "project" : "snippet";
+  const mode = modeOverride ?? recommendedMode;
   const candidates = files.filter((file) => !file.isDirectory && !!extensions[file.path.split(".").pop()?.toLowerCase() || ""]);
   const entryPath = candidates.some((file) => file.path === entryOverride)
     ? entryOverride
@@ -76,16 +89,17 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
   }
 
   return (
-    <section className={`execution-panel${open ? " is-open" : ""}`} aria-label="Code output">
+    <section className={`execution-panel${open ? " is-open" : ""}${expanded && open ? " is-expanded" : ""}`} aria-label="Code output">
       <div className="terminal-bar">
         <button className="output-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="execution-content">
           <Terminal size={15} /> OUTPUT {open ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
         </button>
+        {open && <button className="output-expand" type="button" onClick={() => setExpanded(!expanded)} aria-label={expanded ? "Reduce output panel" : "Expand output panel"} title={expanded ? "Reduce output panel" : "Expand output panel"}>{expanded ? <Minimize2 size={14} /> : <Maximize2 size={14} />}</button>}
         {mode === "snippet" && <button className="run-button" type="button" onClick={() => void run()} disabled={!entryPath || running}>
           {running ? <Spinner /> : <Play size={14} />} {running ? "Running…" : "Run"}
         </button>}
       </div>
-      {open && <div id="execution-content"><div className="execution-mode" aria-label="Execution mode"><button type="button" aria-pressed={mode === "snippet"} onClick={() => setMode("snippet")}>Run file</button><button type="button" aria-pressed={mode === "project"} onClick={() => setMode("project")}>Project session</button></div>
+      {open && <div id="execution-content"><div className="execution-mode" aria-label="Execution mode"><button type="button" aria-pressed={mode === "snippet"} onClick={() => setModeOverride("snippet")}>Run file</button><button type="button" aria-pressed={mode === "project"} onClick={() => setModeOverride("project")}>Run project</button></div>
       {mode === "project" ? <ProjectSessionPanel projectId={projectId} token={token} files={files} activePath={activePath} flush={flush} /> : <div className="execution-content">
         <div className="execution-controls">
           <label>Entry file
@@ -101,7 +115,7 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
           <p>Local JavaScript and TypeScript imports are bundled. Python includes workspace files. Other languages run the selected file; packages and services are not installed automatically.</p>
         </div>
         <div className="execution-output" aria-live="polite">
-          {running ? <p>Running {entryPath}…</p> : error ? <><p className="execution-error">{error}</p>{error.includes("is not available in this runner") && <p>For Express and BullMQ projects, try the Project session tab if it is enabled on this server.</p>}</> : result ? <>
+          {running ? <p>Running {entryPath}…</p> : error ? <><p className="execution-error">{error}</p>{error.includes("is not available in this runner") && <p>For Express and BullMQ projects, try Run project if it is enabled on this server.</p>}</> : result ? <>
             <div className="execution-status">{result.language} {result.version} · {result.signal ? `Signal: ${result.signal}` : result.exitCode === null ? "Exit status unavailable" : `Exit code: ${result.exitCode}`}</div>
             {result.stdout && <pre>{result.stdout}</pre>}
             {result.stderr && <pre className="execution-error">{result.stderr}</pre>}
