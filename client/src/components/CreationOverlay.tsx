@@ -26,19 +26,24 @@ export default function CreationOverlay({ stage, topic }: Props) {
       tabIndex={-1}
     >
       <div className="creation-card" role="status" aria-live="polite">
-        <div className="creation-art" aria-hidden="true">
-          <div className="creation-orbit creation-orbit-outer" />
-          <div className="creation-orbit creation-orbit-inner" />
-          <div className="creation-core"><Code2 size={30} strokeWidth={1.6} /></div>
-          <span className="creation-star creation-star-one"><Sparkles size={16} /></span>
-          <span className="creation-star creation-star-two">✦</span>
+        <div className="creation-header">
+          <div className="creation-brand"><span className="creation-brand-mark">✳</span> COSMIUM <span className="creation-header-divider" /> YOUR LEARNING SPACE</div>
+          <span className="creation-live"><span /> IN PROGRESS</span>
         </div>
-        <div className="creation-kicker"><span /> {building ? "BUILDING YOUR WORKSPACE" : "GETTING TO KNOW YOU"}</div>
-        <h2 id="creation-title">{building ? <>Something great is<br /><span>taking shape.</span></> : <>Your learning journey<br /><span>starts here.</span></>}</h2>
-        <p id="creation-description">{building ? "We’re putting together your personalized project and learning path. This may take a little while." : "We’re preparing a few questions to make your learning path feel like yours."}</p>
-        {topic && <div className="creation-topic"><Sparkles size={14} /> <span>{topic}</span></div>}
-        <div className="creation-wait"><span className="creation-dots" aria-hidden="true"><i /><i /><i /></span> {building ? "Creating your workspace" : "Preparing your questions"}</div>
-        <p className="creation-hint">Please keep this page open while we work.</p>
+        <div className="creation-content">
+          <div className="creation-icon" aria-hidden="true"><Sparkles size={20} strokeWidth={1.7} /></div>
+          <h2 id="creation-title">{building ? "Creating your workspace" : "Getting things ready"}</h2>
+          <p id="creation-description">{building ? "We’re building your project and shaping a learning path around your answers." : "We’re preparing a few questions to personalize your learning experience."}</p>
+          {topic && (
+            <div className="creation-topic">
+              <span className="creation-topic-label">YOUR TOPIC</span>
+              <span className="creation-topic-name">{topic}</span>
+              <Code2 size={15} aria-hidden="true" />
+            </div>
+          )}
+          <div className="creation-progress" aria-hidden="true"><span /></div>
+          <div className="creation-footer"><span className="creation-current"><span className="creation-spinner" aria-hidden="true" /> {building ? "Building your project" : "Preparing your questions"}</span><span>Keep this page open</span></div>
+        </div>
       </div>
     </dialog>,
     document.body,

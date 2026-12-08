@@ -22,6 +22,7 @@ app.use(
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
   }),
 );
+
 app.use(cookieParser());
 app.use(
   express.json({
@@ -30,6 +31,7 @@ app.use(
     },
   }),
 );
+
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req: Request, res: Response) => {

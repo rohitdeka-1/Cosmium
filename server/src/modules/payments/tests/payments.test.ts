@@ -16,7 +16,7 @@ test("payment verification and credit accounting", { skip: !databaseName }, asyn
 
   const { default: prisma } = await import("../../../config/database.ts");
   const { createCashfreeOrder, verifyCashfreeOrder, handleCashfreeWebhook } = await import("../services/payments.service.ts");
-  const { deductDynamicCredits, refreshMonthlyCreditsIfDue } = await import("../../credits/services/credits.service.ts");
+  const { consumeCredits, refreshMonthlyCreditsIfDue } = await import("../../credits/services/credits.service.ts");
   const originalFetch = globalThis.fetch;
   const user = await prisma.user.create({ data: { name: "Payment Test", email: `payment-${Date.now()}@example.test`, passwordHash: "unused", creditsBalance: 0 } });
   const orderId = `test_${user.id.replaceAll("-", "")}`;
@@ -64,10 +64,11 @@ test("payment verification and credit accounting", { skip: !databaseName }, asyn
     const expired = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     assert.equal(expired.plan, "FREE");
     assert.equal(expired.creditsBalance, 10);
-    await Promise.all([deductDynamicCredits(user.id, 8, "TEST"), deductDynamicCredits(user.id, 8, "TEST")]);
-    assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).creditsBalance, 0);
+    const debits = await Promise.allSettled([consumeCredits(user.id, 8, "TEST"), consumeCredits(user.id, 8, "TEST")]);
+    assert.equal(debits.filter((result) => result.status === "fulfilled").length, 1);
+    assert.equal((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).creditsBalance, 2);
     const deductions = await prisma.creditTransaction.findMany({ where: { userId: user.id, reason: "TEST" } });
-    assert.equal(deductions.reduce((sum, entry) => sum + entry.amount, 0), -10);
+    assert.equal(deductions.reduce((sum, entry) => sum + entry.amount, 0), -8);
   } finally {
     globalThis.fetch = originalFetch;
     await prisma.user.delete({ where: { id: user.id } });

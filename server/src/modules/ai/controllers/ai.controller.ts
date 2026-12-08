@@ -2,6 +2,7 @@ import type { Response } from "express";
 import type { AuthRequest } from "../../../middleware/auth.middleware.ts";
 import { projectIdParamSchema } from "../../projects/schemas/projects.schema.ts";
 import { InsufficientCreditsError } from "../../credits/services/credits.service.ts";
+import { AiUsageLimitError } from "../services/ai-usage-limit.ts";
 import {
   guidanceRequestSchema,
   setupSchema,
@@ -126,6 +127,10 @@ export const clarify = async (req: AuthRequest, res: Response
     );
     res.status(200).json({ success: true, data: result });
   } catch (err) {
+    if (err instanceof AiUsageLimitError) {
+      res.status(429).json({ success: false, code: "AI_USAGE_LIMIT", message: err.message });
+      return;
+    }
     const message =
       err instanceof Error ? err.message : "Failed to generate questions";
     const status = message === "Project not found" ? 404 : 500;

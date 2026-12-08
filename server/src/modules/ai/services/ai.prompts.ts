@@ -94,7 +94,7 @@ export const buildStuckContextPrompt = (params: { topic: string; currentStepInde
   const currentStep =
     params.curriculumPlan?.steps?.[params.currentStepIndex] ?? null;
 
-  const fileTree = params.files
+  const fileTree = params.files.slice(0, 100)
     .map((f) => (f.isDirectory ? `${f.path}/` : f.path))
     .join("\n");
 
@@ -103,13 +103,13 @@ export const buildStuckContextPrompt = (params: { topic: string; currentStepInde
     .slice(0, 12)
     .map((f) => {
       const marker = f.path === params.activeFilePath ? " (ACTIVE FILE)" : "";
-      return `--- ${f.path}${marker} ---\n${addLineNumbers(f.content)}`;
+      return `--- ${f.path}${marker} ---\n${addLineNumbers(f.content.slice(0, 8000))}`;
     })
     .join("\n\n");
 
   const history = [...params.recentMessages]
     .reverse()
-    .map((m) => `${m.role}: ${m.content}`)
+    .map((m) => `${m.role}: ${m.content.slice(0, 4000)}`)
     .join("\n");
 
   return [

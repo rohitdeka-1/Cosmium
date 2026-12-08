@@ -34,54 +34,6 @@ export class InsufficientCreditsError extends Error {
   }
 }
 
-export const calculateCreditsFromTokens = (inputTokens: number, outputTokens: number
-): number => {
-  const weighted = inputTokens * 0.2 + outputTokens;
-  return Math.max(1, Math.ceil(weighted / 35));
-};
-
-export const assertHasCredits = async (userId: string, minRequired = 1
-): Promise<number> => {
-  await refreshMonthlyCreditsIfDue(userId);
-
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: { creditsBalance: true },
-  });
-
-  if (user.creditsBalance < minRequired) {
-    throw new InsufficientCreditsError(minRequired);
-  }
-
-  return user.creditsBalance;
-};
-
-export const deductDynamicCredits = async (userId: string, calculatedAmount: number, reason: string, projectId?: string
-): Promise<number> => {
-  return prisma.$transaction(async (tx) => {
-    while (true) {
-      const user = await tx.user.findUniqueOrThrow({
-        where: { id: userId },
-        select: { creditsBalance: true },
-      });
-      const deducted = Math.min(user.creditsBalance, Math.max(1, calculatedAmount));
-      if (deducted <= 0) return user.creditsBalance;
-
-      const updated = await tx.user.updateMany({
-        where: { id: userId, creditsBalance: user.creditsBalance },
-        data: { creditsBalance: { decrement: deducted } },
-      });
-      if (!updated.count) continue;
-
-      const balanceAfter = user.creditsBalance - deducted;
-      await tx.creditTransaction.create({
-        data: { userId, projectId: projectId ?? null, amount: -deducted, balanceAfter, reason },
-      });
-      return balanceAfter;
-    }
-  });
-};
-
 export const consumeCredits = async (userId: string, amount: number, reason: string, projectId?: string
 ): Promise<number> => {
   await refreshMonthlyCreditsIfDue(userId);
@@ -144,6 +96,28 @@ export const refundCredits = async (userId: string, amount: number, reason: stri
     return user.creditsBalance;
   });
 };
+
+// Reserve the advertised fixed price before work begins. A failed operation is
+// refunded; each debit and refund is recorded in the credit ledger.
+export async function withReservedCredits<T>(
+  userId: string,
+  amount: number,
+  reason: string,
+  projectId: string,
+  operation: () => Promise<T>,
+): Promise<T> {
+  await consumeCredits(userId, amount, reason, projectId);
+  try {
+    return await operation();
+  } catch (error) {
+    try {
+      await refundCredits(userId, amount, `${reason}_REFUND`, projectId);
+    } catch (refundError) {
+      console.error("Failed to refund reserved AI credits", { userId, projectId, reason, refundError });
+    }
+    throw error;
+  }
+}
 
 export const getUserUsage = async (userId: string) => {
   await refreshMonthlyCreditsIfDue(userId);

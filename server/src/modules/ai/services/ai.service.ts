@@ -12,10 +12,11 @@ import type {
 } from "../../projects/types/projects.types.ts";
 import { vfsService } from "../../workspace/services/workspace.service.ts";
 import {
-  assertHasCredits,
-  calculateCreditsFromTokens,
-  deductDynamicCredits,
+  MENTOR_QUESTION_COST,
+  TUTORIAL_SETUP_COST,
+  withReservedCredits,
 } from "../../credits/services/credits.service.ts";
+import { consumeAiUsage } from "./ai-usage-limit.ts";
 import { enqueueAiJob } from "../../../queues/ai.queue.ts";
 import {
   createChatMessage,
@@ -283,6 +284,7 @@ export const generateClarifyingQuestions = async (projectId: string, userId: str
 
   const generate = async () => {
     const ai = getAiClient();
+    await consumeAiUsage(userId, "clarification");
     const response = await ai.models.generateContent({
       model: envConfig.GEMINI_MODEL,
       contents: buildClarifyPrompt(project.topic),
@@ -337,30 +339,19 @@ export const runSetupWorkspaceJob = async (projectId: string, userId: string, an
         "Please choose a programming language before creating the workspace.",
       );
 
-    await assertHasCredits(userId, 1);
-
-    const ai = getAiClient();
-    const response = await ai.models.generateContent({
-      model: envConfig.GEMINI_MODEL,
-      contents: buildSetupPrompt(project.topic, selectedLanguage, answers),
-      config: {
-        systemInstruction: SETUP_SYSTEM_PROMPT,
-        responseMimeType: "application/json",
-      },
+    return withReservedCredits(userId, TUTORIAL_SETUP_COST, "TUTORIAL_SETUP", projectId, async () => {
+      const ai = getAiClient();
+      const response = await ai.models.generateContent({
+        model: envConfig.GEMINI_MODEL,
+        contents: buildSetupPrompt(project.topic, selectedLanguage, answers),
+        config: {
+          systemInstruction: SETUP_SYSTEM_PROMPT,
+          responseMimeType: "application/json",
+          maxOutputTokens: 8192,
+        },
     });
 
     const generated = parseJsonResponse<SetupGeneratedPayload>(response.text);
-    const setupCredits = calculateCreditsFromTokens(
-      response.usageMetadata?.promptTokenCount ?? 0,
-      response.usageMetadata?.candidatesTokenCount ?? 0,
-    );
-    await deductDynamicCredits(
-      userId,
-      setupCredits,
-      "TUTORIAL_SETUP",
-      projectId,
-    );
-
     // Scaffold folders first, then files into the Virtual File System
     const folders = generated.files.filter((f) => f.isDirectory);
     const files = generated.files.filter((f) => !f.isDirectory);
@@ -399,6 +390,7 @@ export const runSetupWorkspaceJob = async (projectId: string, userId: string, an
       project: updatedProject,
       files: savedFiles,
     };
+    });
   };
 
   const pending = generate();
@@ -427,18 +419,18 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
     throw new Error("Project not found");
   }
 
-  await assertHasCredits(userId, 1);
+  return withReservedCredits(userId, MENTOR_QUESTION_COST, "MENTOR_QUESTION", projectId, async () => {
 
-  const userQuestion =
-    input.question || "I am stuck on this step. What am I missing?";
+    const userQuestion =
+      input.question || "I am stuck on this step. What am I missing?";
 
-  await createChatMessage({
-    projectId,
-    role: MessageRole.USER,
-    content: input.selectedCode
-      ? `${userQuestion}\n\nSelected code from ${input.activeFilePath || "the editor"}:\n${input.selectedCode}`
-      : userQuestion,
-    stepIndex: project.currentStepIndex,
+    await createChatMessage({
+      projectId,
+      role: MessageRole.USER,
+      content: input.selectedCode
+        ? `${userQuestion}\n\nSelected code from ${input.activeFilePath || "the editor"}:\n${input.selectedCode}`
+        : userQuestion,
+      stepIndex: project.currentStepIndex,
   });
 
   const prompt = buildStuckContextPrompt({
@@ -462,22 +454,19 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
     contents: prompt,
     config: {
       systemInstruction: STUCK_SYSTEM_PROMPT,
+      maxOutputTokens: 2048,
     },
   });
 
   let fullReply = "";
-  let promptTokens = 0;
-  let outputTokens = 0;
   for await (const chunk of stream) {
-    if (chunk.usageMetadata) {
-      promptTokens = chunk.usageMetadata.promptTokenCount ?? promptTokens;
-      outputTokens = chunk.usageMetadata.candidatesTokenCount ?? outputTokens;
-    }
     if (chunk.text) {
       fullReply += chunk.text;
       onToken(chunk.text);
     }
   }
+
+  if (!fullReply.trim()) throw new Error("Empty response from AI");
 
   await createChatMessage({
     projectId,
@@ -486,13 +475,6 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
     stepIndex: project.currentStepIndex,
   });
 
-  const stuckCredits = calculateCreditsFromTokens(promptTokens, outputTokens);
-  await deductDynamicCredits(
-    userId,
-    stuckCredits,
-    "MENTOR_QUESTION",
-    projectId,
-  );
-
   return fullReply;
+  });
 };

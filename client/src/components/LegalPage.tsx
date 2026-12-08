@@ -151,11 +151,10 @@ export default function LegalPage({ doc }: LegalPageProps) {
                     Unused credits remain available after the plan ends.
                   </li>
                   <li>
-                    <strong>Dynamic Credit Usage:</strong> AI actions such as
-                    generating a new tutorial workspace or asking the mentor for
-                    debugging help deduct credits dynamically based on actual AI
-                    token consumption. Editing files and running code in the
-                    sandbox consume zero credits.
+                    <strong>Credit Usage:</strong> Creating a tutorial costs 100
+                    credits and asking the mentor costs 10 credits. Credits are
+                    reserved when a request starts and refunded if it fails.
+                    Editing files and running code in the sandbox consume zero credits.
                   </li>
                 </ul>
               </section>
@@ -255,10 +254,8 @@ export default function LegalPage({ doc }: LegalPageProps) {
               <section>
                 <h2>3. Failed AI Requests &amp; Credit Protection</h2>
                 <p>
-                  Credits are only deducted after an AI tutorial setup or mentor
-                  response completes successfully. If a technical error prevents
-                  an AI response from completing, no credits are deducted from
-                  your balance.
+                  Credits are reserved when an AI tutorial setup or mentor request
+                  starts. If the request fails, the reserved credits are refunded.
                 </p>
               </section>
 

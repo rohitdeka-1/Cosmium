@@ -4,12 +4,12 @@ export const setupSchema = z.object({
   answers: z
     .array(
       z.object({
-        questionId: z.string().min(1),
-        question: z.string().min(1),
-        answer: z.string().trim().min(1, "Answer is required"),
+        questionId: z.string().min(1).max(100),
+        question: z.string().min(1).max(1000),
+        answer: z.string().trim().min(1, "Answer is required").max(2000),
       }),
     )
-    .min(1, "At least one clarification answer is required"),
+    .min(1, "At least one clarification answer is required").max(10),
 });
 
 export const stuckSchema = z.object({

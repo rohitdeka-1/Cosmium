@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { requireAuth } from "../../../middleware/auth.middleware.ts";
+import { projectCreationLimiter } from "../../../middleware/rate-limit.middleware.ts";
 import {
   create,
   getById,
@@ -12,7 +13,7 @@ const projectRoutes = Router();
 
 projectRoutes.use(requireAuth);
 
-projectRoutes.post("/", create);
+projectRoutes.post("/", projectCreationLimiter, create);
 projectRoutes.get("/", list);
 projectRoutes.get("/:projectId", getById);
 projectRoutes.patch("/:projectId/state", updateState);

@@ -60,11 +60,23 @@ model User {
   projects           Project[]
   creditTransactions CreditTransaction[]
   paymentOrders      PaymentOrder[]
+  aiUsageLimits      AiUsageLimit[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
   @@index([canonicalEmail])
   @@map("users")
+}
+
+model AiUsageLimit {
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action      String
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+
+  @@id([userId, action])
+  @@map("ai_usage_limits")
 }
 
 model CreditTransaction {
