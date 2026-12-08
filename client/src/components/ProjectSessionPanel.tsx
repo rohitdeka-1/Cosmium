@@ -13,6 +13,7 @@ export default function ProjectSessionPanel({ projectId, token, files, activePat
   const [path, setPath] = useState('/');
   const [body, setBody] = useState('');
   const [response, setResponse] = useState('');
+  const [view, setView] = useState<'request' | 'server' | 'worker'>('request');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const candidates = files.filter(f => !f.isDirectory && /\.(?:[cm]?[jt]sx?)$/.test(f.path));
@@ -66,19 +67,26 @@ export default function ProjectSessionPanel({ projectId, token, files, activePat
   }
 
   return <div className="project-session">
-    <p>Run a Node.js or TypeScript API with Express, BullMQ and a private Redis instance. One session is available at a time and stops after 15 minutes.</p>
-    {!session.active ? <div className="project-session-start">
-      <label>API entry file<select value={entryPath} onChange={event => setEntry(event.target.value)}>{candidates.map(file => <option key={file.path}>{file.path}</option>)}</select></label>
-      <label>Worker file<select value={workerPath || '__none__'} onChange={event => setWorker(event.target.value)}><option value="__none__">No worker</option>{candidates.map(file => <option key={file.path}>{file.path}</option>)}</select></label>
-      <button type="button" className="run-button" disabled={busy || !entryPath} onClick={() => void perform('start')}>{busy ? <Spinner /> : 'Start project'}</button>
+    {!session.active ? <div className="project-session-setup">
+      <div className="project-session-heading"><div><h3>Run your project</h3><p>Start your API and worker in an isolated session.</p></div><span className="project-session-duration">15 min session</span></div>
+      <div className="project-session-start">
+        <label>API entry file<select value={entryPath} onChange={event => setEntry(event.target.value)}>{candidates.map(file => <option key={file.path}>{file.path}</option>)}</select></label>
+        <label>Worker file <span className="project-session-optional">Optional</span><select value={workerPath || '__none__'} onChange={event => setWorker(event.target.value)}><option value="__none__">No worker</option>{candidates.map(file => <option key={file.path}>{file.path}</option>)}</select></label>
+        <button type="button" className="run-button project-session-primary" disabled={busy || !entryPath} onClick={() => void perform('start')}>{busy ? <Spinner /> : 'Start project'}</button>
+      </div>
+      <p className="project-session-help">Includes Express, BullMQ and Redis. Changes require a restart.</p>
     </div> : <>
-      <div className="project-session-active"><span>Session active{session.expiresAt ? ` · ends at ${new Date(session.expiresAt).toLocaleTimeString()}` : ''}</span><button type="button" onClick={() => void perform('stop')} disabled={busy}>Stop session</button></div>
-      <p>Changes to files require stopping and starting the session again.</p>
-      <div className="project-session-request"><select aria-label="HTTP method" value={method} onChange={e => setMethod(e.target.value)}>{['GET','POST','PUT','PATCH','DELETE'].map(value => <option key={value}>{value}</option>)}</select><input aria-label="Request path" value={path} onChange={e => setPath(e.target.value)} placeholder="/jobs" /><button type="button" className="run-button" disabled={busy} onClick={() => void perform('request')}>Send</button></div>
-      {method !== 'GET' && <textarea aria-label="JSON request body" value={body} onChange={e => setBody(e.target.value)} placeholder={'JSON body, for example {"email":"you@example.com"}'} maxLength={16000} />}
-      {response && <pre className="project-session-output">{response}</pre>}
-      <strong>Server logs</strong><pre className="project-session-output">{session.serverLog || 'Waiting for output…'}</pre>
-      {workerPath && <><strong>Worker logs</strong><pre className="project-session-output">{session.workerLog || 'Waiting for output…'}</pre></>}
+      <div className="project-session-active"><div><span className="project-session-dot" /> <strong>Running</strong><span className="project-session-expiry">{session.expiresAt ? ` · Ends at ${new Date(session.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span></div><button type="button" onClick={() => void perform('stop')} disabled={busy}>Stop session</button></div>
+      <div className="project-session-tabs" aria-label="Project session views">
+        <button type="button" aria-pressed={view === 'request'} onClick={() => setView('request')}>API request</button>
+        <button type="button" aria-pressed={view === 'server'} onClick={() => setView('server')}>Server logs</button>
+        <button type="button" aria-pressed={view === 'worker'} onClick={() => setView('worker')}>Worker logs</button>
+      </div>
+      {view === 'request' ? <div className="project-session-request-view">
+        <div className="project-session-request"><select aria-label="HTTP method" value={method} onChange={e => setMethod(e.target.value)}>{['GET','POST','PUT','PATCH','DELETE'].map(value => <option key={value}>{value}</option>)}</select><input aria-label="Request path" value={path} onChange={e => setPath(e.target.value)} placeholder="/jobs" /><button type="button" className="run-button project-session-primary" disabled={busy} onClick={() => void perform('request')}>{busy ? <Spinner /> : 'Send'}</button></div>
+        {method !== 'GET' && <textarea aria-label="JSON request body" value={body} onChange={e => setBody(e.target.value)} placeholder={'JSON body, for example {"email":"you@example.com"}'} maxLength={16000} />}
+        {response ? <><div className="project-session-section-label">Response</div><pre className="project-session-output">{response}</pre></> : <p className="project-session-hint">Send a request to test your API.</p>}
+      </div> : <div className="project-session-log-view"><div className="project-session-log-heading"><span>{view === 'server' ? 'Server output' : 'Worker output'}</span><span>Updates automatically</span></div><pre className="project-session-output">{(view === 'server' ? session.serverLog : session.workerLog) || 'Waiting for output…'}</pre></div>}
     </>}
     {error && <p className="execution-error" role="alert">{error}</p>}
   </div>;

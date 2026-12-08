@@ -729,15 +729,38 @@
 .execution-mode { display: flex; gap: 4px; padding: 6px 12px; border-bottom: 1px solid #30313b; }
 .execution-mode button { padding: 5px 10px; border-radius: 5px; background: transparent; color: #a3a6b4; font-size: 12px; }
 .execution-mode button[aria-pressed="true"] { background: #373143; color: #eeeafa; }
-.project-session { height: 270px; overflow: auto; padding: 14px; color: #c5c7d1; font-size: 12px; }
-.project-session p { margin: 0 0 12px; color: #a9acba; line-height: 1.5; }
-.project-session-start { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
-.project-session label { display: grid; gap: 6px; color: #aaaeba; }
-.project-session select, .project-session input, .project-session textarea { min-width: 0; padding: 8px; border: 1px solid #3b3e4b; border-radius: 5px; color: #e8e7ee; background: #141720; }
-.project-session select { max-width: 220px; }
-.project-session textarea { display: block; width: 100%; min-height: 60px; margin-top: 8px; resize: vertical; }
-.project-session-active { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: #dcd8e8; }
-.project-session-active button { background: transparent; color: #c7b6f5; }
+ .project-session { min-height: 220px; max-height: 340px; overflow: auto; padding: 14px 16px 18px; color: #e2e2eb; font-size: 12px; scrollbar-width: thin; scrollbar-color: #55515f transparent; }
+.project-session p { margin: 0; color: #9296a7; line-height: 1.5; }
+.project-session-heading, .project-session-active { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.project-session-heading h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #f0eff7; }
+.project-session-duration { color: #a8a2b7; white-space: nowrap; }
+.project-session-start { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-top: 18px; }
+.project-session label { display: flex; flex: 1 1 150px; flex-wrap: wrap; gap: 6px; color: #c5c5d2; font-weight: 500; }
+.project-session-optional { color: #777c8b; font-weight: 400; }
+.project-session select, .project-session input, .project-session textarea { min-width: 0; padding: 9px 10px; border: 1px solid #3b3d49; border-radius: 6px; color: #e8e7ee; background: #151820; font: inherit; }
+.project-session label select { width: 100%; }
+.project-session select:focus, .project-session input:focus, .project-session textarea:focus { outline: 2px solid #a998e4; outline-offset: 1px; }
+.project-session .project-session-primary { min-height: 36px; padding: 0 16px; border-radius: 6px; white-space: nowrap; }
+.project-session .project-session-help { margin-top: 12px; font-size: 11px; }
+.project-session-active { padding-bottom: 12px; }
+.project-session-active > div { display: flex; align-items: center; gap: 6px; }
+.project-session-dot { width: 7px; height: 7px; border-radius: 50%; background: #76cba7; }
+.project-session-expiry { color: #9296a7; }
+.project-session-active button { padding: 5px 9px; border: 1px solid #484652; border-radius: 5px; background: transparent; color: #d6d2df; font-size: 11px; }
+.project-session-active button:hover { background: #34313e; }
+.project-session-tabs { display: flex; gap: 18px; border-bottom: 1px solid #373842; }
+.project-session-tabs button { position: relative; padding: 8px 0 10px; background: transparent; color: #979aaa; font-size: 12px; }
+.project-session-tabs button[aria-pressed="true"] { color: #e7e1fa; }
+.project-session-tabs button[aria-pressed="true"]::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: #ae9de9; content: ''; }
+.project-session-request-view, .project-session-log-view { padding-top: 12px; }
 .project-session-request { display: flex; gap: 7px; }
+.project-session-request select { width: 82px; }
 .project-session-request input { flex: 1; }
-.project-session-output { max-height: 160px; overflow: auto; margin: 8px 0 15px; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d5d7e0; background: #11131a; border: 1px solid #30323d; border-radius: 5px; font-size: 12px; }
+.project-session textarea { display: block; width: 100%; min-height: 70px; margin-top: 8px; resize: vertical; font-family: monospace; }
+.project-session .project-session-hint { margin-top: 12px; font-size: 11px; }
+.project-session-section-label, .project-session-log-heading { margin-top: 12px; color: #a8aab8; font-size: 11px; }
+.project-session-log-heading { display: flex; justify-content: space-between; gap: 8px; margin: 0; }
+.project-session-log-heading span:last-child { color: #777b8a; }
+.project-session-output { min-height: 52px; max-height: 160px; overflow: auto; margin: 8px 0 0; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d5d7e0; background: #14161d; border: 1px solid #343540; border-radius: 6px; font: 12px/1.5 monospace; }
+.project-session .execution-error { margin-top: 10px; }
+@media (max-width: 600px) { .project-session-start { align-items: stretch; } .project-session-start .project-session-primary { width: 100%; } .project-session-tabs { gap: 13px; } }
