@@ -145,6 +145,21 @@ export default function AuthPage({
                       }
                     />
                   </label>
+                  {authMode === "register" && (
+                    <label className="auth-terms">
+                      <input type="checkbox" name="termsAccepted" required />
+                      <span>
+                        I accept the{" "}
+                        <a href="/terms" target="_blank" rel="noreferrer">
+                          Terms &amp; Conditions
+                        </a>{" "}
+                        and{" "}
+                        <a href="/privacy" target="_blank" rel="noreferrer">
+                          Privacy Policy
+                        </a>
+                      </span>
+                    </label>
+                  )}
                   {error && (
                     <div className="error-box" role="alert">
                       {error}

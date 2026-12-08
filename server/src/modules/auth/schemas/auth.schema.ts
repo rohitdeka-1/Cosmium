@@ -11,6 +11,9 @@ export const registerSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters")
     .refine((password) => Buffer.byteLength(password, "utf8") <= 72, "Password must be at most 72 UTF-8 bytes"),
+  termsAccepted: z
+    .boolean()
+    .refine((val) => val === true, "You must accept the Terms & Conditions and Privacy Policy"),
 });
 
 export const loginSchema = z.object({

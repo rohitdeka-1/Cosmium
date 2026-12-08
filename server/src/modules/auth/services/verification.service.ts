@@ -9,6 +9,8 @@ export interface PendingRegistration {
   email: string;
   canonicalEmail: string;
   passwordHash: string;
+  termsAccepted: boolean;
+  termsAcceptedAt: string;
   nonce: string;
   expiresAt: number;
 }

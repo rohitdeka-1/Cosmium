@@ -249,7 +249,12 @@ export function useAppController() {
         undefined,
         "POST",
         {
-          ...(authMode === "register" ? { name: data.get("name") } : {}),
+          ...(authMode === "register"
+            ? {
+                name: data.get("name"),
+                termsAccepted: data.get("termsAccepted") === "on",
+              }
+            : {}),
           email: data.get("email"),
           password: data.get("password"),
         },

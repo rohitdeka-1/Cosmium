@@ -8,6 +8,8 @@ const safeUserSelect = {
   role: true,
   plan: true,
   creditsBalance: true,
+  termsAccepted: true,
+  termsAcceptedAt: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -32,7 +34,7 @@ export const findUserId = async (id: string): Promise<safeUser | null> => {
   });
 };
 
-export const createUser = async (data: { name: string; email: string; canonicalEmail: string; passwordHash: string; creditsBalance: number; }) => {
+export const createUser = async (data: { name: string; email: string; canonicalEmail: string; passwordHash: string; creditsBalance: number; termsAccepted: boolean; termsAcceptedAt: Date; }) => {
   return prisma.user.create({
     data,
     select: safeUserSelect,

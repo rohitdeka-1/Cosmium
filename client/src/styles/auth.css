@@ -256,3 +256,31 @@
 .art-bottom > div span {
   color: #bba5ff;
 }
+
+.auth-terms {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #9da1b0;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.auth-terms input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: #ad98f2;
+  cursor: pointer;
+}
+.auth-terms a {
+  color: #c4b5fd;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.auth-terms a:hover {
+  color: #e2d9ff;
+}

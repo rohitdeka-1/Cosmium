@@ -7,6 +7,8 @@ export interface safeUser {
   role: UserRole;
   plan: PlanTier;
   creditsBalance: number;
+  termsAccepted: boolean;
+  termsAcceptedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -15,6 +17,7 @@ export type RegisterDTO = {
   name: string;
   email: string;
   password: string;
+  termsAccepted: boolean;
 };
 
 export type LoginDTO = {

@@ -57,6 +57,8 @@ model User {
   isBanned           Boolean             @default(false)
   bannedAt           DateTime?
   banReason          String?
+  termsAccepted      Boolean             @default(false)
+  termsAcceptedAt    DateTime?
   projects           Project[]
   creditTransactions CreditTransaction[]
   paymentOrders      PaymentOrder[]

@@ -105,6 +105,8 @@ export const registerUser = async (
     email: data.email,
     canonicalEmail,
     passwordHash,
+    termsAccepted: data.termsAccepted,
+    termsAcceptedAt: new Date().toISOString(),
   });
   const verifyUrl = buildVerificationUrl(token);
   await sendVerificationLinkEmail({
@@ -138,6 +140,10 @@ export const verifyEmailToken = async (
     canonicalEmail: pending.canonicalEmail,
     passwordHash: pending.passwordHash,
     creditsBalance: await getPlanAllowance(PlanTier.FREE),
+    termsAccepted: pending.termsAccepted ?? true,
+    termsAcceptedAt: pending.termsAcceptedAt
+      ? new Date(pending.termsAcceptedAt)
+      : new Date(),
   });
 
   return issueAuthSession(user, 0);
@@ -156,6 +162,8 @@ export const resendVerificationEmail = async (email: string): Promise<void> => {
     email: pending.email,
     canonicalEmail: pending.canonicalEmail,
     passwordHash: pending.passwordHash,
+    termsAccepted: pending.termsAccepted ?? true,
+    termsAcceptedAt: pending.termsAcceptedAt ?? new Date().toISOString(),
   });
   const verifyUrl = buildVerificationUrl(token);
   await sendVerificationLinkEmail({
