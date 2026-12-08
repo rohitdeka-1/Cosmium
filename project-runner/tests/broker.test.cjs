@@ -1,0 +1,51 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const net = require('node:net');
+const { spawn } = require('node:child_process');
+
+async function freePort() {
+  const server = net.createServer();
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  await new Promise(resolve => server.close(resolve));
+  return port;
+}
+
+test('broker isolates sessions, checks ownership and rejects unsafe paths', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cosmium-broker-test-'));
+  const fakeDocker = path.join(dir, 'docker');
+  fs.writeFileSync(fakeDocker, `#!/usr/bin/env node\nconst fs=require('fs');const args=process.argv.slice(2);fs.appendFileSync(process.env.DOCKER_TEST_LOG,JSON.stringify(args)+'\\n');if(args[0]==='inspect'){if(args.includes('{{.State.Running}}'))console.log('true');else process.exit(1);}else if(args.includes('/opt/runner/request.cjs'))console.log(JSON.stringify({status:200,body:'ok'}));else if(args[0]==='run')console.log('container-id');`, { mode: 0o755 });
+  const port = await freePort();
+  const secret = 'a'.repeat(40);
+  const child = spawn(process.execPath, [path.join(__dirname, '..', 'broker.cjs')], { env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, DOCKER_TEST_LOG: path.join(dir, 'calls'), PROJECT_RUNNER_SECRET: secret, PROJECT_RUNNER_PORT: String(port) }, stdio: 'ignore' });
+  const userId = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+  const projectId = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
+  const post = (action, data, auth = secret) => fetch(`http://127.0.0.1:${port}/${action}`, { method: 'POST', headers: { authorization: `Bearer ${auth}`, 'content-type': 'application/json' }, body: JSON.stringify(data) });
+  try {
+    let ready = false;
+    for (let i = 0; i < 50 && !ready; i++) { try { await post('status', { userId, projectId }); ready = true; } catch { await new Promise(resolve => setTimeout(resolve, 50)); } }
+    assert.ok(ready, 'broker started');
+    assert.equal((await post('status', { userId, projectId }, 'bad')).status, 401);
+    assert.equal((await post('start', { userId, projectId, entryPath: '../server.ts', files: [] })).status, 400);
+    const start = await post('start', { userId, projectId, entryPath: 'src/server.ts', workerPath: 'src/worker.ts', files: [{ path: 'src/server.ts', content: 'console.log(1)' }, { path: 'src/worker.ts', content: 'console.log(2)' }] });
+    assert.equal(start.status, 200);
+    assert.equal((await start.json()).active, true);
+    assert.equal((await post('start', { userId, projectId, entryPath: 'src/server.ts', files: [] })).status, 400);
+    const other = await post('status', { userId: 'cccccccc-cccc-cccc-cccc-cccccccccccc', projectId });
+    assert.equal((await other.json()).active, false);
+    assert.equal((await post('stop', { userId: 'cccccccc-cccc-cccc-cccc-cccccccccccc', projectId })).status, 400);
+    assert.equal((await (await post('request', { userId, projectId, method: 'GET', path: '/jobs' })).json()).status, 200);
+    assert.equal((await post('stop', { userId, projectId })).status, 200);
+    const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8').trim().split('\n').map(JSON.parse);
+    const run = calls.find(args => args[0] === 'run');
+    assert.ok(run.includes('--read-only') && run.includes('--network') && run.includes('none') && run.includes('--cap-drop') && run.includes('ALL'));
+    assert.ok(run.includes('--memory') && run.includes('256m'));
+    assert.ok(!run.includes('--privileged'));
+  } finally {
+    child.kill('SIGTERM');
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -27,6 +27,8 @@ const envSchema = z
       .string()
       .url()
       .default("http://127.0.0.1:2000/api/v2/execute"),
+    PROJECT_RUNNER_URL: optionalString,
+    PROJECT_RUNNER_SECRET: optionalString,
     REDIS_URL: optionalString,
     GOOGLE_APP_GMAIL: optionalString,
     GOOGLE_APP_PASSWORD: optionalString,

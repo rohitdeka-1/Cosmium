@@ -69,6 +69,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-cosmium_app}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-cosmium}?schema=public
       REDIS_URL: redis://redis:6379
       PISTON_API_URL: http://piston:2000/api/v2/execute
+      PROJECT_RUNNER_URL: ${PROJECT_RUNNER_URL:-}
+      PROJECT_RUNNER_SECRET: ${PROJECT_RUNNER_SECRET:-}
       CORS_ORIGIN: https://www.cosmium.site,https://cosmium.site
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       REFRESH_TOKEN_SECRET: ${REFRESH_TOKEN_SECRET:?REFRESH_TOKEN_SECRET is required}
@@ -87,6 +89,27 @@ services:
       CASHFREE_API_VERSION: ${CASHFREE_API_VERSION:-2025-01-01}
     volumes:
       - ./server/gcp-sa.json:/app/gcp-sa.json:ro
+
+  project-runner-tunnel:
+    profiles: ["project-runner"]
+    build:
+      context: ./project-runner/tunnel
+      args:
+        TUNNEL_UID: ${PROJECT_RUNNER_SSH_UID:-1000}
+        TUNNEL_GID: ${PROJECT_RUNNER_SSH_GID:-1000}
+    restart: unless-stopped
+    environment:
+      PROJECT_RUNNER_SSH_HOST: ${PROJECT_RUNNER_SSH_HOST:-}
+      PROJECT_RUNNER_SSH_USER: ${PROJECT_RUNNER_SSH_USER:-azureuser}
+    volumes:
+      - ${PROJECT_RUNNER_SSH_KEY:-/home/azureuser/.ssh/cosmium_runner_tunnel}:/run/cosmium-tunnel/key:ro
+      - ${PROJECT_RUNNER_SSH_KNOWN_HOSTS:-/home/azureuser/.ssh/known_hosts}:/run/cosmium-tunnel/known_hosts:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 48m
+    cpus: 0.1
+    pids_limit: 32
 
   caddy:
     image: caddy:2-alpine

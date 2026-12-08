@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Play, Terminal } from "lucide-react";
 import { api, type FileEntry } from "../api";
 import { getError, Spinner } from "./Shared";
+import ProjectSessionPanel from "./ProjectSessionPanel";
 
 type ExecutionResult = {
   language: string;
@@ -32,6 +33,7 @@ type Runtime = { language: string; version: string; aliases: string[] };
 
 export default function ExecutionPanel({ projectId, token, files, activePath, flush }: Props) {
   const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"snippet" | "project">("snippet");
   const [entryOverride, setEntryOverride] = useState("");
   const [stdin, setStdin] = useState("");
   const [running, setRunning] = useState(false);
@@ -79,11 +81,12 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
         <button className="output-toggle" type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="execution-content">
           <Terminal size={15} /> OUTPUT {open ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
         </button>
-        <button className="run-button" type="button" onClick={() => void run()} disabled={!entryPath || running}>
+        {mode === "snippet" && <button className="run-button" type="button" onClick={() => void run()} disabled={!entryPath || running}>
           {running ? <Spinner /> : <Play size={14} />} {running ? "Running…" : "Run"}
-        </button>
+        </button>}
       </div>
-      {open && <div className="execution-content" id="execution-content">
+      {open && <div id="execution-content"><div className="execution-mode" aria-label="Execution mode"><button type="button" aria-pressed={mode === "snippet"} onClick={() => setMode("snippet")}>Run file</button><button type="button" aria-pressed={mode === "project"} onClick={() => setMode("project")}>Project session</button></div>
+      {mode === "project" ? <ProjectSessionPanel projectId={projectId} token={token} files={files} activePath={activePath} flush={flush} /> : <div className="execution-content">
         <div className="execution-controls">
           <label>Entry file
             <select value={entryPath} onChange={(event) => setEntryOverride(event.target.value)} disabled={running || !candidates.length}>
@@ -98,14 +101,14 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
           <p>Local JavaScript and TypeScript imports are bundled. Python includes workspace files. Other languages run the selected file; packages and services are not installed automatically.</p>
         </div>
         <div className="execution-output" aria-live="polite">
-          {running ? <p>Running {entryPath}…</p> : error ? <p className="execution-error">{error}</p> : result ? <>
+          {running ? <p>Running {entryPath}…</p> : error ? <><p className="execution-error">{error}</p>{error.includes("is not available in this runner") && <p>For Express and BullMQ projects, try the Project session tab if it is enabled on this server.</p>}</> : result ? <>
             <div className="execution-status">{result.language} {result.version} · {result.signal ? `Signal: ${result.signal}` : result.exitCode === null ? "Exit status unavailable" : `Exit code: ${result.exitCode}`}</div>
             {result.stdout && <pre>{result.stdout}</pre>}
             {result.stderr && <pre className="execution-error">{result.stderr}</pre>}
             {!result.stdout && !result.stderr && <p>Program finished without output.</p>}
           </> : <p>Select an entry file and run it to see output here.</p>}
         </div>
-      </div>}
+      </div>}</div>}
     </section>
   );
 }

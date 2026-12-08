@@ -21,3 +21,4 @@ export const executionLimiter = limiter(60);
 export const paymentLimiter = limiter(30);
 export const projectCreationLimiter = limiter(20);
 export const passwordResetLimiter = limiter(5);
+export const projectSessionStatusLimiter = limiter(120);

@@ -1,0 +1,15 @@
+services:
+  broker:
+    build: .
+    restart: unless-stopped
+    environment:
+      PROJECT_RUNNER_SECRET: ${PROJECT_RUNNER_SECRET:?Set PROJECT_RUNNER_SECRET}
+      PROJECT_SESSION_IMAGE: cosmium-project-session:local
+    # Bind to a private interface only; allow the Cosmium API VM through the firewall.
+    ports:
+      - "${RUNNER_BIND_IP:?Set the runner VM private IP}:8091:8091"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    mem_limit: 96m
+    cpus: 0.25
+    pids_limit: 80

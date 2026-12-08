@@ -234,3 +234,85 @@ blindly trust forwarded headers.
 
 Run server checks with `cd server && npm test` and `npm run typecheck`. The HTTP
 integration test opens a loopback port and does not require a running database.
+
+### Experimental project sessions (separate runner VM)
+
+The Output panel also has a **Project session** mode for Node.js/TypeScript APIs.
+It is opt-in and disabled until an operator sets `PROJECT_RUNNER_URL` and
+`PROJECT_RUNNER_SECRET` for the API. The broker and project containers belong on
+the separate execution VM, not the API/database VM. Do not expose the broker to
+the public internet. This is an experimental implementation and must be tested
+on a disposable VM before production use; it has not been verified against a
+real Docker daemon in the development environment.
+
+The broker mounts the host Docker socket and therefore has host-level control.
+The project container does not receive the socket or production credentials;
+it runs without external networking, as a non-root user, with a read-only root,
+no Linux capabilities, a 256 MiB memory/swap cap, half a CPU, a process limit,
+and a 15-minute maximum lifetime. These settings reduce risk but standard Docker
+containers share the host kernel and do not guarantee isolation from an escape.
+Only one project session is allowed across the broker. A broker restart removes
+its own orphaned session. Project code can use the built-in Redis at
+`127.0.0.1:6379`, but it cannot reach external services or the internet.
+
+The initial session image preinstalls Express, BullMQ, ioredis, TypeScript and
+`tsx` at the versions in `project-runner/session/package.json`. It does not run
+`npm install` for user projects and does not honor arbitrary npm dependencies.
+Native modules and packages requiring install scripts are not supported. The
+API test UI targets port 3000 inside the session; it does not expose a public
+project URL. The entered server and optional worker files run simultaneously.
+Changes made in the editor require stopping and restarting the session.
+
+For an operator on a **separate test VM** with Docker installed:
+
+1. Put both VMs on a private network (or a trusted encrypted tunnel) and permit
+   TCP 8091 on the runner VM only from the API VM. Do not use a public bind IP.
+   The broker protocol uses a shared bearer secret over HTTP, so use an encrypted
+   tunnel where the network is not trusted.
+2. Build the session image from the project checkout:
+   `docker build -t cosmium-project-session:local ./project-runner/session`
+3. In a private, untracked environment file for `project-runner/compose.yaml`,
+   set `RUNNER_BIND_IP` to the runner VM's private interface and set
+   `PROJECT_RUNNER_SECRET` to a random secret of at least 32 characters. Keep
+   that secret out of Git and do not share it in chat.
+4. Start the broker with `docker compose -f project-runner/compose.yaml up -d --build`.
+5. On the API VM, configure `PROJECT_RUNNER_URL` as
+   `http://<runner-private-ip>:8091` and `PROJECT_RUNNER_SECRET` to the same
+   secret, then recreate the API container. The existing one-shot Piston runner
+   remains separate.
+
+To validate the broker without Docker, run `node --test project-runner/tests/*.test.cjs`.
+That test uses a fake Docker CLI; it does not verify container isolation, Redis,
+npm package loading, network policy, VM sizing or the live Express/BullMQ flow.
+
+#### SSH tunnel when VM private networks overlap
+
+If the API VM and runner VM cannot route to each other privately, the optional
+`project-runner-tunnel` Compose profile can forward the broker over SSH while
+leaving the runner broker bound to `127.0.0.1`. The tunnel container publishes no
+host port. It is reachable from services on the API VM's Compose network at
+`project-runner-tunnel:18091`; the broker's bearer secret is still required.
+
+1. Create a dedicated SSH key on the API VM. Add its public key to the runner
+   VM with only local port-forwarding permission to `127.0.0.1:8091` (for
+   OpenSSH, `restrict,port-forwarding,permitopen="127.0.0.1:8091"`). Verify
+   the runner's SSH host fingerprint over an independent trusted connection,
+   then add the host to the API user's `known_hosts`. Do not bypass host-key
+   verification. Keep the private key on the API VM.
+2. Keep the runner broker's `RUNNER_BIND_IP=127.0.0.1`. On the API VM set
+   `PROJECT_RUNNER_URL=http://project-runner-tunnel:18091`, set
+   `PROJECT_RUNNER_SECRET` to the same secret used by the broker, and set
+   `PROJECT_RUNNER_SSH_HOST` to the runner VM's reachable SSH address. Set
+   `PROJECT_RUNNER_SSH_USER`, `PROJECT_RUNNER_SSH_KEY`, and
+   `PROJECT_RUNNER_SSH_KNOWN_HOSTS` as appropriate. `PROJECT_RUNNER_SSH_UID`
+   and `PROJECT_RUNNER_SSH_GID` must match the local owner of the private key
+   (check `id -u` and `id -g`); the tunnel image builds an unprivileged user
+   with those IDs so it can read the key without extra Linux capabilities.
+3. Start the API and tunnel on the API VM with
+   `docker compose -f compose.prod.yaml --profile project-runner up -d --build api project-runner-tunnel`.
+   Check tunnel logs, API logs, and a real project session before directing
+   users to the feature. The tunnel uses strict host-key checking, SSH keepalives,
+   and Compose restart policy; it is disabled unless its profile is started.
+
+This tunnel currently forwards the project broker only. It does not move or
+forward the separate Piston service.

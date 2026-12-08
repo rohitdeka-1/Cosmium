@@ -725,3 +725,19 @@
 .lesson-list > button:not(:disabled):hover { color: #eee7ff; }
 .lesson-list > button:disabled { opacity: 0.65; }
 .review-return { width: 100%; margin-top: 25px; padding: 10px; border: 1px solid #665582; border-radius: 8px; color: #ddd2fb; background: #302a3e; }
+
+.execution-mode { display: flex; gap: 4px; padding: 6px 12px; border-bottom: 1px solid #30313b; }
+.execution-mode button { padding: 5px 10px; border-radius: 5px; background: transparent; color: #a3a6b4; font-size: 12px; }
+.execution-mode button[aria-pressed="true"] { background: #373143; color: #eeeafa; }
+.project-session { height: 270px; overflow: auto; padding: 14px; color: #c5c7d1; font-size: 12px; }
+.project-session p { margin: 0 0 12px; color: #a9acba; line-height: 1.5; }
+.project-session-start { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.project-session label { display: grid; gap: 6px; color: #aaaeba; }
+.project-session select, .project-session input, .project-session textarea { min-width: 0; padding: 8px; border: 1px solid #3b3e4b; border-radius: 5px; color: #e8e7ee; background: #141720; }
+.project-session select { max-width: 220px; }
+.project-session textarea { display: block; width: 100%; min-height: 60px; margin-top: 8px; resize: vertical; }
+.project-session-active { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; color: #dcd8e8; }
+.project-session-active button { background: transparent; color: #c7b6f5; }
+.project-session-request { display: flex; gap: 7px; }
+.project-session-request input { flex: 1; }
+.project-session-output { max-height: 160px; overflow: auto; margin: 8px 0 15px; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d5d7e0; background: #11131a; border: 1px solid #30323d; border-radius: 5px; font-size: 12px; }
