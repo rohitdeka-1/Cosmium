@@ -2,7 +2,12 @@ import app from "./app.ts";
 import envConfig from "./config/envConfig.ts";
 import prisma from "./config/database.ts";
 import { closeAiQueue, startAiQueue } from "./queues/ai.queue.ts";
+import {
+  closeWorkspaceQueue,
+  startWorkspaceQueue,
+} from "./queues/workspace.queue.ts";
 import { closeVerificationStore } from "./modules/auth/services/verification.service.ts";
+import { flushProjectDrafts } from "./modules/workspace/services/workspace.service.ts";
 import {
   runProjectWalkthroughJob,
   runSetupWorkspaceJob,
@@ -31,6 +36,10 @@ const startServer = async () => {
         runStepGuidanceJob(data.projectId, data.userId, data.stepIndex, data.refresh),
     });
 
+    startWorkspaceQueue({
+      "flush-project-drafts": (data) => flushProjectDrafts(data.projectId),
+    });
+
     app.listen(PORT, () => {
       console.log(`Server Started at http://localhost:${PORT}`);
     });
@@ -43,7 +52,7 @@ const startServer = async () => {
 void startServer();
 
 const shutdown = async () => {
-  await closeAiQueue();
+  await Promise.all([closeAiQueue(), closeWorkspaceQueue()]);
   await closeVerificationStore();
   await prisma.$disconnect();
   process.exit(0);

@@ -30,6 +30,11 @@ test('broker isolates sessions, checks ownership and rejects unsafe paths', asyn
     assert.ok(ready, 'broker started');
     assert.equal((await post('status', { userId, projectId }, 'bad')).status, 401);
     assert.equal((await post('start', { userId, projectId, entryPath: '../server.ts', files: [] })).status, 400);
+    const unsupported = await post('start', { userId, projectId, entryPath: 'src/server.ts', files: [{ path: 'src/server.ts', content: '' }, { path: 'package.json', content: JSON.stringify({ dependencies: { 'unapproved-package': '1.0.0' } }) }] });
+    assert.equal(unsupported.status, 400);
+    assert.match((await unsupported.json()).error, /not available/);
+    assert.ok(!fs.readFileSync(path.join(dir, 'calls'), 'utf8').split('\n').filter(Boolean).map(JSON.parse).some(args => args[0] === 'run'));
+
     const start = await post('start', { userId, projectId, entryPath: 'src/server.ts', workerPath: 'src/worker.ts', files: [{ path: 'src/server.ts', content: 'console.log(1)' }, { path: 'src/worker.ts', content: 'console.log(2)' }] });
     assert.equal(start.status, 200);
     assert.equal((await start.json()).active, true);
@@ -39,11 +44,24 @@ test('broker isolates sessions, checks ownership and rejects unsafe paths', asyn
     assert.equal((await post('stop', { userId: 'cccccccc-cccc-cccc-cccc-cccccccccccc', projectId })).status, 400);
     assert.equal((await (await post('request', { userId, projectId, method: 'GET', path: '/jobs' })).json()).status, 200);
     assert.equal((await post('stop', { userId, projectId })).status, 200);
+    const pythonStart = await post('start', { userId, projectId, entryPath: 'app.py', workerPath: 'worker.py', files: [{ path: 'app.py', content: 'print("server")' }, { path: 'worker.py', content: 'print("worker")' }] });
+    assert.equal(pythonStart.status, 200);
+    assert.equal((await pythonStart.json()).active, true);
+    assert.equal((await post('stop', { userId, projectId })).status, 200);
+    for (const entry of ['main.go', 'src/main.rs', 'bin/rails']) {
+      const result = await post('start', { userId, projectId, entryPath: entry, files: [{ path: entry, content: '' }] });
+      assert.equal(result.status, 200, entry);
+      assert.equal((await post('stop', { userId, projectId })).status, 200);
+    }
     const calls = fs.readFileSync(path.join(dir, 'calls'), 'utf8').trim().split('\n').map(JSON.parse);
     const run = calls.find(args => args[0] === 'run');
     assert.ok(run.includes('--read-only') && run.includes('--network') && run.includes('none') && run.includes('--cap-drop') && run.includes('ALL'));
     assert.ok(run.includes('--memory') && run.includes('256m'));
     assert.ok(!run.includes('--privileged'));
+    for (const image of ['go', 'rust', 'ruby']) assert.ok(calls.some(args => args[0] === 'run' && args.includes(`cosmium-project-session-${image}:local`) && args.includes('none') && !args.includes('--privileged')));
+    assert.ok(calls.some(args => args.includes('/opt/python/bin/python') && args.includes('app.py')));
+    assert.ok(calls.some(args => args.includes('/opt/python/bin/python') && args.includes('worker.py')));
+    assert.ok(calls.some(args => args.includes('/opt/runner/node_modules/.bin/tsx') && args.includes('src/server.ts')));
   } finally {
     child.kill('SIGTERM');
     fs.rmSync(dir, { recursive: true, force: true });

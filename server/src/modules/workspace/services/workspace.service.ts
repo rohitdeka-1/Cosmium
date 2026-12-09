@@ -1,4 +1,10 @@
 import {
+  bufferWorkspaceDraft,
+  clearFlushedDrafts,
+  getBufferedDrafts,
+  removeBufferedDraft,
+} from "../../../queues/workspace.queue.ts";
+import {
   createWorkspaceEntry,
   deleteWorkspaceEntry,
   findOwnedProject,
@@ -32,15 +38,84 @@ const assertOwnership = async (projectId: string, userId: string) => {
   }
 };
 
+/**
+ * Overlays any un-flushed Redis drafts on top of PostgreSQL workspace files
+ * so reads (IDE, AI tutor, and code execution) always see the latest edits.
+ */
+export const mergeBufferedDrafts = async <
+  T extends { path: string; content: string; language?: string | null; isDirectory?: boolean },
+>(
+  projectId: string,
+  files: T[],
+): Promise<T[]> => {
+  const drafts = await getBufferedDrafts(projectId);
+  if (drafts.size === 0) return files;
+
+  const seen = new Set<string>();
+  const merged = files.map((file) => {
+    seen.add(file.path);
+    const draft = drafts.get(file.path);
+    if (!draft || file.isDirectory) return file;
+    return {
+      ...file,
+      content: draft.content,
+      ...(draft.language !== undefined ? { language: draft.language } : {}),
+    };
+  });
+
+  return merged;
+};
+
+/**
+ * Flushes all buffered Redis drafts for a project into PostgreSQL.
+ */
+export const flushProjectDrafts = async (projectId: string): Promise<void> => {
+  const drafts = await getBufferedDrafts(projectId);
+  if (drafts.size === 0) return;
+
+  const flushedTimestamps = new Map<string, number>();
+
+  await Promise.all(
+    Array.from(drafts.entries()).map(async ([path, draft]) => {
+      await upsertWorkspaceFile({
+        projectId,
+        path,
+        content: draft.content,
+        language: draft.language,
+      });
+      flushedTimestamps.set(path, draft.updatedAt);
+    }),
+  );
+
+  await clearFlushedDrafts(projectId, flushedTimestamps);
+};
+
 export const getProjectFiles = async (projectId: string, userId: string) => {
   await assertOwnership(projectId, userId);
-  return listWorkspaceFiles(projectId);
+  const files = await listWorkspaceFiles(projectId);
+  return mergeBufferedDrafts(projectId, files);
 };
 
 export const saveProjectFile = async (projectId: string, userId: string, input: SaveFileInput
 ) => {
   await assertOwnership(projectId, userId);
   const path = normalizeWorkspacePath(input.path);
+
+  const buffered = await bufferWorkspaceDraft(
+    projectId,
+    path,
+    input.content,
+    input.language,
+  );
+  if (buffered) {
+    return {
+      projectId,
+      path,
+      content: input.content,
+      language: input.language ?? null,
+      buffered: true,
+    };
+  }
 
   return upsertWorkspaceFile({
     projectId,
@@ -79,12 +154,18 @@ export const deleteProjectEntry = async (projectId: string, userId: string, rawP
     throw new Error("File or folder not found");
   }
 
-  await deleteWorkspaceEntry(projectId, path);
+  await Promise.all([
+    deleteWorkspaceEntry(projectId, path),
+    removeBufferedDraft(projectId, path),
+  ]);
   return { deletedPath: path };
 };
 
 export const vfsService = {
-  getSnapshot: (projectId: string) => listWorkspaceFiles(projectId),
+  getSnapshot: async (projectId: string) => {
+    const files = await listWorkspaceFiles(projectId);
+    return mergeBufferedDrafts(projectId, files);
+  },
   writeFile: (projectId: string, rawPath: string, content: string, language?: string
   ) =>
     upsertWorkspaceFile({

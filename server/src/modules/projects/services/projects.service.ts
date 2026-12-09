@@ -1,6 +1,7 @@
 import { ProjectState } from "../../../generated/prisma/enums.ts";
 import { assertEducationalTopic } from "../../ai/services/topic-guard.ts";
 import { consumeAiUsage } from "../../ai/services/ai-usage-limit.ts";
+import { mergeBufferedDrafts } from "../../workspace/services/workspace.service.ts";
 
 import {
   createProject,
@@ -45,7 +46,10 @@ export const getStudentProjectById = async (projectId: string, userId: string
   if (!project) {
     throw new Error("Project not found");
   }
-  return project;
+  return {
+    ...project,
+    files: await mergeBufferedDrafts(projectId, project.files),
+  };
 };
 
 export const transitionProjectState = async (projectId: string, userId: string, data: UpdateProjectStateDTO

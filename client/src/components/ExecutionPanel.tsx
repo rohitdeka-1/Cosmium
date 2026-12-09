@@ -52,8 +52,11 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
   } catch { /* An incomplete package.json should not prevent editing. */ }
   const hasSupportedImports = files.some((file) => !file.isDirectory && /\.[cm]?[jt]sx?$/.test(file.path) && /(?:from\s*|require\s*\()\s*['"](?:express|fastify|bullmq|ioredis|socket\.io)['"]/.test(file.content));
   const hasServer = files.some((file) => !file.isDirectory && /(^|\/)(?:server|app|index)\.[cm]?[jt]s$/.test(file.path));
-  const recommendedMode = hasServer && (Boolean(dependencies.express || dependencies.fastify || dependencies.bullmq || dependencies.ioredis || dependencies["socket.io"]) || hasSupportedImports) ? "project" : "snippet";
-  const mode = modeOverride ?? recommendedMode;
+  const hasPythonApp = files.some((file) => !file.isDirectory && /(^|\/)(?:app|server|main)\.py$/.test(file.path) && /(?:from\s+flask\s+import|import\s+flask)/.test(file.content));
+  const activePythonNeedsPackages = files.some((file) => file.path === activePath && /\.py$/.test(file.path) && /(?:^|\n)\s*(?:from|import)\s+(?:flask|requests|redis|dotenv)(?:\b|\.)/.test(file.content));
+  const recommendedMode = activePythonNeedsPackages || (hasServer && (Boolean(dependencies.express || dependencies.fastify || dependencies.bullmq || dependencies.ioredis || dependencies["socket.io"]) || hasSupportedImports)) || hasPythonApp ? "project" : "snippet";
+  const extraProject = files.some(file => ['go.mod', 'Cargo.toml', 'bin/rails'].includes(file.path));
+  const mode = modeOverride ?? (extraProject ? "project" : recommendedMode);
   const candidates = files.filter((file) => !file.isDirectory && !!extensions[file.path.split(".").pop()?.toLowerCase() || ""]);
   const entryPath = candidates.some((file) => file.path === entryOverride)
     ? entryOverride

@@ -237,7 +237,7 @@ integration test opens a loopback port and does not require a running database.
 
 ### Experimental project sessions (separate runner VM)
 
-The Output panel also has a **Project session** mode for Node.js/TypeScript APIs.
+The Output panel also has a **Project session** mode for Node.js/TypeScript and Python programs.
 It is opt-in and disabled until an operator sets `PROJECT_RUNNER_URL` and
 `PROJECT_RUNNER_SECRET` for the API. The broker and project containers belong on
 the separate execution VM, not the API/database VM. Do not expose the broker to
@@ -265,7 +265,13 @@ services because the session has no network access. It does not run
 Native modules and packages requiring install scripts are not supported. The
 API test UI targets port 3000 inside the session; it does not expose a public
 project URL. The entered server and optional worker files run simultaneously.
-Changes made in the editor require stopping and restarting the session.
+Changes made in the editor require stopping and restarting the session. Python sessions also include Flask, requests,
+redis and python-dotenv at the versions in `project-runner/session/requirements.txt`.
+Python entry files are run with `python -u`, not a framework CLI. For example,
+a Flask entry must call `app.run(host="127.0.0.1", port=3000)` when executed.
+Python scripts can print to server logs; the HTTP tester requires a server on
+port 3000. Project `requirements.txt` files do not install packages. This does
+not add Python packages to the separate Piston run-file environment.
 
 For an operator on a **separate test VM** with Docker installed:
 

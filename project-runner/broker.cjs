@@ -1,6 +1,7 @@
 const http = require('node:http');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
+const { checkDependencies } = require('./dependencies.cjs');
 
 const secret = process.env.PROJECT_RUNNER_SECRET;
 if (!secret || secret.length < 32) throw new Error('PROJECT_RUNNER_SECRET must contain at least 32 characters');
@@ -45,15 +46,37 @@ async function start(data) {
     size += Buffer.byteLength(file.content);
   }
   if (size > 1024 * 1024 || !data.files.some(f => f.path === data.entryPath) || (data.workerPath && !data.files.some(f => f.path === data.workerPath))) throw new Error('Project files exceed the limit or an entry file is missing.');
-  if (!/\.(?:[cm]?[jt]sx?)$/.test(data.entryPath) || (data.workerPath && !/\.(?:[cm]?[jt]sx?)$/.test(data.workerPath))) throw new Error('Choose a JavaScript or TypeScript entry file.');
+  const languageFor = file => {
+    if (/\.go$/.test(file)) return 'go';
+    if (/\.rs$/.test(file)) return 'rust';
+    if (/\.rb$/.test(file) || file === 'bin/rails') return 'ruby';
+    if (/\.py$/.test(file)) return 'python';
+    if (/\.[cm]?[jt]sx?$/.test(file)) return 'node';
+    return null;
+  };
+  const language = languageFor(data.entryPath);
+  if (!language || (data.workerPath && languageFor(data.workerPath) !== language)) throw new Error('Choose supported entry and worker files from the same language.');
+  const image = ['go', 'rust', 'ruby'].includes(language) ? `cosmium-project-session-${language}:local` : IMAGE;
+  checkDependencies(data.files);
   busy = true;
   try {
-    await docker(['run', '-d', '--name', CONTAINER, '--label', 'cosmium.project-session=1', '--network', 'none', '--read-only', '--user', '1000:1000', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--memory', '256m', '--memory-swap', '256m', '--cpus', '0.5', '--pids-limit', '80', '--tmpfs', '/workspace:rw,nosuid,nodev,size=48m,uid=1000,gid=1000', '--tmpfs', '/tmp:rw,nosuid,nodev,size=16m,uid=1000,gid=1000', '-e', 'PORT=3000', '-e', 'REDIS_HOST=127.0.0.1', '-e', 'REDIS_PORT=6379', '-e', 'REDIS_URL=redis://127.0.0.1:6379', '-e', 'NODE_OPTIONS=--dns-result-order=ipv4first', IMAGE]);
+    await docker(['run', '-d', '--name', CONTAINER, '--label', 'cosmium.project-session=1', '--network', 'none', '--read-only', '--user', '1000:1000', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '--memory', ['go', 'rust', 'ruby'].includes(language) ? '384m' : '256m', '--memory-swap', ['go', 'rust', 'ruby'].includes(language) ? '384m' : '256m', '--cpus', '0.5', '--pids-limit', '80', '--tmpfs', '/workspace:rw,nosuid,nodev,size=48m,uid=1000,gid=1000', '--tmpfs', ['go', 'rust'].includes(language) ? '/tmp:rw,nosuid,nodev,size=192m,uid=1000,gid=1000' : '/tmp:rw,nosuid,nodev,size=16m,uid=1000,gid=1000', '-e', 'PORT=3000', '-e', 'REDIS_HOST=127.0.0.1', '-e', 'REDIS_PORT=6379', '-e', 'REDIS_URL=redis://127.0.0.1:6379', '-e', 'NODE_OPTIONS=--dns-result-order=ipv4first', '-e', 'PYTHONPATH=/workspace', '-e', 'PYTHONDONTWRITEBYTECODE=1', '-e', 'GOPROXY=off', '-e', 'GOSUMDB=off', '-e', 'GOTOOLCHAIN=local', '-e', 'GOFLAGS=-mod=mod', '-e', 'GOCACHE=/tmp/go-cache', '-e', 'GOMODCACHE=/opt/go-modules', '-e', 'CARGO_HOME=/opt/cargo', '-e', 'CARGO_NET_OFFLINE=true', '-e', 'CARGO_TARGET_DIR=/tmp/cargo-target', image]);
     session = { userId: data.userId, projectId: data.projectId, expiresAt: Date.now() + TTL_MS };
     session.timer = setTimeout(() => void removeSession(), TTL_MS);
     await docker(['exec', '-i', CONTAINER, 'node', '/opt/runner/write-files.cjs'], JSON.stringify(data.files));
     await docker(['exec', '-d', CONTAINER, 'redis-server', '--save', '', '--appendonly', 'no', '--bind', '127.0.0.1', '--port', '6379', '--maxmemory', '32mb', '--maxmemory-policy', 'noeviction']);
-    const launch = async (file, log) => docker(['exec', '-d', '-w', '/workspace', '-e', `LOG_FILE=/workspace/${log}`, CONTAINER, 'sh', '-c', 'exec "$@" > "$LOG_FILE" 2>&1', 'sh', '/opt/runner/node_modules/.bin/tsx', file]);
+    const launch = async (file, log) => {
+      let command;
+      if (language === 'python') command = ['/opt/python/bin/python', '-u', file];
+      else if (language === 'go') {
+        const directory = file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '.';
+        command = data.files.some(item => item.path === 'go.mod') ? ['go', 'run', directory === '.' ? '.' : `./${directory}`] : ['go', 'run', file];
+      }
+      else if (language === 'rust') command = data.files.some(item => item.path === 'Cargo.toml') ? ['cargo', 'run', '--offline'] : ['sh', '-c', 'rustc "$1" -o /tmp/cosmium-program && exec /tmp/cosmium-program', 'sh', file];
+      else if (language === 'ruby') command = file === 'bin/rails' ? ['ruby', file, 'server', '-b', '127.0.0.1', '-p', '3000'] : ['ruby', file];
+      else command = ['/opt/runner/node_modules/.bin/tsx', file];
+      return docker(['exec', '-d', '-w', '/workspace', '-e', `LOG_FILE=/workspace/${log}`, CONTAINER, 'sh', '-c', 'exec "$@" > "$LOG_FILE" 2>&1', 'sh', ...command]);
+    };
     await launch(data.entryPath, '.cosmium-server.log');
     if (data.workerPath) await launch(data.workerPath, '.cosmium-worker.log');
     return { active: true, expiresAt: session.expiresAt };

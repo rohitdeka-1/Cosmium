@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Compartment, EditorState, Transaction } from "@codemirror/state";
 import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { HighlightStyle, indentOnInput, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import { searchKeymap } from "@codemirror/search";
@@ -60,10 +61,10 @@ export default function CodeEditor({ path, value, onChange, onAskSelection, word
           EditorState.tabSize.of(2),
           EditorView.contentAttributes.of({ "aria-label": `Edit ${path}`, spellcheck: "false" }),
           lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(),
-          history(), indentOnInput(), syntaxHighlighting(editorHighlight),
+          history(), closeBrackets(), indentOnInput(), syntaxHighlighting(editorHighlight),
           languageFor(path),
           wrapping.current.of(wordWrap ? EditorView.lineWrapping : []),
-          keymap.of([{ key: "Alt-z", run: () => { onToggleWordWrapRef.current(); return true; } }, ...searchKeymap, ...historyKeymap, indentWithTab, ...defaultKeymap]),
+          keymap.of([{ key: "Alt-z", run: () => { onToggleWordWrapRef.current(); return true; } }, ...closeBracketsKeymap, ...searchKeymap, ...historyKeymap, indentWithTab, ...defaultKeymap]),
           EditorView.updateListener.of((update) => {
             if (update.docChanged && !update.transactions.some((transaction) => transaction.annotation(Transaction.remote))) {
               onChangeRef.current(update.state.doc.toString());

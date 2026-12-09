@@ -1,6 +1,8 @@
-import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { api, type FileEntry } from "../api";
 import { getError } from "../components/Shared";
+
+const AUTOSAVE_DELAY_MS = 2500;
 
 // Keeps the editor draft in sync with the project files on the server.
 export function useWorkspaceFiles(
@@ -76,14 +78,32 @@ export function useWorkspaceFiles(
   function edit(value: string) {
     setDraft(value);
     latestDraft.current = value;
+    if (saveTimer.current) {
+      clearTimeout(saveTimer.current);
+      saveTimer.current = null;
+    }
+    if (value === savedDraft.current) {
+      setSaveState("saved");
+      return;
+    }
     setSaveState("unsaved");
-    if (saveTimer.current) clearTimeout(saveTimer.current);
     const path = activePath;
     saveTimer.current = setTimeout(() => {
       saveTimer.current = null;
       void queueSave(path, value).catch(() => {});
-    }, 800);
+    }, AUTOSAVE_DELAY_MS);
   }
+
+  useEffect(() => {
+    const handleSaveShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void flush();
+      }
+    };
+    window.addEventListener("keydown", handleSaveShortcut);
+    return () => window.removeEventListener("keydown", handleSaveShortcut);
+  });
   async function flush() {
     if (saveTimer.current) {
       clearTimeout(saveTimer.current);

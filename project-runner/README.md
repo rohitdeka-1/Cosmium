@@ -292,3 +292,74 @@ session container after it has stopped.
   of preinstalled packages; it doesn't install arbitrary project dependencies.
   The session has no internet or external database access. Updating the session
   image requires rebuilding it on the runner VM; new sessions use the new image.
+
+### Python projects
+
+The session image preinstalls the fixed Python packages in `session/requirements.txt`.
+Select a `.py` entry file; the runner executes it with Python, and its output
+appears in Server logs. Flask apps must start themselves on port 3000, for example:
+
+```python
+from flask import Flask
+
+app = Flask(__name__)
+
+@app.get("/")
+def hello():
+    return {"message": "Hello from Python"}
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=3000)
+```
+
+The HTTP tester targets `127.0.0.1:3000`. External network access and external
+databases remain unavailable. Project requirements files are not installed, and
+Piston's separate Python environment is unchanged. After updating this feature,
+both the broker image and the session image must be rebuilt on the runner VM;
+the frontend must also be deployed before the new controls are available.
+
+### Dependency checks
+
+The broker checks root `package.json` runtime dependencies and root
+`requirements.txt` against the fixed packages installed in the session image.
+An unsupported package or incompatible version gives a clear error before a
+container is started. Node versions support exact versions and simple `^` and
+`~` ranges; Python supports names or exact `==` versions. Development-only npm
+dependencies are not installed or checked. Project manifests and scripts never
+trigger npm or pip installs. Dependencies must be added by an operator and
+shipped in a rebuilt image; automatic downloading and a dynamic package cache
+are not implemented. Rebuild the broker and session images together so the
+broker's catalogue matches the image.
+
+The check is for compatibility, not a code-safety guarantee or an import
+firewall: user programs are untrusted and dependencies can have transitive
+imports. The AI prompt is advisory and can be wrong; the container and host
+controls remain necessary. The broker's 15-minute timer is an expiry, not
+infinite-loop detection. CPU throttling limits usage but doesn't stop a loop.
+
+### Experimental Go, Rust and Ruby images
+
+Optional candidate images live in `languages/`. They extend the Node/Python
+session image and are selected from the entry file: `.go`, `.rs`, `.rb`, or
+`bin/rails`. They are not built or deployed automatically. Build and test the
+candidates with `stage-update.sh` on a disposable runner before changing a live
+broker. This script creates candidate tags only. It builds images sequentially
+and tests Gin, serde_json and Rails loading with networking disabled and
+384 MiB memory limits. It does not test a complete Rails application.
+
+The Go image preloads Gin 1.10.1; project modules use the preloaded module cache
+with Go module downloads disabled. The Rust image preloads serde 1.0.219 and
+serde_json 1.0.140; Cargo uses the preloaded registry offline. The Ruby image
+installs Rails 7.2.2.1 at image build time; select `bin/rails` to start the Rails
+server on port 3000. Project manifests don't install additional dependencies.
+Go, Rust and Ruby manifests are not currently validated against a package
+allowlist, and cached transitive dependencies may also be present. Only the
+Node and Python manifest checks described above are implemented. Ruby/Rails
+projects that require services, database adapters or gems not in the image may
+fail. User code and Rust build scripts still run inside the container; package
+selection and AI guidance do not guarantee their safety.
+
+These images and their full project flows have not yet been verified on a real
+runner VM. Go, Rust and Ruby sessions are capped at 384 MiB and Go/Rust receive
+192 MiB of temporary storage; a compiler, framework or its dependencies can
+exceed those limits on a small VM. The single-session limit still applies.
