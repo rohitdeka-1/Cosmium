@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api";
-import { getError, Logo, Spinner } from "./Shared";
+import AuthLayout from "./AuthLayout";
+import { getError, Spinner } from "./Shared";
 
 export default function ResetPasswordPage() {
   const [token] = useState(() => new URLSearchParams(window.location.hash.slice(1)).get("token") || "");
@@ -36,8 +37,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="reset-page">
-      <header><a href="/" aria-label="Cosmium home"><Logo /></a></header>
+    <AuthLayout>
       <section className="auth-card reset-card">
         <h1>{complete ? "Password updated" : "Choose a new password"}</h1>
         {complete ? (
@@ -56,6 +56,6 @@ export default function ResetPasswordPage() {
           </>
         )}
       </section>
-    </main>
+    </AuthLayout>
   );
 }

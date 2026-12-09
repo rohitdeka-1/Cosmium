@@ -1,10 +1,8 @@
 import { useEffect, useRef } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, BookOpen, Check, Code2, MessageCircle, Send, Sparkles } from "lucide-react";
-import PublicHeader from "./PublicHeader";
+import { BookOpen, Check, Code2, Send, Sparkles, X } from "lucide-react";
+import { CosmiumNav, CoverStrip, StartLink, Cover, covers } from "./CosmiumBrand";
+import PricingPage from "./PricingPage";
 import PublicFooter from "./PublicFooter";
-import TypewriterWord from "./TypewriterWord";
-
-const landingWords = ["building", "creating", "shaping", "making"];
 
 function WorkspacePreview() {
   return (
@@ -58,58 +56,147 @@ function ChatPreview() {
   );
 }
 
-function animateHeroRings(art: HTMLDivElement) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const ripple = art.querySelector<HTMLElement>(".landing-art-ripple");
-  if (!ripple) return;
+const steps = [
+  { title: "Start where you are.", copy: "Tell Cosmium what you already know and what you want to learn. Choose an answer or write your own.", example: "See the questions", preview: QuestionPreview },
+  { title: "Shape your path.", copy: "Cosmium turns your answers into a personalized learning path, with a project to help you practice at your own pace." },
+  { title: "Learn by doing.", copy: "Write code, follow your next step, and track your progress in one workspace.", example: "Preview the workspace", preview: WorkspacePreview },
+  { title: "Stuck? Ask away.", copy: "Select code or ask about a concept. Your AI companion uses your current step and saved code to explain it in context.", example: "See an example", preview: ChatPreview },
+];
 
-  const options = { duration: 2200, easing: "cubic-bezier(.16, 1, .3, 1)" };
-  for (const animation of ripple.getAnimations()) animation.cancel();
-  ripple.animate([
-    { opacity: 0, transform: "scale(.35)" },
-    { opacity: .8, offset: .18 },
-    { opacity: .6, offset: .48 },
-    { opacity: 0, transform: "scale(1.55)" },
-  ], options);
-  for (const orbit of art.querySelectorAll<HTMLElement>(".landing-orbit")) {
-    for (const animation of orbit.getAnimations()) animation.cancel();
-    orbit.animate([
-      { opacity: 0, transform: "scale(.72)" },
-      { opacity: 1, offset: .45 },
-      { opacity: 1, transform: "scale(1)" },
-    ], options);
-  }
+function Hero() {
+  return (
+    <section className="cos-hero">
+      <CosmiumNav />
+      <h1>Learn by building<br />with <em>AI by your side.</em></h1>
+      <div className="cos-portrait">
+        <CoverStrip />
+        <img className="cos-bust" src="/cosmium-bust.webp" alt="" fetchPriority="high" />
+      </div>
+      <a className="cos-seal" href="#how-it-works" aria-label="See how it works">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <defs><path id="seal-circle" d="M60 60m-49 0a49 49 0 1 1 98 0a49 49 0 1 1 -98 0" /></defs>
+          <text><textPath href="#seal-circle" textLength="306">COSMIUM · MADE FOR CURIOUS MINDS · </textPath></text>
+        </svg>✦
+      </a>
+      <div className="cos-intro">
+        <p>Learn coding at your own pace with a personalized path, hands-on practice, and an AI companion.</p>
+        <StartLink />
+      </div>
+    </section>
+  );
+}
+
+function Showcase() {
+  return (
+    <>
+      <section className="cos-spin" id="workspace" aria-label="The Cosmium workspace">
+        <div className="cos-stage">
+          <h2>Your code, your learning path, and an <em>AI companion</em> together in one place.</h2>
+          <a href="/workspace" className="cos-box" aria-label="Explore the workspace">
+            {["Build", "Practice", "Ask", "Learn"].map((word, i) =>
+              <div key={word} className={`box-face face-${i}`}><small>Cosmium Workspace</small>{word}</div>
+            )}
+          </a>
+        </div>
+      </section>
+      <div className="cos-gallery" aria-hidden="true">
+        <div className="cos-stage">
+          {covers.map((_, i) => <Cover key={i} index={i} />)}
+          <div className="cos-spark">✳</div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Step({ index }: { index: number }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { title, copy, example, preview: Preview } = steps[index];
+  return (
+    <article className={`cos-step step-${index}`}>
+      <h3>{title}</h3>
+      <p>{copy}</p>
+      {Preview && <>
+        <button onClick={() => dialog.current?.showModal()}>{example} ↗</button>
+        <dialog ref={dialog} aria-label={example}>
+          <form method="dialog"><span>Illustrative example of the Cosmium experience</span><button aria-label="Close"><X /></button></form>
+          <Preview />
+        </dialog>
+      </>}
+    </article>
+  );
+}
+
+function Roadmap() {
+  return (
+    <section className="cos-map" id="how-it-works">
+      <h2>Four steps to<br /><em>learn by doing.</em></h2>
+      <svg viewBox="0 0 1440 1820" preserveAspectRatio="none" aria-hidden="true">
+        <path id="learning-line" pathLength="1" d="M-30 502 Q240 340 450 390 C650 435 815 890 665 890 C485 890 475 667 760 746 C1320 876 1510 1325 950 1400 C280 1490 525 1820 950 1790 Q1140 1790 1500 1730" />
+        <use href="#learning-line" />
+      </svg>
+      {steps.map((step, i) => <span key={step.title} className={`cos-node node-${i}`}>0{i+1}</span>)}
+      <div className="cos-ribbon" aria-hidden="true">{[1,2,3].map(i => <b key={i}>/// COSMIUM ///</b>)}</div>
+      {steps.map((step, i) => <Step key={step.title} index={i} />)}
+    </section>
+  );
 }
 
 export default function LandingPage() {
-  const heroArt = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (heroArt.current) animateHeroRings(heroArt.current);
+    const scenes = page.current!.querySelectorAll<HTMLElement>(".cos-spin, .cos-gallery, .cos-map");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const positions = new Map<HTMLElement, number>();
+    let lastTime = 0;
+    function update(time = performance.now()) {
+      const ease = 1 - Math.exp(-Math.min(40, time - lastTime) / 95);
+      lastTime = time;
+      frame = 0;
+      for (const scene of scenes) {
+        const { top, height } = scene.getBoundingClientRect();
+        const map = scene.id === "how-it-works";
+        const distance = map ? height : height - window.innerHeight;
+        const offset = map ? window.innerHeight * .78 : 0;
+        const progress = Math.max(0, Math.min(1, (offset - top) / Math.max(1, distance)));
+        const previous = positions.get(scene) ?? progress;
+        const moving = !motion.matches && Math.abs(progress - previous) > .0002;
+        const next = moving ? previous + (progress - previous) * ease : progress;
+        positions.set(scene, next);
+        scene.style.setProperty("--progress", String(motion.matches ? 1 : next));
+        if (moving) schedule();
+      }
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    motion.addEventListener("change", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motion.removeEventListener("change", schedule);
+    };
   }, []);
 
   return (
-    <div className="landing-page">
-      <PublicHeader />
+    <div className="cos-home" id="top" ref={page}>
       <main>
-        <section className="landing-hero landing-container">
-          <div className="landing-hero-copy"><div className="landing-kicker"><span /> LEARN TO CODE WITH AI</div><h1>Learn by <TypewriterWord words={landingWords} /><br /><span>with AI by your side.</span></h1><p>Learn coding at your own pace with a personalized path, hands-on practice, and an AI companion to explain concepts along the way.</p><div className="landing-hero-actions"><a className="landing-button" href="/workspace">Start learning <ArrowRight size={17} /></a><a className="landing-text-link" href="#how-it-works">See how it works <ArrowDown size={15} /></a></div><div className="landing-hero-note"><span className="landing-note-icon"><Check size={13} /></span> Your curiosity. Your pace. Your learning space.</div></div>
-          <div className="landing-hero-art" ref={heroArt} aria-hidden="true" onMouseEnter={(event) => animateHeroRings(event.currentTarget)}><div className="landing-art-ripple" /><div className="landing-orbit orbit-outer" /><div className="landing-orbit orbit-middle" /><div className="landing-orbit orbit-inner" /><div className="landing-planet"><span>✳</span></div><span className="landing-art-star star-a">✦</span><span className="landing-art-star star-b">✧</span><div className="landing-art-card art-card-top"><span><Code2 size={17} /></span><div><strong>Learn by doing</strong><small>Practice in your own workspace</small></div></div><div className="landing-art-card art-card-bottom"><span><MessageCircle size={17} /></span><div><strong>Ask your AI companion</strong><small>Get explanations as you learn</small></div></div></div>
+        <Hero />
+        <Showcase />
+        <Roadmap />
+        <section id="pricing" aria-label="Pricing" className="cos-pricing home-plans">
+          <PricingPage embedded goHome={async () => { window.location.assign("/workspace"); }} />
         </section>
-        <div className="showcase-roadmap landing-container" id="how-it-works">
-        <section className="landing-workspace showcase-step showcase-step-one" id="workspace"><div className="landing-section-head"><div><div className="landing-kicker"><span /> YOUR SPACE TO LEARN</div><h2>A workspace made for <span>figuring it out.</span></h2></div><p>Your code, your learning path, and an AI learning companion—together in one place.</p></div><WorkspacePreview /><div className="landing-workspace-foot"><span><span className="landing-tiny-dot" /> A LITTLE STRUCTURE. A LOT OF POSSIBILITY.</span><a href="/workspace">Explore the workspace <ArrowUpRight size={14} /></a></div></section>
-        <section className="landing-features" aria-label="More ways to learn">
-          <div className="landing-feature-row showcase-step showcase-step-two">
-            <div className="landing-feature-copy"><span className="feature-number">01 / MADE FOR YOU</span><h3>Start where <span>you are.</span></h3><p>Share what you already know and what you want to learn. Cosmium uses your answers to shape a learning path, with a project to help you practice.</p><div className="feature-detail"><Check size={15} /> Choose an answer or write your own</div><div className="feature-detail"><Check size={15} /> A learning path shaped around your goals</div></div>
-            <QuestionPreview />
-          </div>
-          <div className="landing-feature-row feature-row-reverse showcase-step showcase-step-three">
-            <div className="landing-feature-copy"><span className="feature-number">02 / LEARN WITH AI</span><h3>Stuck? Ask <span>away.</span></h3><p>Ask your AI companion questions and get explanations with your current step and saved code as context. You can even select a piece of code to ask about it.</p><div className="feature-detail"><Check size={15} /> Ask about your code or a concept</div><div className="feature-detail"><Check size={15} /> Keep learning in the same workspace</div></div>
-            <ChatPreview />
-          </div>
-          <p className="feature-example-note">Illustrative examples of the Cosmium experience.</p>
+        <section className="cos-end">
+          <h2>Ready to learn <em>something new?</em></h2>
+          <p>Whatever you’re curious about, start there.</p>
+          <StartLink />
         </section>
-        </div>
-        <section className="landing-final landing-container"><div className="landing-final-card"><div className="landing-final-orbit" /><div><div className="landing-kicker"><span /> YOUR NEXT LEARNING STEP IS WAITING</div><h2>Ready to learn<br /><span>something new?</span></h2><p>Whatever you’re curious about, start there.</p><a className="landing-button" href="/workspace">Start learning <ArrowRight size={17} /></a></div><div className="landing-final-mark" aria-hidden="true">✳</div></div></section>
       </main>
       <PublicFooter />
     </div>

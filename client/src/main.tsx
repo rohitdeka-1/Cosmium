@@ -14,8 +14,11 @@ import "./styles/walkthrough.css";
 import "./styles/pricing.css";
 import "./styles/profile.css";
 import "./styles/landing.css";
+import "./styles/cosmium-home.css";
+import "./styles/public-pricing.css";
 import "./styles/legal.css";
 import "./styles/admin.css";
+import "./styles/account.css";
 
 const AdminPortal = lazy(() => import("./components/AdminPortal"));
 const App = lazy(() => import("./App"));
