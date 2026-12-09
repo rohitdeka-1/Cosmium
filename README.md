@@ -291,6 +291,9 @@ npm package loading, network policy, VM sizing or the live Express/BullMQ flow.
 
 #### SSH tunnel when VM private networks overlap
 
+For a step-by-step walkthrough, architecture, verification and troubleshooting,
+see [Project runner and SSH tunnel](project-runner/README.md).
+
 If the API VM and runner VM cannot route to each other privately, the optional
 `project-runner-tunnel` Compose profile can forward the broker over SSH while
 leaving the runner broker bound to `127.0.0.1`. The tunnel container publishes no
