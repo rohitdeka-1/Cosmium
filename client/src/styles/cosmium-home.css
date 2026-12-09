@@ -1,9 +1,17 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Barlow+Condensed:wght@700&display=swap");
 
 .cos-home {
-  --ink: #10152e;
-  --blue: #2b3ce2;
-  --paper: #e1efff;
+  color-scheme: dark;
+  --ink: #f2f5ff;
+  --blue: #a4b4ff;
+  --ice: #91e2ff;
+  --paper: #080e20;
+  --section: #111c39;
+  --panel: #182545;
+  --rule: #34466c;
+  --secondary: #bbc9e6;
+  --cobalt: #344ddb;
+  --halo: radial-gradient(ellipse at 36% 68%, #2947ae80, transparent 59%);
   --serif: "DM Serif Display", "Times New Roman", serif;
   background: var(--paper);
   color: var(--ink);
@@ -15,13 +23,17 @@
 }
 .cos-menu { display: none; }
 .cos-portrait { display: contents; }
-.cos-hero { position: relative; height: 100dvh; isolation: isolate; }
+.cos-home :focus-visible { outline: 3px solid var(--ice); outline-offset: 4px; }
+.cos-home :is(.cos-hero, .cos-spin, .cos-map, .cos-end) em { color: var(--blue); }
+.cos-home :is(.cos-intro, .cos-end, .cos-step) > p { color: var(--secondary); }
+.cos-brand span, .cos-seal, .cos-step > button { color: var(--ice); }
+.cos-hero { background: var(--halo); position: relative; height: 100dvh; isolation: isolate; }
 .cos-nav, .cos-nav nav, .cos-brand, .cos-start {
   display: flex; align-items: center;
 }
 .cos-nav { padding: 1.15vw 2.8vw; justify-content: space-between; font-size: clamp(14px,1.1vw,22px); }
 .cos-brand { gap: .65vw; font-size: max(23px,1.7vw); }
-.cos-brand span { color: var(--blue); font: 1.4em/1 sans-serif; }
+.cos-brand span { font: 1.4em/1 sans-serif; }
 .cos-nav nav { gap: 3.7vw; position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; }
 .cos-nav nav a { position: relative; font-weight: 500; }
 .cos-nav nav a::after {
@@ -31,10 +43,10 @@
 .cos-nav nav a:hover, .cos-step > button:hover { color: var(--blue); }
 .cos-start {
   width: fit-content; border-radius: 40px; padding: .55em 1.25em; gap: .65em;
-  background: var(--blue); color: white; font-weight: 600; font-size: max(14px,1.2vw);
+  background: var(--blue); color: var(--paper); font-weight: 700; font-size: max(14px,1.2vw);
   line-height: 1.3; transition: background .2s, transform .2s;
 }
-.cos-start:hover { background: var(--ink); transform: translateY(-2px); }
+.cos-start:hover { background: var(--ice); transform: translateY(-2px); }
 header .cos-start { font-size: max(13px,1vw); }
 .cos-home .cos-hero h1 {
   position: absolute; top: 10.3%; right: 2.8%; text-align: right;
@@ -81,12 +93,12 @@ header .cos-start { font-size: max(13px,1vw); }
 }
 @keyframes cos-rise { from { opacity: 0; transform: translateY(6%); } }
 .poster, .box-face {
-  background: var(--blue) url(/cosmium-covers.webp) var(--photo,0 0) / 302% 202% no-repeat;
+  background: var(--cobalt) url(/cosmium-covers.webp) var(--photo,0 0) / 302% 202% no-repeat;
   color: white;
 }
 .poster {
   width: 11.2vw; aspect-ratio: 4/5; border-radius: .85vw;
-  box-shadow: 0 .9vw 1.5vw -.5vw #12183933;
+  box-shadow: 0 .9vw 1.5vw -.5vw  #020616b3, 0 0 0 1px #adc3ff40;
   font: 700 2.12vw/.91 "Barlow Condensed", sans-serif;
   text-transform: uppercase; letter-spacing: -.035em; padding: .8vw;
   transform: translateY(var(--lift,0)) rotate(var(--angle,0deg));
@@ -94,7 +106,7 @@ header .cos-start { font-size: max(13px,1vw); }
 .poster span { display: block; max-width: 82%; text-shadow: 0 1px 6px #10163f66; }
 .poster-0 { --lift: -5.7vw; --angle: 9deg; }
 .poster-1 { --photo: 50% 0%; --lift: -3.6vw; --angle: 4deg; }
-.poster-2 { --photo: 100% 0%; --lift: -2.2vw; --angle: 5deg; color: var(--ink); }
+.poster-2 { --photo: 100% 0%; --lift: -2.2vw; --angle: 5deg; color: #10152e; }
 .poster-3 { --photo: 0% 100%; --lift: -.5vw; --angle: 8deg; }
 .poster-4 { --photo: 50% 100%; --lift: .5vw; --angle: -2deg; }
 .poster-5 { background: #0a102c; --lift: -1.1vw; --angle: -11deg; }
@@ -112,7 +124,7 @@ header .cos-start { font-size: max(13px,1vw); }
   font-size: max(13px,1.1vw); line-height: 1.42; animation: cos-rise .65s .25s both;
 }
 .cos-intro a { margin: 3vw 0 0 auto; }
-.cos-spin { background: #cbd5ff; }
+.cos-spin { background: radial-gradient(ellipse at center, #233c78, var(--section) 65%) fixed; }
 .cos-spin, .cos-gallery { height: 245svh; --progress: 0; }
 .cos-stage {
   position: sticky; top: 0; height: 100svh; display: grid; place-items: center;
@@ -134,11 +146,11 @@ header .cos-start { font-size: max(13px,1vw); }
   box-shadow: 0 4cqw 8cqw #10152e20;
 }
 .box-face small { display: block; margin: 7% 0 3%; font: 500 5cqw "DM Sans",sans-serif; letter-spacing: 0; }
-.face-0 { background: var(--blue) url(/cosmium-bust.webp) center bottom / 112% auto no-repeat; }
+.face-0 { background: var(--cobalt) url(/cosmium-bust.webp) center bottom / 112% auto no-repeat; }
 .face-1 { --yaw: 90deg; --photo: 100% 100%; }
 .face-2 { --yaw: 180deg; --photo: 0% 100%; }
-.face-3 { --yaw: 270deg; --photo: 100% 0%; color: var(--ink); }
-.cos-gallery { background: #0c1019; }
+.face-3 { --yaw: 270deg; --photo: 100% 0%; color: #10152e; }
+.cos-gallery { background: #040817; }
 .cos-gallery .poster {
   position: absolute; left: 50%; top: 50%; border-radius: .35vw;
   --spread: max(0, 1 - var(--progress) * 1.55);
@@ -159,11 +171,11 @@ header .cos-start { font-size: max(13px,1vw); }
 }
 .cos-map { position: relative; height: 126.4vw; --progress: 0; }
 .cos-map h2 { position: absolute; right: 3%; top: 4%; text-align: right; }
-.cos-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #dfe1eb; stroke-width: 25; }
-.cos-map use { stroke: var(--blue); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--progress)); stroke-linecap: round; }
+.cos-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #202e50; stroke-width: 25; }
+.cos-map use { stroke: #6885ff; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--progress)); stroke-linecap: round; }
 .cos-node {
   position: absolute; transform: translate(-50%,-50%); display: grid; place-items: center;
-  width: 4.1vw; aspect-ratio: 1; border-radius: 50%; background: var(--ink); color: white;
+  width: 4.1vw; aspect-ratio: 1; border-radius: 50%; background: var(--ice); color: var(--paper);
   font-size: 1.3vw; font-weight: 600;
 }
 .node-0 { left: 31.25%; top: 21.43%; }
@@ -191,13 +203,15 @@ header .cos-start { font-size: max(13px,1vw); }
 .cos-step dialog::backdrop { background: #080d25ac; }
 .cos-step dialog form { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
 .cos-step dialog .feature-window { max-width: 650px; margin: auto; }
-.cos-end { text-align: center; padding: 10vw 4vw 7vw; }
+.cos-end { background: radial-gradient(ellipse at 50% 100%, #223a8166, transparent 72%); text-align: center; padding: 10vw 4vw 7vw; }
 .cos-end p { margin: 1em 0 2em; }
 .cos-end a { margin: auto; }
-.cos-home .public-footer { background: var(--paper); border-color: #cdd1df; }
+.cos-home .public-footer { background: var(--paper); border-color: var(--rule); }
 .cos-home .public-footer :is(a,h2,p,span,.logo) { color: var(--ink); }
+.cos-home .public-footer :is(h2,p,span) { color: var(--secondary); }
+.cos-home .public-footer-brand > span { color: var(--ice); }
 .cos-home .public-footer-nav { grid-template-columns: repeat(3,auto); gap: 4vw; }
-.cos-home .public-footer-bottom { border-color: #cdd1df; }
+.cos-home .public-footer-bottom { border-color: var(--rule); }
 .cos-home .public-footer a:hover { color: var(--blue); }
 
 @media (max-width: 1050px) {
@@ -234,16 +248,16 @@ header .cos-start { font-size: max(13px,1vw); }
   .cos-nav .cos-start { min-height: 40px; padding: 0 14px; }
   .cos-menu {
     display: grid; place-items: center; order: 2; width: 44px; height: 44px;
-    color: var(--ink); background: #ffffff80; border-radius: 50%;
+    color: var(--ink); background: var(--panel); border-radius: 50%;
   }
   .cos-nav nav {
     display: none; inset: 100% 5% auto; transform: none;
-    padding: 10px 20px; border-radius: 18px; background: #f7fbff;
-    box-shadow: 0 15px 40px #10152e26; font-size: 17px;
+    padding: 10px 20px; border-radius: 18px; background: var(--panel);
+    box-shadow: 0 15px 40px #02061488; font-size: 17px;
   }
   .cos-menu[aria-expanded="true"] + nav { display: grid; gap: 0; }
   .cos-nav nav a { padding: 13px 0; }
-  .cos-nav nav a + a { border-top: 1px solid #cbd5ff; }
+  .cos-nav nav a + a { border-top: 1px solid var(--rule); }
   .cos-nav nav a::after { display: none; }
   .cos-hero {
     height: auto; min-height: min(100svh, 960px); display: flex;
@@ -253,7 +267,8 @@ header .cos-start { font-size: max(13px,1vw); }
     position: static; text-align: center; margin: auto 0 0;
     padding: clamp(20px, 4svh, 48px) 3% 0; font-size: min(10.9vw, 72px);
   }
-  .cos-hero h1 em { color: var(--blue); }
+  .cos-hero { background: radial-gradient(ellipse at 50% 82%, #2846a6aa, transparent 56%), var(--paper); }
+  .cos-spin { background: var(--section); }
   .cos-hero .cos-intro {
     position: static; width: min(89%, 430px); margin: 16px auto auto;
     font-size: clamp(15px, 3.9vw, 18px); text-wrap: balance; line-height: 1.48;
@@ -315,7 +330,7 @@ header .cos-start { font-size: max(13px,1vw); }
   .cos-map { counter-reset: step; }
   .cos-step::before {
     content: counter(step, decimal-leading-zero); position: absolute; left: -22px; top: 0;
-    background: var(--ink); color: white; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--ice); color: var(--paper); width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%;
   }
   .cos-step:last-child { border-color: transparent; }
   .cos-step > h3 { font-size: 32px; }

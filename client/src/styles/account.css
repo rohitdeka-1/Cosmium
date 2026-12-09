@@ -18,7 +18,7 @@
   text-decoration: underline var(--blue);
   text-underline-offset: 5px;
 }
-.account-panel footer { font-size: 13px; color: #415373; }
+.account-panel footer { font-size: 13px; color: var(--secondary); }
 .account-fields {
   width: min(100%, 440px);
   margin: auto;
@@ -39,7 +39,7 @@
 .cos-auth .auth-card h1 em { color: var(--blue); }
 .cos-auth .auth-card-head p, .cos-auth .reset-card > p,
 .cos-auth .auth-switch, .cos-auth .settings-hint {
-  color: #415373;
+  color: var(--secondary);
   font-size: 16px;
   margin-top: 14px;
   overflow-wrap: anywhere;
@@ -48,8 +48,8 @@
 .cos-auth .reset-request-form { margin-top: 0; }
 .cos-auth .auth-form label { color: var(--ink); font-size: 14px; }
 .cos-auth .auth-form input:not([type="checkbox"]) {
-  background: #f8fbff;
-  border: 1px solid #afc4e3;
+  background: var(--panel);
+  border: 1px solid #50668f;
   border-radius: 12px;
   padding: 14px 16px;
   color: var(--ink);
@@ -57,6 +57,7 @@
   font-weight: 400;
   transition: border-color .2s, box-shadow .2s;
 }
+.cos-auth .auth-form input::placeholder { color: #a2b2d3; }
 .cos-auth .auth-form input:focus-visible {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px #2b3ce222;
@@ -66,28 +67,28 @@
 .cos-auth .auth-terms input { accent-color: var(--blue); }
 .cos-auth :is(.auth-switch button, .auth-forgot, .auth-terms a) {
   font-size: 14px;
-  color: #2030c6;
+  color: var(--blue);
   font-weight: 600;
 }
 .cos-auth :is(a, .auth-forgot, .auth-switch button):hover { text-decoration: underline; }
 .cos-auth .primary {
-  color: white;
+  color: var(--paper);
   background: var(--blue);
   border-radius: 40px;
   min-height: 52px;
   width: 100%;
   font-size: 16px;
 }
-.cos-auth .primary:hover:not(:disabled) { background: var(--ink); }
+.cos-auth .primary:hover:not(:disabled) { background: var(--ice); }
 .cos-auth .auth-submit > svg { margin: 0; }
 .cos-auth .auth-switch { margin-top: 22px; font-size: 14px; }
-.cos-auth .error-box { color: #8c1934; background: #ffedf1; border-color: #edb6c1; }
-.cos-auth .settings-feedback { color: #135c55; }
+.cos-auth .error-box { color: #ffb9ca; background: #421d36; border-color: #914261; }
+.cos-auth .settings-feedback { color: #91ebcd; }
 .account-art {
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: #cbd5ff;
+  background: var(--halo), var(--section);
 }
 .account-art p {
   position: absolute;
@@ -117,7 +118,7 @@
 @media (max-width: 800px) {
   .account-panel {
     gap: 24px; padding: max(16px, env(safe-area-inset-top)) 6% max(16px, env(safe-area-inset-bottom));
-    background: linear-gradient(160deg, #cbd5ff 0, var(--paper) 42%);
+    background: linear-gradient(160deg, #1d3266 0, var(--paper) 42%);
   }
   .account-panel header, .account-panel footer { width: min(100%, 480px); margin-inline: auto; }
   .account-panel header a, .account-panel footer a, .cos-auth .auth-switch button,
@@ -125,13 +126,13 @@
   .account-panel .cos-brand { gap: 7px; }
   .account-fields { width: min(100%, 480px); }
   .cos-auth .auth-card {
-    position: relative; background: #f8fbffed; border-radius: 24px;
+    position: relative; background: var(--section); border-radius: 24px;
     padding: clamp(20px, 5.6vw, 32px); box-shadow: 0 20px 60px -36px #1d3c9d55;
   }
   .cos-auth .auth-card h1 { font-size: clamp(36px, 10.2vw, 52px); }
   .cos-auth .auth-card-head p, .cos-auth .reset-card > p { margin-top: 10px; font-size: 15px; }
   .cos-auth .auth-form { margin-top: 22px; gap: 16px; }
-  .cos-auth .auth-form input:not([type="checkbox"]) { background: white; min-height: 50px; }
+  .cos-auth .auth-form input:not([type="checkbox"]) { min-height: 50px; }
   .cos-auth .auth-forgot { margin-block: -12px; }
   .cos-auth .auth-switch { margin-top: 10px; }
   .cos-auth .auth-terms input[type="checkbox"] { width: 20px; height: 20px; }
