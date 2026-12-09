@@ -217,7 +217,9 @@ export default function LegalPage({ doc }: LegalPageProps) {
                 <h2>1. Subscription Cancellations</h2>
                 <p>
                   Paid plans do not renew automatically. To request cancellation of an
-                  active plan, contact billing@cosmium.site. Upon
+                  active plan, email{" "}
+                  <a href="mailto:cosmiumofficial@gmail.com">cosmiumofficial@gmail.com</a>.
+                  Upon
                   cancellation, you will retain access to your saved workspaces
                   and any remaining credits.
                 </p>
@@ -263,7 +265,7 @@ export default function LegalPage({ doc }: LegalPageProps) {
                 <h2>4. How to Request a Refund &amp; Processing Time</h2>
                 <p>
                   To request a cancellation or refund, email{" "}
-                  <a href="mailto:billing@cosmium.site">billing@cosmium.site</a>{" "}
+                  <a href="mailto:cosmiumofficial@gmail.com">cosmiumofficial@gmail.com</a>{" "}
                   from your registered account email with your transaction ID
                   and reason. Approved refunds are initiated within 48 hours and
                   credited back to your original payment method within{" "}
@@ -286,21 +288,39 @@ export default function LegalPage({ doc }: LegalPageProps) {
               <div className="legal-contact-grid">
                 <div className="legal-contact-card">
                   <span>GENERAL &amp; TECHNICAL SUPPORT</span>
-                  <strong>support@cosmium.site</strong>
+                  <strong>
+                    <a href="mailto:cosmiumofficial@gmail.com">cosmiumofficial@gmail.com</a>
+                  </strong>
                   <p>
                     Workspace issues, account access, bug reports, and learning
                     feedback.
                   </p>
                 </div>
                 <div className="legal-contact-card">
-                  <span>BILLING &amp; REFUNDS</span>
-                  <strong>billing@cosmium.site</strong>
+                  <span>PHONE &amp; WHATSAPP</span>
+                  <strong>
+                    <a href="tel:+919073482702">+91 90734 82702</a>
+                  </strong>
                   <p>
-                    Subscription upgrades, invoice queries, cancellations, and
-                    refund requests.
+                    Account, subscription, cancellation, and refund support.
                   </p>
                 </div>
               </div>
+
+              <section>
+                <h2>Merchant &amp; Legal Identity</h2>
+                <p>
+                  <strong>Legal name:</strong> Rohit Deka
+                </p>
+                <p>
+                  <strong>Email:</strong>{" "}
+                  <a href="mailto:cosmiumofficial@gmail.com">cosmiumofficial@gmail.com</a>
+                </p>
+                <p>
+                  <strong>Phone:</strong>{" "}
+                  <a href="tel:+919073482702">+91 90734 82702</a>
+                </p>
+              </section>
 
               <section>
                 <h2>Support Hours &amp; Response Time</h2>
