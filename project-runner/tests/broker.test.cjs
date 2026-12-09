@@ -29,6 +29,13 @@ test('broker isolates sessions, checks ownership and rejects unsafe paths', asyn
     for (let i = 0; i < 50 && !ready; i++) { try { await post('status', { userId, projectId }); ready = true; } catch { await new Promise(resolve => setTimeout(resolve, 50)); } }
     assert.ok(ready, 'broker started');
     assert.equal((await post('status', { userId, projectId }, 'bad')).status, 401);
+    const checked = await post('validate', { userId, projectId, files: [{ path: 'requirements.txt', content: 'Flask==3.1.2' }] });
+    assert.equal(checked.status, 200);
+    assert.equal((await checked.json()).valid, true);
+    const rejected = await post('validate', { userId, projectId, files: [{ path: 'requirements.txt', content: 'Flask==3.0.2' }] });
+    assert.equal(rejected.status, 400);
+    assert.match((await rejected.json()).error, /3.1.2/);
+    assert.equal((await post('validate', { userId, projectId, files: [] }, 'bad')).status, 401);
     assert.equal((await post('start', { userId, projectId, entryPath: '../server.ts', files: [] })).status, 400);
     const unsupported = await post('start', { userId, projectId, entryPath: 'src/server.ts', files: [{ path: 'src/server.ts', content: '' }, { path: 'package.json', content: JSON.stringify({ dependencies: { 'unapproved-package': '1.0.0' } }) }] });
     assert.equal(unsupported.status, 400);

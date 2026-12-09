@@ -358,6 +358,9 @@
 .execution-status { margin-bottom: 9px; color: #a9aaba; font-size: 11px; }
 .execution-output pre { margin: 0 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.55 "SFMono-Regular", Consolas, monospace; }
 .execution-output .execution-error { color: #f1a6a6; }
+.execution-package-help { margin-top: 12px; padding: 10px 12px; border: 1px solid #504866; border-radius: 6px; background: #25232f; }
+.execution-package-help p { margin: 0 0 6px; }
+.execution-package-help p:last-child { margin: 6px 0 0; }
 @media (max-width: 520px) {
   .execution-content { grid-template-columns: 1fr; overflow: auto; }
   .execution-controls { border-right: 0; border-bottom: 1px solid #393b45; }

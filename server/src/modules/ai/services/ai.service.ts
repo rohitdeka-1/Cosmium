@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { validateGeneratedDependencies } from "./validate-generated-dependencies.ts";
 import envConfig from "../../../config/envConfig.ts";
 import {
   projectWalkthroughSchema,
@@ -356,6 +357,13 @@ export const runSetupWorkspaceJob = async (projectId: string, userId: string, an
     });
 
     const generated = parseJsonResponse<SetupGeneratedPayload>(response.text);
+    const generatedFiles = generated.files.filter((file) => !file.isDirectory)
+      .map((file) => ({ path: file.path, content: file.content ?? "" }));
+    // Use the broker's catalogue, the same check used when a session starts.
+    // Validate before writing any files or completing the credit reservation.
+    if (generatedFiles.some((file) => /(^|\/)(?:package\.json|requirements\.txt)$/.test(file.path))) {
+      await validateGeneratedDependencies(projectId, userId, generatedFiles, envConfig.PROJECT_RUNNER_URL, envConfig.PROJECT_RUNNER_SECRET);
+    }
     // Scaffold folders first, then files into the Virtual File System
     const folders = generated.files.filter((f) => f.isDirectory);
     const files = generated.files.filter((f) => !f.isDirectory);

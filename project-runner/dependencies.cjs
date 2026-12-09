@@ -29,8 +29,7 @@ function matchesNodeVersion(available, requested) {
 }
 
 function checkDependencies(files) {
-  const packageFile = files.find(file => file.path === 'package.json');
-  if (packageFile) {
+  for (const packageFile of files.filter(file => /(^|\/)package\.json$/.test(file.path))) {
     let manifest;
     try { manifest = JSON.parse(packageFile.content); }
     catch { throw new Error('package.json is not valid JSON. Fix it before starting the project.'); }
@@ -45,8 +44,7 @@ function checkDependencies(files) {
       }
     }
   }
-  const requirements = files.find(file => file.path === 'requirements.txt');
-  if (requirements) {
+  for (const requirements of files.filter(file => /(^|\/)requirements\.txt$/.test(file.path))) {
     for (const original of requirements.content.split(/\r?\n/)) {
       const line = original.replace(/\s+#.*$/, '').trim();
       if (!line || line.startsWith('#')) continue;

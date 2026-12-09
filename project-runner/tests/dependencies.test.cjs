@@ -20,6 +20,8 @@ test('checks Python requirements without executing or downloading them', () => {
   assert.doesNotThrow(() => checkDependencies(pythonProject('# API\nFlask==3.1.2\nredis\n')));
   assert.throws(() => checkDependencies(pythonProject('Flask==2.0.0')), /runner has 3\.1\.2/);
   assert.throws(() => checkDependencies(pythonProject('unknown==1.0.0')), /not available/);
+  assert.throws(() => checkDependencies([{ path: 'api/requirements.txt', content: 'unknown==1.0.0' }]), /not available/);
+  assert.throws(() => checkDependencies([{ path: 'server/package.json', content: JSON.stringify({ dependencies: { unknown: '1.0.0' } }) }]), /not available/);
   assert.throws(() => checkDependencies(pythonProject('-r https://example.com/deps.txt')), /not supported/);
   assert.throws(() => checkDependencies(pythonProject('requests>=2.0.0')), /exact versions/);
 });

@@ -762,7 +762,7 @@
 .project-session-log-heading { display: flex; justify-content: space-between; gap: 8px; margin: 0; }
 .project-session-log-heading span:last-child { color: #777b8a; }
 .project-session-output { min-height: 52px; max-height: 160px; overflow: auto; margin: 8px 0 0; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d5d7e0; background: #14161d; border: 1px solid #343540; border-radius: 6px; font: 12px/1.5 monospace; }
-.project-session .execution-error { margin-top: 10px; }
+.project-session .execution-error { margin-top: 12px; padding: 10px 12px; border: 1px solid #844c54; border-radius: 6px; background: #352228; color: #ffc0c0; font-size: 12px; }
 @media (max-width: 600px) { .project-session-start { align-items: stretch; } .project-session-start .project-session-primary { width: 100%; } .project-session-tabs { gap: 13px; } }
 
 .project-session-packages { margin-top: 9px; color: #a9a4b9; font-size: 11px; }

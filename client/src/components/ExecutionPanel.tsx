@@ -122,6 +122,7 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
             <div className="execution-status">{result.language} {result.version} · {result.signal ? `Signal: ${result.signal}` : result.exitCode === null ? "Exit status unavailable" : `Exit code: ${result.exitCode}`}</div>
             {result.stdout && <pre>{result.stdout}</pre>}
             {result.stderr && <pre className="execution-error">{result.stderr}</pre>}
+            {result.language === "python" && /ModuleNotFoundError: No module named ['"](?:flask|requests|redis|dotenv)['"]/.test(result.stderr) && <div className="execution-package-help"><p>This file needs a package that isn’t available in Run file. The project runner may have it if the Python environment is configured.</p><button type="button" className="runtime-refresh" onClick={() => setModeOverride("project")}>Open Run project</button><p>Project dependencies and external services may still be unavailable.</p></div>}
             {!result.stdout && !result.stderr && <p>Program finished without output.</p>}
           </> : <p>Select an entry file and run it to see output here.</p>}
         </div>

@@ -87,6 +87,17 @@ async function start(data) {
 }
 async function handle(action, data) {
   if (!data || !/^[0-9a-f-]{36}$/i.test(data.userId || '') || !/^[0-9a-f-]{36}$/i.test(data.projectId || '')) throw new Error('Invalid session owner.');
+  if (action === 'validate') {
+    if (!Array.isArray(data.files) || data.files.length > 100) throw new Error('Invalid project files.');
+    let size = 0;
+    for (const file of data.files) {
+      if (!validPath(file.path) || typeof file.content !== 'string') throw new Error('Invalid project file.');
+      size += Buffer.byteLength(file.content);
+    }
+    if (size > 1024 * 1024) throw new Error('Project files exceed the size limit.');
+    checkDependencies(data.files);
+    return { valid: true };
+  }
   if (action === 'start') return start(data);
   if (!matching(data)) {
     if (action === 'status') return { active: false };

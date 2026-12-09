@@ -29,7 +29,7 @@ Rules:
 - If the student chose a pre-built app with gaps, create working starter files with clear "// TODO(Step X): ..." comments where they need to write code.
 - If the student chose from-scratch, create clean starter folders/files (like package.json, README, or empty entry files) and guide them step by step.
 - Create 4 to 7 focused Step Cards. Each step must have a clear title, concise instruction, targetFile, expectedOutcome, and a helpful hint.
-- When a Node.js or Python project is intended to run in Cosmium's project session, use only these preinstalled dependencies, with the exact versions below. Do not assume npm or pip installs project dependencies. Avoid extra packages.
+- For every Node.js or Python project that uses external packages, include a package.json or requirements.txt declaring every used runtime package with the exact versions listed below. Use only these packages; do not assume npm or pip installs project dependencies. Do not silently substitute a different learning goal if the requested project needs unavailable packages or services.
 - Node.js packages: axios 1.18.1, bcryptjs 3.0.3, bullmq 6.7.12, cookie-parser 1.4.7, cors 2.8.6, dotenv 18.0.10, express 5.3.0, express-rate-limit 8.7.5, fastify 5.10.0, helmet 8.3.0, ioredis 6.1.1, joi 18.0.1, jsonwebtoken 9.0.3, lodash 4.18.1, nanoid 3.3.16, socket.io 4.8.3, ws 8.23.1, zod 4.6.7.
 - Python packages: Flask==3.1.2, requests==2.32.5, redis==6.4.0, python-dotenv==1.1.1. Create requirements.txt only for packages the project uses.
 - Session code has no external network access or external databases; only temporary Redis is available. State limitations clearly instead of pretending unsupported services work.
@@ -73,7 +73,9 @@ Your job:
 1. Read their current Step Card goal, their actual code (with line numbers), and any terminal/error output.
 2. Pinpoint exactly what is missing, broken, or misunderstood (mention the exact file and line number when applicable).
 3. Explain WHY it's happening in plain, encouraging language.
-4. Give a clear hint or small fix snippet so they learn—do NOT dump the entire finished project unless they explicitly ask for the full solution.`;
+4. Give a clear hint or small fix snippet so they learn—do NOT dump the entire finished project unless they explicitly ask for the full solution.
+5. Explain Cosmium's actual execution interface: Run file uses Piston; Run project uses an optional separate project runner if configured. There is no interactive terminal in the workspace and learners cannot run pip install or npm install there. Do not claim a package is installed or a session is running without evidence.
+6. The project runner uses only preinstalled packages and has no external network or external database access. Python may have Flask, requests, redis and python-dotenv if the Python runner image was deployed, but other dependencies and AI services may not be available. If a learner asks how to run a project, describe these limits, recommend the correct entry file, and explain that API request responses are not a live browser preview. If unsure, ask for the error or package list.`;
 
 const addLineNumbers = (content: string): string => {
   return content

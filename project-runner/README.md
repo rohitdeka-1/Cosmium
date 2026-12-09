@@ -320,8 +320,8 @@ the frontend must also be deployed before the new controls are available.
 
 ### Dependency checks
 
-The broker checks root `package.json` runtime dependencies and root
-`requirements.txt` against the fixed packages installed in the session image.
+The broker checks `package.json` runtime dependencies and
+`requirements.txt` files against the fixed packages installed in the session image.
 An unsupported package or incompatible version gives a clear error before a
 container is started. Node versions support exact versions and simple `^` and
 `~` ranges; Python supports names or exact `==` versions. Development-only npm

@@ -33,7 +33,7 @@ docker run --rm --network none --memory 384m --memory-swap 384m --cpus 0.5 --pid
   --tmpfs /tmp:rw,nosuid,nodev,size=192m,uid=1000,gid=1000 \
   -e GOPROXY=off -e GOSUMDB=off -e GOTOOLCHAIN=local -e GOFLAGS=-mod=mod \
   -e GOCACHE=/tmp/go-cache --entrypoint sh cosmium-project-session-go:candidate -c \
-  'cd /tmp && printf "module example.org/test\n\ngo 1.21\n\nrequire github.com/gin-gonic/gin v1.10.1\n" > go.mod && printf "package main\nimport (\"fmt\"; \"github.com/gin-gonic/gin\")\nfunc main(){fmt.Println(gin.Version)}\n" > main.go && go run .'
+  'mkdir -p /tmp/project && cd /tmp/project && printf "module example.org/test\n\ngo 1.21\n\nrequire github.com/gin-gonic/gin v1.10.1\n" > go.mod && printf "package main\nimport (\"fmt\"; \"github.com/gin-gonic/gin\")\nfunc main(){fmt.Println(gin.Version)}\n" > main.go && go run .'
 printf '%s\n' 'Testing Rust serde_json in an isolated candidate container...'
 docker run --rm --network none --memory 384m --memory-swap 384m --cpus 0.5 --pids-limit 80 \
   --tmpfs /tmp:rw,nosuid,nodev,size=192m,uid=1000,gid=1000 \
