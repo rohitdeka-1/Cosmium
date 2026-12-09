@@ -50,9 +50,9 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
     const parsed = manifest ? JSON.parse(manifest.content) : {};
     dependencies = { ...parsed.dependencies, ...parsed.devDependencies };
   } catch { /* An incomplete package.json should not prevent editing. */ }
-  const hasSupportedImports = files.some((file) => !file.isDirectory && /\.[cm]?[jt]sx?$/.test(file.path) && /(?:from\s*|require\s*\()\s*['"](?:express|bullmq|ioredis)['"]/.test(file.content));
-  const hasServer = files.some((file) => !file.isDirectory && /(^|\/)server\.[jt]s$/.test(file.path));
-  const recommendedMode = hasServer && (Boolean(dependencies.express || dependencies.bullmq || dependencies.ioredis) || hasSupportedImports) ? "project" : "snippet";
+  const hasSupportedImports = files.some((file) => !file.isDirectory && /\.[cm]?[jt]sx?$/.test(file.path) && /(?:from\s*|require\s*\()\s*['"](?:express|fastify|bullmq|ioredis|socket\.io)['"]/.test(file.content));
+  const hasServer = files.some((file) => !file.isDirectory && /(^|\/)(?:server|app|index)\.[cm]?[jt]s$/.test(file.path));
+  const recommendedMode = hasServer && (Boolean(dependencies.express || dependencies.fastify || dependencies.bullmq || dependencies.ioredis || dependencies["socket.io"]) || hasSupportedImports) ? "project" : "snippet";
   const mode = modeOverride ?? recommendedMode;
   const candidates = files.filter((file) => !file.isDirectory && !!extensions[file.path.split(".").pop()?.toLowerCase() || ""]);
   const entryPath = candidates.some((file) => file.path === entryOverride)
@@ -115,7 +115,7 @@ export default function ExecutionPanel({ projectId, token, files, activePath, fl
           <p>Local JavaScript and TypeScript imports are bundled. Python includes workspace files. Other languages run the selected file; packages and services are not installed automatically.</p>
         </div>
         <div className="execution-output" aria-live="polite">
-          {running ? <p>Running {entryPath}…</p> : error ? <><p className="execution-error">{error}</p>{error.includes("is not available in this runner") && <p>For Express and BullMQ projects, try Run project if it is enabled on this server.</p>}</> : result ? <>
+          {running ? <p>Running {entryPath}…</p> : error ? <><p className="execution-error">{error}</p>{error.includes("is not available in this runner") && <p>For Node.js API projects, try Run project if it is enabled on this server.</p>}</> : result ? <>
             <div className="execution-status">{result.language} {result.version} · {result.signal ? `Signal: ${result.signal}` : result.exitCode === null ? "Exit status unavailable" : `Exit code: ${result.exitCode}`}</div>
             {result.stdout && <pre>{result.stdout}</pre>}
             {result.stderr && <pre className="execution-error">{result.stderr}</pre>}

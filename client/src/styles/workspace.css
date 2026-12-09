@@ -764,3 +764,7 @@
 .project-session-output { min-height: 52px; max-height: 160px; overflow: auto; margin: 8px 0 0; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; color: #d5d7e0; background: #14161d; border: 1px solid #343540; border-radius: 6px; font: 12px/1.5 monospace; }
 .project-session .execution-error { margin-top: 10px; }
 @media (max-width: 600px) { .project-session-start { align-items: stretch; } .project-session-start .project-session-primary { width: 100%; } .project-session-tabs { gap: 13px; } }
+
+.project-session-packages { margin-top: 9px; color: #a9a4b9; font-size: 11px; }
+.project-session-packages summary { cursor: pointer; width: fit-content; }
+.project-session-packages p { margin-top: 7px; max-width: 680px; }

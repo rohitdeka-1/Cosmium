@@ -17,7 +17,7 @@ export default function ProjectSessionPanel({ projectId, token, files, activePat
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const candidates = files.filter(f => !f.isDirectory && /\.(?:[cm]?[jt]sx?)$/.test(f.path));
-  const entryPath = candidates.some(f => f.path === entry) ? entry : candidates.find(f => /(^|\/)server\.[jt]s$/.test(f.path))?.path || candidates.find(f => f.path === activePath)?.path || candidates[0]?.path || '';
+  const entryPath = candidates.some(f => f.path === entry) ? entry : candidates.find(f => /(^|\/)server\.[cm]?[jt]s$/.test(f.path))?.path || candidates.find(f => /(^|\/)(?:app|index)\.[cm]?[jt]s$/.test(f.path))?.path || candidates.find(f => f.path === activePath)?.path || candidates[0]?.path || '';
   const workerPath = worker === '__none__' ? '' : worker || candidates.find(f => /(^|\/)worker\.[jt]s$/.test(f.path))?.path || '';
   const endpoint = `/projects/${projectId}/session`;
 
@@ -74,7 +74,8 @@ export default function ProjectSessionPanel({ projectId, token, files, activePat
         <label>Worker file <span className="project-session-optional">Optional</span><select value={workerPath || '__none__'} onChange={event => setWorker(event.target.value)}><option value="__none__">No worker</option>{candidates.map(file => <option key={file.path}>{file.path}</option>)}</select></label>
         <button type="button" className="run-button project-session-primary" disabled={busy || !entryPath} onClick={() => void perform('start')}>{busy ? <Spinner /> : 'Start project'}</button>
       </div>
-      <p className="project-session-help">Includes Express, BullMQ and Redis. Changes require a restart.</p>
+      <p className="project-session-help">Redis is included. Restart the session to apply changes.</p>
+      <details className="project-session-packages"><summary>Available packages and limitations</summary><p>After the runner image is updated: Express, Fastify, BullMQ, ioredis, Socket.IO, ws, Axios, bcryptjs, cookie-parser, cors, dotenv, express-rate-limit, helmet, Joi, jsonwebtoken, Lodash, nanoid and Zod. Packages are preinstalled at fixed versions; package.json does not install other versions. The session has no internet or external database access.</p></details>
     </div> : <>
       <div className="project-session-active"><div><span className="project-session-dot" /> <strong>Running</strong><span className="project-session-expiry">{session.expiresAt ? ` · Ends at ${new Date(session.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}</span></div><button type="button" onClick={() => void perform('stop')} disabled={busy}>Stop session</button></div>
       <div className="project-session-tabs" aria-label="Project session views">

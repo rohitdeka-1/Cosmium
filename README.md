@@ -255,8 +255,12 @@ Only one project session is allowed across the broker. A broker restart removes
 its own orphaned session. Project code can use the built-in Redis at
 `127.0.0.1:6379`, but it cannot reach external services or the internet.
 
-The initial session image preinstalls Express, BullMQ, ioredis, TypeScript and
-`tsx` at the versions in `project-runner/session/package.json`. It does not run
+The session image preinstalls Express, Fastify, BullMQ, ioredis, Socket.IO, ws,
+Axios, bcryptjs, cookie-parser, cors, dotenv, express-rate-limit, helmet, Joi,
+jsonwebtoken, Lodash, nanoid, Zod, TypeScript and `tsx` at the fixed versions in
+`project-runner/session/package.json`. Redis is the only included service.
+HTTP clients, database drivers and similar packages cannot reach external
+services because the session has no network access. It does not run
 `npm install` for user projects and does not honor arbitrary npm dependencies.
 Native modules and packages requiring install scripts are not supported. The
 API test UI targets port 3000 inside the session; it does not expose a public
