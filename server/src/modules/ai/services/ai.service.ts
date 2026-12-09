@@ -20,6 +20,7 @@ import {
 } from "../../credits/services/credits.service.ts";
 import { consumeAiUsage } from "./ai-usage-limit.ts";
 import { enqueueAiJob } from "../../../queues/ai.queue.ts";
+import { retrieveRagContext } from "../../rag/services/rag.service.ts";
 import {
   createChatMessage,
   findOwnedProjectWithContext,
@@ -345,10 +346,11 @@ export const runSetupWorkspaceJob = async (projectId: string, userId: string, an
       );
 
     return withReservedCredits(userId, TUTORIAL_SETUP_COST, "TUTORIAL_SETUP", projectId, async () => {
+      const ragContext = await retrieveRagContext(userId, project.topic, 5);
       const ai = getAiClient();
       const response = await ai.models.generateContent({
         model: envConfig.GEMINI_MODEL,
-        contents: buildSetupPrompt(project.topic, selectedLanguage, answers),
+        contents: `${buildSetupPrompt(project.topic, selectedLanguage, answers)}${ragContext}`,
         config: {
           systemInstruction: SETUP_SYSTEM_PROMPT,
           responseMimeType: "application/json",
@@ -445,7 +447,12 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
       stepIndex: project.currentStepIndex,
   });
 
-  const prompt = buildStuckContextPrompt({
+  const ragContext = await retrieveRagContext(
+    userId,
+    `${project.topic} ${userQuestion}`,
+    5,
+  );
+  const prompt = `${buildStuckContextPrompt({
     topic: project.topic,
     currentStepIndex: project.currentStepIndex,
     curriculumPlan: project.curriculumPlan as unknown as CurriculumPlan | null,
@@ -458,7 +465,7 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
       role: m.role,
       content: m.content,
     })),
-  });
+  })}${ragContext}`;
 
   const ai = getAiClient();
   const stream = await ai.models.generateContentStream({

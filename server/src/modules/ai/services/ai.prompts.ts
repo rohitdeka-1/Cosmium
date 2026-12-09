@@ -33,6 +33,7 @@ Rules:
 - Node.js packages: axios 1.18.1, bcryptjs 3.0.3, bullmq 6.7.12, cookie-parser 1.4.7, cors 2.8.6, dotenv 18.0.10, express 5.3.0, express-rate-limit 8.7.5, fastify 5.10.0, helmet 8.3.0, ioredis 6.1.1, joi 18.0.1, jsonwebtoken 9.0.3, lodash 4.18.1, nanoid 3.3.16, socket.io 4.8.3, ws 8.23.1, zod 4.6.7.
 - Python packages: Flask==3.1.2, requests==2.32.5, redis==6.4.0, python-dotenv==1.1.1. Create requirements.txt only for packages the project uses.
 - Session code has no external network access or external databases; only temporary Redis is available. State limitations clearly instead of pretending unsupported services work.
+- Every web API meant for the project runner must start on port 3000 (or read PORT with 3000 as its default). For Flask use app.run(host="127.0.0.1", port=int(os.environ.get("PORT", "3000")), debug=False) and include the os import.
 - Prefer safe learning exercises. Do not generate instructions intended to harm people, attack systems, or damage the host. Do not create deliberate infinite loops or resource exhaustion exercises.
 
 Return ONLY valid JSON matching:

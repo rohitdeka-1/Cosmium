@@ -26,6 +26,7 @@ app.use(
 app.use(cookieParser());
 app.use(
   express.json({
+    limit: "8mb",
     verify: (req, _res, buf) => {
       (req as Request & { rawBody?: string }).rawBody = buf.toString("utf8");
     },

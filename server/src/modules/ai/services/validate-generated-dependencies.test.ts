@@ -15,5 +15,6 @@ test("accepts only a positive response from the runner", async () => {
   await assert.rejects(validateGeneratedDependencies("project", "user", files, undefined, undefined), /not configured/);
   await assert.rejects(validateGeneratedDependencies("project", "user", files, "http://runner", "x", async () => { throw new Error("network"); }), /unavailable/);
   await assert.rejects(validateGeneratedDependencies("project", "user", files, "http://runner", "x", async () => Response.json({ error: "Unsupported Flask" }, { status: 400 })), /Unsupported Flask/);
+  await assert.rejects(validateGeneratedDependencies("project", "user", files, "http://runner", "x", async () => Response.json({ error: "No active session for this project." }, { status: 400 })), /runner needs an update/);
   await assert.rejects(validateGeneratedDependencies("project", "user", files, "http://runner", "x", async () => Response.json({})), /could not validate/);
 });

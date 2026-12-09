@@ -786,3 +786,163 @@
   border-radius: 999px;
   background: #a496cc;
 }
+
+.rag-panel {
+  margin-top: 26px;
+  padding: 22px;
+  border: 1px solid #2b2e3b;
+  border-radius: 14px;
+  background: #141721;
+}
+.rag-locked {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.rag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #b5a1f8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.rag-panel h3 {
+  margin-top: 6px;
+  font-size: 17px;
+  color: #f1eff8;
+}
+.rag-panel p {
+  margin-top: 5px;
+  color: #9397a6;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rag-forms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.rag-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #292c38;
+  border-radius: 10px;
+  background: #10131b;
+}
+.rag-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e7e5f2;
+  font-size: 13px;
+}
+.rag-card-title span {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #272238;
+  color: #c4b5fd;
+  font-size: 10px;
+  font-weight: 700;
+}
+.rag-card input,
+.rag-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #323544;
+  border-radius: 8px;
+  background: #161923;
+  color: #eeeef6;
+  font: inherit;
+  font-size: 13px;
+}
+.rag-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border: 1px dashed #3d4052;
+  border-radius: 8px;
+  color: #c2c5d4;
+  font-size: 12px;
+  cursor: pointer;
+}
+.rag-file-btn input {
+  display: none;
+}
+.rag-hint {
+  color: #878b9b;
+  font-size: 12px;
+}
+.rag-master-upsell {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 4px;
+}
+.rag-master-upsell button,
+.rag-source-actions button {
+  padding: 7px 11px;
+  border: 1px solid #3c3e4f;
+  border-radius: 7px;
+  background: #1b1e29;
+  color: #d6d4e4;
+  font-size: 12px;
+  cursor: pointer;
+}
+.rag-status {
+  margin-top: 12px;
+  color: #9bd2b0;
+  font-size: 12px;
+}
+.rag-sources {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+.rag-source-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid #2b2e3b;
+  border-radius: 9px;
+  background: #10131b;
+}
+.rag-source-item.paused {
+  opacity: 0.6;
+}
+.rag-source-item strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #ecebf4;
+  font-size: 13px;
+}
+.rag-source-item small {
+  display: block;
+  margin-top: 3px;
+  color: #888c9c;
+  font-size: 11px;
+}
+.rag-source-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rag-source-actions .rag-del {
+  color: #e59ca3;
+}
+@media (max-width: 760px) {
+  .rag-forms {
+    grid-template-columns: 1fr;
+  }
+}

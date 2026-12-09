@@ -42,6 +42,11 @@ enum PaymentStatus {
   EXPIRED
 }
 
+enum KnowledgeSourceType {
+  DOCUMENT
+  GITHUB_REPO
+}
+
 model User {
   id                 String              @id @default(uuid())
   name               String
@@ -65,6 +70,7 @@ model User {
   creditTransactions CreditTransaction[]
   paymentOrders      PaymentOrder[]
   aiUsageLimits      AiUsageLimit[]
+  knowledgeSources   KnowledgeSource[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
 
@@ -118,6 +124,37 @@ model PaymentOrder {
 
   @@index([userId, createdAt])
   @@map("payment_orders")
+}
+
+model KnowledgeSource {
+  id         String              @id @default(uuid())
+  userId     String
+  user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       KnowledgeSourceType
+  title      String
+  sourceUrl  String?
+  isActive   Boolean             @default(true)
+  chunkCount Int                 @default(0)
+  chunks     KnowledgeChunk[]
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+
+  @@index([userId, createdAt])
+  @@map("knowledge_sources")
+}
+
+model KnowledgeChunk {
+  id         String          @id @default(uuid())
+  sourceId   String
+  source     KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  chunkIndex Int
+  label      String?
+  content    String
+  embedding  Unsupported("vector(768)")?
+  createdAt  DateTime        @default(now())
+
+  @@index([sourceId])
+  @@map("knowledge_chunks")
 }
 
 model SubscriptionPlan {

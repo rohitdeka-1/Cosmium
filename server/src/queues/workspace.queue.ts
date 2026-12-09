@@ -65,7 +65,8 @@ export const startWorkspaceQueue = (handlers: WorkspaceJobHandlers): void => {
     },
     {
       connection: workerConn,
-      concurrency: 5,
+      // Serialize flushes so an older snapshot cannot overwrite a newer one.
+      concurrency: 1,
     },
   );
 
@@ -103,12 +104,11 @@ export const bufferWorkspaceDraft = async (
   await draftRedis.hset(key, path, JSON.stringify(payload));
   await draftRedis.expire(key, DRAFT_TTL_SECONDS);
 
-  // Using a fixed jobId per project prevents duplicate flush jobs while typing.
+  // BullMQ generates a unique ID for each flush, including after earlier jobs finish.
   await workspaceQueue.add(
     "flush-project-drafts",
     { projectId },
     {
-      jobId: `flush:${projectId}`,
       delay: FLUSH_DELAY_MS,
     },
   );
@@ -141,30 +141,23 @@ export const getBufferedDrafts = async (
  */
 export const clearFlushedDrafts = async (
   projectId: string,
-  flushedTimestamps: Map<string, number>,
+  flushedDrafts: Map<string, BufferedDraft>,
 ): Promise<void> => {
-  if (!draftRedis || flushedTimestamps.size === 0) return;
+  if (!draftRedis || flushedDrafts.size === 0) return;
 
-  const key = draftHashKey(projectId);
-  const currentRaw = await draftRedis.hgetall(key);
-  const toDelete: string[] = [];
-
-  for (const [path, flushedAt] of flushedTimestamps.entries()) {
-    const raw = currentRaw[path];
-    if (!raw) continue;
-    try {
-      const parsed = JSON.parse(raw) as BufferedDraft;
-      if (parsed.updatedAt <= flushedAt) {
-        toDelete.push(path);
-      }
-    } catch {
-      toDelete.push(path);
-    }
-  }
-
-  if (toDelete.length > 0) {
-    await draftRedis.hdel(key, ...toDelete);
-  }
+  // Redis compares and deletes atomically. An edit arriving during the database
+  // write must remain buffered for the next scheduled flush.
+  const script = `
+    local removed = 0
+    for i = 1, #ARGV, 2 do
+      if redis.call('HGET', KEYS[1], ARGV[i]) == ARGV[i + 1] then
+        removed = removed + redis.call('HDEL', KEYS[1], ARGV[i])
+      end
+    end
+    return removed
+  `;
+  const values = Array.from(flushedDrafts, ([path, draft]) => [path, JSON.stringify(draft)]).flat();
+  await draftRedis.eval(script, 1, draftHashKey(projectId), ...values);
 };
 
 /**

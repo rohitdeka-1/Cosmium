@@ -25,6 +25,9 @@ export async function validateGeneratedDependencies(
   let result: { valid?: boolean; error?: string };
   try { result = await response.json() as { valid?: boolean; error?: string }; }
   catch { throw new Error("Cannot check project dependencies: the project runner returned an invalid response."); }
+  if (result.error === "No active session for this project.") {
+    throw new Error("The project runner needs an update before it can check project dependencies. Please try again after it has been updated.");
+  }
   if (!response.ok || result.valid !== true) {
     const detail = typeof result.error === "string" ? result.error.slice(0, 300) : "The runner could not validate this project.";
     throw new Error(`This project cannot run with the available packages. ${detail}`);

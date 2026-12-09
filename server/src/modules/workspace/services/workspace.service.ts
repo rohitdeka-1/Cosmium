@@ -73,7 +73,7 @@ export const flushProjectDrafts = async (projectId: string): Promise<void> => {
   const drafts = await getBufferedDrafts(projectId);
   if (drafts.size === 0) return;
 
-  const flushedTimestamps = new Map<string, number>();
+  const flushedDrafts = new Map(drafts);
 
   await Promise.all(
     Array.from(drafts.entries()).map(async ([path, draft]) => {
@@ -83,11 +83,10 @@ export const flushProjectDrafts = async (projectId: string): Promise<void> => {
         content: draft.content,
         language: draft.language,
       });
-      flushedTimestamps.set(path, draft.updatedAt);
     }),
   );
 
-  await clearFlushedDrafts(projectId, flushedTimestamps);
+  await clearFlushedDrafts(projectId, flushedDrafts);
 };
 
 export const getProjectFiles = async (projectId: string, userId: string) => {

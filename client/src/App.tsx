@@ -163,6 +163,7 @@ export default function App() {
         {view === "home" && (
           <HomePage
             session={session}
+            token={token}
             topic={topic}
             setTopic={setTopic}
             loading={loading}
@@ -170,6 +171,7 @@ export default function App() {
             projects={projects}
             openProject={openProject}
             deleteProject={deleteProject}
+            goPricing={goPricing}
           />
         )}
         {view === "pricing" && (
