@@ -47,7 +47,7 @@
 .cos-pricing .pricing-plans { gap: clamp(12px, 1.25vw, 22px); }
 .cos-pricing .pricing-card {
   --muted: var(--secondary);
-  --accent: var(--blue);
+  --accent: var(--frost);
   --line: var(--rule);
   color: var(--ink);
   background: var(--panel);
@@ -65,14 +65,16 @@
   transform: translateY(-6px); box-shadow: 0 20px 45px -22px #516dfe66;
 }
 .cos-pricing .pricing-card-featured {
-  --muted: #e2ebff;
-  --accent: white;
-  --line: #ffffff4d;
-  background: linear-gradient(155deg, #435ee2, #2438ae); color: white;
+  --muted: #343951;
+  --accent: #2438ad;
+  --line: #272d552b;
+  background: linear-gradient(150deg, var(--porcelain), var(--frost));
+  color: var(--paper);
+  box-shadow: 0 12px 45px -18px #758cff66;
 }
 .cos-pricing .pricing-plan-name { font: 400 32px/1 var(--serif); letter-spacing: -.045em; color: inherit; }
 .cos-pricing .pricing-badge {
-  background: #e1efff; color: #1525ae; border-radius: 30px;
+  background: var(--lemon); color: var(--paper); border-radius: 30px;
   font: 700 9px "DM Sans", sans-serif; padding: 6px 10px;
 }
 .cos-pricing .pricing-card-top { min-height: 64px; }
@@ -84,11 +86,12 @@
 .cos-pricing .pricing-amount > span { font-size: .58em; margin-right: 3px; }
 .cos-pricing .pricing-allowance strong { color: var(--accent); font-size: 16px; }
 .cos-pricing .pricing-plan-button {
-  background: var(--blue); color: var(--paper); border: none; border-radius: 40px;
+  background: var(--lemon); color: var(--paper); border: none; border-radius: 40px;
   min-height: 46px; font-size: 14px; transition: background .2s, color .2s;
 }
-.cos-pricing .pricing-card-featured .pricing-plan-button { background: white; color: #21349c; }
-.cos-pricing .pricing-card .pricing-plan-button:hover { background: var(--ice); color: var(--paper); }
+.cos-pricing .pricing-card-featured .pricing-plan-button { background: #263cbe; color: white; }
+.cos-pricing .pricing-card .pricing-plan-button:hover { background: var(--frost); color: var(--paper); }
+.cos-pricing .pricing-card-featured .pricing-plan-button:hover { background: var(--paper); color: var(--lemon); }
 .cos-pricing .pricing-card-divider { background: var(--line); }
 .cos-pricing .pricing-card li { color: inherit; font-size: 14px; line-height: 1.45; }
 .cos-pricing .pricing-card li svg { color: var(--accent); }
@@ -107,7 +110,7 @@
 .cos-pricing .pricing-credit-row > b { color: var(--ink); font: 400 32px/1 var(--serif); }
 .cos-pricing .pricing-credit-row > b small { font: 500 14px "DM Sans", sans-serif; }
 .cos-pricing :is(.pricing-credit-icon,.pricing-credits-icon) {
-  color: var(--paper); background: var(--ice); border: none; border-radius: 50%; width: 42px; height: 42px;
+  color: var(--paper); background: var(--frost); border: none; border-radius: 50%; width: 42px; height: 42px;
 }
 .cos-pricing .pricing-credits-icon { animation: cos-turn 18s linear infinite; }
 .cos-pricing .pricing-footer { display: none; }
@@ -136,7 +139,7 @@
   border-block: 1px solid var(--rule);
   margin-top: clamp(48px, 7vw, 112px);
   padding-bottom: clamp(40px, 5vw, 80px);
-  background: var(--section);
+  background: linear-gradient(160deg, #181e37, #0e101a);
 }
 .pricing-details-link {
   display: flex;
@@ -171,7 +174,8 @@
   }
   .cos-pricing .pricing-allowance strong { font-size: 15px; }
   .cos-pricing .pricing-plan-button { min-height: 48px; margin-top: 18px; }
-  .cos-pricing .pricing-card-divider { margin: 18px 0 12px; }
+  .cos-pricing .pricing-card-featured .pricing-plan-button:hover { background: var(--paper); color: var(--lemon); }
+.cos-pricing .pricing-card-divider { margin: 18px 0 12px; }
   .cos-pricing .pricing-card ul { margin-top: 10px; gap: 8px; }
   .cos-pricing .pricing-card-note { padding-top: 14px; }
   .home-plans { margin-top: 0; }

@@ -73,13 +73,13 @@
 .cos-auth :is(a, .auth-forgot, .auth-switch button):hover { text-decoration: underline; }
 .cos-auth .primary {
   color: var(--paper);
-  background: var(--blue);
+  background: var(--lemon);
   border-radius: 40px;
   min-height: 52px;
   width: 100%;
   font-size: 16px;
 }
-.cos-auth .primary:hover:not(:disabled) { background: var(--ice); }
+.cos-auth .primary:hover:not(:disabled) { background: var(--frost); }
 .cos-auth .auth-submit > svg { margin: 0; }
 .cos-auth .auth-switch { margin-top: 22px; font-size: 14px; }
 .cos-auth .error-box { color: #ffb9ca; background: #421d36; border-color: #914261; }
@@ -88,7 +88,7 @@
   position: relative;
   isolation: isolate;
   overflow: clip;
-  background: var(--halo), var(--section);
+  background: radial-gradient(ellipse at 50% 75%, #5062cf, #1d2976 58%, var(--section));
 }
 .account-art p {
   position: absolute;
@@ -99,7 +99,7 @@
   letter-spacing: -.055em;
   animation: cos-rise .7s both;
 }
-.account-art em { color: var(--blue); }
+.account-art em { color: var(--lemon); }
 .account-art .cos-strip { top: 45%; left: -10%; }
 .account-art img {
   position: absolute;
@@ -118,7 +118,7 @@
 @media (max-width: 800px) {
   .account-panel {
     gap: 24px; padding: max(16px, env(safe-area-inset-top)) 6% max(16px, env(safe-area-inset-bottom));
-    background: linear-gradient(160deg, #1d3266 0, var(--paper) 42%);
+    background: linear-gradient(160deg, #263470 0, var(--paper) 42%);
   }
   .account-panel header, .account-panel footer { width: min(100%, 480px); margin-inline: auto; }
   .account-panel header a, .account-panel footer a, .cos-auth .auth-switch button,
