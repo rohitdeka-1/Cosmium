@@ -946,3 +946,8 @@
     grid-template-columns: 1fr;
   }
 }
+
+.knowledge-page { padding-top: 42px; padding-bottom: 48px; }
+.knowledge-page > h1 { color: #f1eff8; font-size: 26px; font-weight: 600; }
+.knowledge-page > p { margin-top: 8px; color: #a0a3b0; font-size: 14px; }
+.knowledge-page .rag-panel { margin-top: 24px; }

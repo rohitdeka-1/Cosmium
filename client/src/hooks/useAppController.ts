@@ -6,7 +6,7 @@ import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
 type Session = { token: string; user: User };
-type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "admin";
+type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "admin" | "knowledge";
 
 export function useAppController() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -434,6 +434,17 @@ export function useAppController() {
       /* Keep the workspace open if saving fails. */
     }
   }
+  async function goKnowledge() {
+    if (!session || (session.user.role !== "ADMIN" && session.user.plan !== "SCHOLAR" && session.user.plan !== "MASTER")) return;
+    try {
+      if (view === "workspace") await flush();
+      setSidebarOpen(false);
+      setError("");
+      setView("knowledge");
+    } catch {
+      /* Keep the workspace open if the current file could not be saved. */
+    }
+  }
   async function goPricing() {
     try {
       if (view === "workspace") await flush();
@@ -533,6 +544,7 @@ export function useAppController() {
     setup,
     goHome,
     goPricing,
+    goKnowledge,
     goAdmin,
     refreshSessionUser,
     updateProfile,

@@ -370,7 +370,7 @@ export const toggleUserKnowledgeSource = async (
     data: { isActive },
     select: {
       id: true,
-      type: true,
+      type: true,       
       title: true,
       sourceUrl: true,
       isActive: true,

@@ -3,6 +3,7 @@ import { ChevronRight, Menu, PanelLeftOpen, Settings2, X } from "lucide-react";
 import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
+import KnowledgePanel from "./components/KnowledgePanel";
 import ClarifyPage from "./components/ClarifyPage";
 import CreationOverlay from "./components/CreationOverlay";
 import PricingPage from "./components/PricingPage";
@@ -78,6 +79,7 @@ export default function App() {
     setup,
     goHome,
     goPricing,
+    goKnowledge,
     goAdmin,
     refreshSessionUser,
     updateProfile,
@@ -118,6 +120,7 @@ export default function App() {
         session={session}
         goHome={goHome}
         goPricing={goPricing}
+        goKnowledge={goKnowledge}
         goAdmin={goAdmin}
         goProfile={async (section = "account") => { setSidebarOpen(false); setProfileSection(section); setProfileOpen(true); }}
         openProject={openProject}
@@ -137,6 +140,8 @@ export default function App() {
                 ? "Overview"
                 : view === "pricing"
                   ? "Pricing"
+                : view === "knowledge"
+                  ? "Knowledge base"
                 : view === "clarify"
                   ? "New learning path"
                   : view === "intro"
@@ -163,7 +168,6 @@ export default function App() {
         {view === "home" && (
           <HomePage
             session={session}
-            token={token}
             topic={topic}
             setTopic={setTopic}
             loading={loading}
@@ -171,8 +175,19 @@ export default function App() {
             projects={projects}
             openProject={openProject}
             deleteProject={deleteProject}
-            goPricing={goPricing}
           />
+        )}
+        {view === "knowledge" && (session.user.role === "ADMIN" || session.user.plan === "SCHOLAR" || session.user.plan === "MASTER") && (
+          <div className="knowledge-page content-width">
+            <h1>Knowledge base</h1>
+            <p>Manage the documents and repositories your tutor can use.</p>
+            <KnowledgePanel
+              token={token}
+              user={session.user}
+              onUseTopic={(nextTopic) => { setTopic(nextTopic); void goHome(); }}
+              onUpgrade={() => void goPricing()}
+            />
+          </div>
         )}
         {view === "pricing" && (
           <PricingPage

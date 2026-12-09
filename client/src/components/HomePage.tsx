@@ -1,7 +1,6 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { BookOpen, Code2, Plus, Sparkles, Trash2 } from "lucide-react";
 import type { Project, User } from "../api";
-import KnowledgePanel from "./KnowledgePanel";
 import { Spinner } from "./Shared";
 const examples = [
   "Build a REST API",
@@ -10,7 +9,6 @@ const examples = [
 ];
 type Props = {
   session: { user: User };
-  token: string;
   topic: string;
   setTopic: Dispatch<SetStateAction<string>>;
   loading: boolean;
@@ -18,12 +16,10 @@ type Props = {
   projects: Project[];
   openProject: (id: string) => Promise<void>;
   deleteProject: (id: string) => Promise<boolean>;
-  goPricing: () => void;
 };
 
 export default function HomePage({
   session,
-  token,
   topic,
   setTopic,
   loading,
@@ -31,7 +27,6 @@ export default function HomePage({
   projects,
   openProject,
   deleteProject,
-  goPricing,
 }: Props) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -103,12 +98,6 @@ export default function HomePage({
           <span className="planet-star ps-three">✦</span>
         </div>
       </section>
-      <KnowledgePanel
-        token={token}
-        user={session.user}
-        onUseTopic={(nextTopic) => setTopic(nextTopic)}
-        onUpgrade={goPricing}
-      />
       <div className="section-heading">
         <div>
           <span className="section-kicker">PICK UP WHERE YOU LEFT OFF</span>

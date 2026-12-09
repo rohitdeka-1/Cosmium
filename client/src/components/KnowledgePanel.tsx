@@ -183,8 +183,8 @@ export default function KnowledgePanel({
     <section className="rag-panel">
       <div className="rag-head">
         <div>
-          <span className="rag-badge">KNOWLEDGE BASE (RAG)</span>
-          <h3>Ground your AI tutor</h3>
+          <span className="rag-badge">YOUR SOURCES</span>
+          <h3>Learning sources</h3>
           <p>Active sources below are automatically retrieved when creating tutorials or asking for help.</p>
         </div>
       </div>
