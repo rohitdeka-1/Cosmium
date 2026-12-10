@@ -130,6 +130,8 @@ model KnowledgeSource {
   id         String              @id @default(uuid())
   userId     String
   user       User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId  String?
+  project    Project?            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   type       KnowledgeSourceType
   title      String
   sourceUrl  String?
@@ -139,7 +141,7 @@ model KnowledgeSource {
   createdAt  DateTime            @default(now())
   updatedAt  DateTime            @updatedAt
 
-  @@index([userId, createdAt])
+  @@index([userId, projectId, createdAt])
   @@map("knowledge_sources")
 }
 
@@ -189,6 +191,7 @@ model Project {
   currentStepIndex Int             @default(0)
   files            WorkspaceFile[]
   messages         Message[]
+  knowledgeSources KnowledgeSource[]
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 

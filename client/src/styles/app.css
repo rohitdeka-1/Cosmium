@@ -951,3 +951,66 @@
 .knowledge-page > h1 { color: #f1eff8; font-size: 26px; font-weight: 600; }
 .knowledge-page > p { margin-top: 8px; color: #a0a3b0; font-size: 14px; }
 .knowledge-page .rag-panel { margin-top: 24px; }
+
+.project-attach-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.project-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid #323544;
+  border-radius: 999px;
+  background: #141722;
+  color: #d2cef0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.project-attach-btn:hover {
+  border-color: #7c6bb3;
+}
+.project-attach-btn.locked {
+  color: #8c90a0;
+  border-style: dashed;
+}
+.project-attach-btn input {
+  display: none;
+}
+.project-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 1px solid #6c5ba6;
+  border-radius: 999px;
+  background: #231e36;
+  color: #e4dcff;
+  font-size: 12px;
+}
+.project-attach-chip button {
+  display: grid;
+  place-items: center;
+  color: #c4b8ee;
+  background: transparent;
+}
+.project-github-inline {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  max-width: 480px;
+}
+.project-github-inline input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #323544;
+  border-radius: 8px;
+  background: #10131b;
+  color: #eeeef6;
+  font-size: 13px;
+}

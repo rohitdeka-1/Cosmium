@@ -1,6 +1,7 @@
-import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
-import { BookOpen, Code2, Plus, Sparkles, Trash2 } from "lucide-react";
+import { useState, type ChangeEvent, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { BookOpen, Code2, FileText, FolderGit2, Lock, Plus, Sparkles, Trash2, X } from "lucide-react";
 import type { Project, User } from "../api";
+import type { ProjectAttachment } from "../hooks/useAppController";
 import { Spinner } from "./Shared";
 const examples = [
   "Build a REST API",
@@ -12,11 +13,20 @@ type Props = {
   topic: string;
   setTopic: Dispatch<SetStateAction<string>>;
   loading: boolean;
-  startProject: (e?: FormEvent) => Promise<void>;
+  startProject: (e?: FormEvent, attachment?: ProjectAttachment | null) => Promise<void>;
   projects: Project[];
   openProject: (id: string) => Promise<void>;
   deleteProject: (id: string) => Promise<boolean>;
+  goPricing: () => void;
 };
+
+const readFileAsBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
 
 export default function HomePage({
   session,
@@ -27,8 +37,53 @@ export default function HomePage({
   projects,
   openProject,
   deleteProject,
+  goPricing,
 }: Props) {
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [attachment, setAttachment] = useState<ProjectAttachment | null>(null);
+  const [showGithubInput, setShowGithubInput] = useState(false);
+  const [githubUrl, setGithubUrl] = useState("");
+
+  const isAdmin = session.user.role === "ADMIN";
+  const canUseDocs =
+    isAdmin || session.user.plan === "SCHOLAR" || session.user.plan === "MASTER";
+  const canUseGithub = isAdmin || session.user.plan === "MASTER";
+
+  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const title = file.name.replace(/\.[^.]+$/, "") || file.name;
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+      const pdfBase64 = await readFileAsBase64(file);
+      setAttachment({ type: "DOCUMENT", title, pdfBase64 });
+    } else {
+      const content = await file.text();
+      setAttachment({ type: "DOCUMENT", title, content });
+    }
+    setShowGithubInput(false);
+    if (!topic.trim()) {
+      setTopic(`Teach me the concepts in ${title}`);
+    }
+  }
+
+  function handleAttachGithub() {
+    const url = githubUrl.trim();
+    if (!url) return;
+    setAttachment({ type: "GITHUB_REPO", repoUrl: url });
+    setShowGithubInput(false);
+    if (!topic.trim()) {
+      const repoName = url.replace(/\/+$/, "").split("/").slice(-2).join("/");
+      setTopic(`Explain how ${repoName} works step by step`);
+    }
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    await startProject(e, attachment);
+    setAttachment(null);
+    setGithubUrl("");
+    setShowGithubInput(false);
+  }
 
   async function confirmDelete(project: Project) {
     if (!window.confirm(`Delete “${project.title}”? This permanently deletes the project, its files, and its learning history.`)) return;
@@ -62,7 +117,7 @@ export default function HomePage({
           <p>
             Choose a topic and we’ll create your learning path.
           </p>
-          <form className="prompt-box" onSubmit={startProject}>
+          <form className="prompt-box" onSubmit={(e) => void handleSubmit(e)}>
             <span className="prompt-spark">✳</span>
             <input
               value={topic}
@@ -83,11 +138,71 @@ export default function HomePage({
           </form>
           <div className="suggestions">
             {examples.map((example) => (
-              <button key={example} onClick={() => setTopic(example)}>
+              <button key={example} type="button" onClick={() => setTopic(example)}>
                 {example} <Plus size={13} />
               </button>
             ))}
           </div>
+          <div className="project-attach-bar">
+            {attachment ? (
+              <span className="project-attach-chip">
+                {attachment.type === "DOCUMENT" ? <FileText size={13} /> : <FolderGit2 size={13} />}
+                <span>
+                  {attachment.type === "DOCUMENT" ? attachment.title : attachment.repoUrl}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Remove attachment"
+                  onClick={() => setAttachment(null)}
+                >
+                  <X size={13} />
+                </button>
+              </span>
+            ) : (
+              <>
+                {canUseDocs ? (
+                  <label className="project-attach-btn">
+                    <FileText size={13} /> Attach Document (.pdf, .md, .txt)
+                    <input
+                      type="file"
+                      accept=".pdf,.txt,.md,.json,.csv,.ts,.tsx,.js,.py"
+                      onChange={(e) => void handleFileSelect(e)}
+                    />
+                  </label>
+                ) : (
+                  <button type="button" className="project-attach-btn locked" onClick={goPricing}>
+                    <Lock size={12} /> Attach Document · Scholar
+                  </button>
+                )}
+                {canUseGithub ? (
+                  <button
+                    type="button"
+                    className="project-attach-btn"
+                    onClick={() => setShowGithubInput((v) => !v)}
+                  >
+                    <FolderGit2 size={13} /> Explain GitHub Repo
+                  </button>
+                ) : (
+                  <button type="button" className="project-attach-btn locked" onClick={goPricing}>
+                    <Lock size={12} /> Explain GitHub Repo · Master
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+          {showGithubInput && !attachment && (
+            <div className="project-github-inline">
+              <input
+                type="url"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                placeholder="https://github.com/owner/repository"
+              />
+              <button type="button" className="primary" onClick={handleAttachGithub} disabled={!githubUrl.trim()}>
+                Attach
+              </button>
+            </div>
+          )}
         </div>
         <div className="planet-illustration">
           <div className="planet-ring ring-a" />

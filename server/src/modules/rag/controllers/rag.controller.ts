@@ -65,6 +65,7 @@ export const importGithubRepo = async (req: AuthRequest, res: Response) => {
     const source = await importGithubRepoSource(
       req.user!.userId,
       parsed.data.repoUrl,
+      parsed.data.projectId,
     );
     res.status(201).json({ success: true, data: source });
   } catch (err) {

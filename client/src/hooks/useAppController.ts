@@ -5,8 +5,12 @@ import { useWorkspaceFiles } from "./useWorkspaceFiles";
 import { useWorkspaceLayout } from "./useWorkspaceLayout";
 import { useProjectHelp } from "./useProjectHelp";
 
+export type ProjectAttachment =
+  | { type: "DOCUMENT"; title: string; content?: string; pdfBase64?: string }
+  | { type: "GITHUB_REPO"; repoUrl: string };
+
 type Session = { token: string; user: User };
-type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "admin" | "knowledge";
+type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "admin";
 
 export function useAppController() {
   const [session, setSession] = useState<Session | null>(() => {
@@ -344,7 +348,7 @@ export function useAppController() {
       return false;
     }
   }
-  async function startProject(e?: FormEvent) {
+  async function startProject(e?: FormEvent, attachment?: ProjectAttachment | null) {
     e?.preventDefault();
     if (!topic.trim() || creationInFlight.current) return;
     creationInFlight.current = true;
@@ -355,6 +359,22 @@ export function useAppController() {
       const p = await api<Project>("/projects", token, "POST", {
         topic: topic.trim(),
       });
+      if (attachment) {
+        if (attachment.type === "DOCUMENT") {
+          await api("/rag/documents", token, "POST", {
+            projectId: p.id,
+            title: attachment.title,
+            ...(attachment.pdfBase64
+              ? { pdfBase64: attachment.pdfBase64 }
+              : { content: attachment.content }),
+          });
+        } else {
+          await api("/rag/github", token, "POST", {
+            projectId: p.id,
+            repoUrl: attachment.repoUrl,
+          });
+        }
+      }
       setProject(p);
       await refreshProjects();
       const result = await api<{ questions: Question[] }>(
@@ -432,17 +452,6 @@ export function useAppController() {
       window.location.assign("/admin");
     } catch {
       /* Keep the workspace open if saving fails. */
-    }
-  }
-  async function goKnowledge() {
-    if (!session || (session.user.role !== "ADMIN" && session.user.plan !== "SCHOLAR" && session.user.plan !== "MASTER")) return;
-    try {
-      if (view === "workspace") await flush();
-      setSidebarOpen(false);
-      setError("");
-      setView("knowledge");
-    } catch {
-      /* Keep the workspace open if the current file could not be saved. */
     }
   }
   async function goPricing() {
@@ -544,7 +553,6 @@ export function useAppController() {
     setup,
     goHome,
     goPricing,
-    goKnowledge,
     goAdmin,
     refreshSessionUser,
     updateProfile,
