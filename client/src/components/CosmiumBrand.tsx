@@ -11,7 +11,7 @@ export function StartLink({ label = "Start learning" }: { label?: string }) {
   return <a className="cos-start" href="/workspace">{label} <ArrowRight size={16} /></a>;
 }
 
-export function CosmiumNav({ pricing = false }: { pricing?: boolean }) {
+export function CosmiumNav({ pricing = false, journey = false }: { pricing?: boolean; journey?: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   return (
@@ -34,8 +34,9 @@ export function CosmiumNav({ pricing = false }: { pricing?: boolean }) {
       <nav id="cos-links" aria-label="Main navigation" onClick={() => setOpen(false)}>
         <a href="/#workspace">Workspace</a>
         <a href="/#how-it-works">How it works</a>
-        <a href={pricing ? "/pricing" : "#pricing"} aria-current={pricing ? "page" : undefined}>Pricing</a>
-        <a href="/workspace?mode=login">Sign in</a>
+        <a href={journey ? "#growth" : pricing ? "/pricing" : "#pricing"} aria-current={pricing ? "page" : undefined}>Pricing</a>
+        {journey && <a href="/contact">Contact us</a>}
+          <a href="/workspace?mode=login">Sign in</a>
       </nav>
       <StartLink label="Get started" />
     </header>

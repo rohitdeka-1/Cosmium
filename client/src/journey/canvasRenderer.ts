@@ -1,87 +1,84 @@
-import { buildFormations, edges, stars } from "./formations";
-import { ease, scenes } from "./scenes";
+import { palette, type Library } from "./formations";
+import { ease } from "./scenes";
+import type { Engine, Frame } from "./renderer";
 
-// Canvas 2D also works on machines with disabled or unstable GPU acceleration.
-export function canvasRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
-  const ctx=canvas.getContext("2d");
-  if (!ctx) return null;
-  const count=mobile?1000:1800;
-  const shapes=buildFormations(count);
-  const colors=["#2439b8","#536de0","#7183c0","#17275e"];
-  const phase=Float32Array.from({length:count},(_,i)=>(i*.61803398875)%1);
-  let width=1,height=1;
-  function resize() {
-    width=Math.max(1,canvas.clientWidth);
-    height=Math.max(1,canvas.clientHeight);
-    const ratio=Math.min(devicePixelRatio,1.5);
-    canvas.width=Math.round(width*ratio);
-    canvas.height=Math.round(height*ratio);
-    ctx!.setTransform(ratio,0,0,ratio,0,0);
-  }
-  return {resize,dispose:()=>{},draw(index:number,ch:number,progress:number,px:number,py:number,time:number) {
-    const current=scenes[index],next=scenes[Math.min(index+1,scenes.length-1)];
-    const from=shapes[current.formation],to=shapes[next.formation];
-    const mix=ease((ch-.30)/.70);
-    const aspect=width/height;
-    const scale=Math.min(2.45,aspect*(mobile?2.65:1.28))*height*.5;
-    const zoom=current.eye[2]+(next.eye[2]-current.eye[2])*ease(ch);
-    const centerX=width*(mobile?.5:.69),centerY=height*(mobile?.355:.51);
-    const orbit=time*.30+progress*24, ring=progress*9+time*.22;
-    ctx.clearRect(0,0,width,height);
-    if(current.formation==="constellation"){
-      ctx.strokeStyle="#3b51b8";
-      edges.forEach(([a,b],i)=>{
-        ctx.globalAlpha=ease((ch*3.4-i/edges.length)*5)*(1-mix)*.7;
-        ctx.beginPath();
-        for(const [j,node] of [stars[a],stars[b]].entries()){
-          const f=scale/(zoom-node[2]);
-          const x=centerX+(node[0]+px*node[2])*f,y=centerY-(node[1]+py*node[2])*f;
-          if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-        }
-        ctx.stroke();
-      });
-    }
-    const orbitWeight=(current.formation==="orbit"?1-mix:0)+(next.formation==="orbit"?mix:0);
-    const ringWeight=(current.formation==="ring"?1-mix:0)+(next.formation==="ring"?mix:0);
-    const orbitCos=Math.cos(orbit),orbitSin=Math.sin(orbit);
-    const ringCos=Math.cos(ring),ringSin=Math.sin(ring);
-    const weight=(kind:typeof current.formation)=>
-      (current.formation===kind?1-mix:0)+(next.formation===kind?mix:0);
-    const pulse=.13*Math.sin(time*1.9)*weight("dot");
-    const ripple=.055*weight("line");
-    const globeWeight=weight("sphere");
-    const globeCos=Math.cos(time*.24),globeSin=Math.sin(time*.24);
-    for(let i=0;i<count;i++){
-      const k=i*3;
-      const blend=ease((mix-.16*phase[i])/.84);
-      const bend=.20*Math.sin(Math.PI*blend)*(current===next?0:1);
-      const angle=phase[i]*Math.PI*2+time*.25;
-      let x=from[k]+(to[k]-from[k])*blend+bend*Math.cos(angle);
-      let y=from[k+1]+(to[k+1]-from[k+1])*blend+bend*Math.sin(angle);
-      let z=from[k+2]+(to[k+2]-from[k+2])*blend;
-      x*=1+pulse;
-      y=y*(1+pulse)+ripple*Math.sin(x*4-time*2.2);
-      const rotation=globeWeight+(i%4===0?0:orbitWeight);
-      if(rotation){
-        const rotatedX=x*globeCos-z*globeSin;
-        z+=(x*globeSin+z*globeCos-z)*rotation;
-        x+=(rotatedX-x)*rotation;
-      }
-      if(orbitWeight && i%4===0){
-        const turn=x*orbitCos-z*orbitSin;
-        y+=((x*orbitSin+z*orbitCos)*.36-turn*.24)*orbitWeight;
-        x+=(turn-x)*orbitWeight;
-      }
-      if(ringWeight){
-        const turn=x*ringCos-z*ringSin;
-        y+=((x*ringSin+z*ringCos)*.52+turn*.18)*ringWeight;
-        x+=(turn-x)*ringWeight;
-      }
-      const f=scale/(zoom-z);
-      ctx.fillStyle=colors[i%73===0?3:i%3];
-      ctx.globalAlpha=.6+.2*Math.sin(i+time*.4);
-      ctx.fillRect(centerX+(x+px*z)*f,centerY-(y+py*z)*f,1.2+i%3*.4,1.2+i%3*.4);
-    }
-    ctx.globalAlpha=1;
-  }};
+export function softwareRenderer(canvas:HTMLCanvasElement,lib:Library,mobile:boolean):Engine|null{
+ const ctx=canvas.getContext("2d");
+ if(!ctx)return null;
+ const count=lib.clouds.orb.positions.length/3,stride=Math.ceil(count/(mobile?1400:2700));
+ const swatches=Array.from({length:32},(_,i)=>palette[Math.min(6,Math.floor(i/5))]);
+ let w=1,h=1;
+ return {dispose(){},resize(width,height,dpr){w=width;h=height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);},
+ draw(f){
+   ctx.clearRect(0,0,w,h);
+   const a=lib.clouds[f.from],b=lib.clouds[f.to];
+   for(let base=0;base<count;base+=stride){
+     // Vary the offset: a fixed stride can pick just one arm of the five-arm spiral.
+     const i=Math.min(count-1,base+Math.floor(((base*.618034)%1)*stride));
+     const j=i*3,seed=i*.618034%1,k=ease((f.mix-.14*seed)/.86);
+     const arc=Math.sin(k*Math.PI)*.28,angle=seed*6.283+f.p*12;
+     const z=a.positions[j+2]+(b.positions[j+2]-a.positions[j+2])*k,scale=f.scale/(1-z*.065);
+     let x=f.cx+(a.positions[j]+(b.positions[j]-a.positions[j])*k+arc*Math.cos(angle)+z*f.tiltX)*scale;
+     let y=f.cy-(a.positions[j+1]+(b.positions[j+1]-a.positions[j+1])*k+arc*Math.sin(angle)+z*f.tiltY)*scale;
+     x+=scale*(f.intro*.72*Math.cos(seed*61)+.006*Math.sin(i+f.idle*.38));
+     y+=scale*(f.intro*.72*Math.sin(seed*43)+.006*Math.cos(seed*44+f.idle*.30));
+     if(i%12===0)y+=scale*f.guide*.055*Math.sin(i*.7+f.idle*1.8);
+     if(f.repel){const dx=x-f.cursorX,dy=y-f.cursorY,d=Math.hypot(dx,dy);const push=25*Math.max(0,1-d/110)/Math.max(1,d);x+=dx*push;y+=dy*push;}
+     const lum=a.colors[j+1]+(b.colors[j+1]-a.colors[j+1])*k;
+     ctx.fillStyle=swatches[Math.min(31,Math.round(lum*31))];
+     ctx.globalAlpha=f.alpha*(.6+.4*seed);
+     ctx.fillRect(x,y,1.5+seed*1.5,1.5+seed*1.5);
+   }
+   ctx.globalAlpha=1;
+ }};
+}
+
+// Draw the solid object underneath its sampled surface with the same camera framing.
+export function solidRenderer(canvas:HTMLCanvasElement,lib:Library){
+ const ctx=canvas.getContext("2d")!;
+ let w=1,h=1;
+ function model(name:string,f:Frame,offset=0,size=1){
+   for(const t of lib.meshes[name]){
+     ctx.beginPath();
+     for(let k=0;k<9;k+=3){
+       const z=t[k+2]*size/1000,s=f.scale/(1-z*.065);
+       const x=f.cx+(offset+t[k]*size/1000+z*f.tiltX)*s,y=f.cy-(t[k+1]*size/1000+z*f.tiltY)*s;
+       if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+     }
+     ctx.closePath();ctx.fillStyle=palette[t[9]];ctx.fill();
+   }
+ }
+ return {resize(width:number,height:number,dpr:number){
+   w=width;h=height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ },draw(f:Frame,opacity:number,local:number){
+   ctx.clearRect(0,0,w,h);ctx.globalAlpha=opacity;
+   if(opacity<.005)return;
+   if(f.from==="pair"){model("keycap",f,-1.72,.68);model("monitor",f,1.72,.68);}
+   else if(f.from==="learner" || f.from==="bust"){
+     const img=lib.images[f.from],height=f.scale*(f.from==="bust"?2.28:2.32),width=height*img.width/img.height;
+     ctx.drawImage(img,f.cx-width/2,f.cy-height/2,width,height);
+   } else if(lib.meshes[f.from]) model(f.from,f);
+   else if(f.from==="orb"){
+     const rad=f.scale*1.18;
+     const glow=ctx.createRadialGradient(f.cx-rad*.4,f.cy-rad*.5,0,f.cx,f.cy,rad);
+     glow.addColorStop(0,"#edeeff");glow.addColorStop(.66,"#d2d7f4");glow.addColorStop(1,"#aab9f6");
+     ctx.fillStyle=glow;ctx.beginPath();ctx.arc(f.cx,f.cy,rad,0,Math.PI*2);ctx.fill();
+   } else if(f.from==="path"){
+     const t=ease((local-.24)/.48);
+     ctx.strokeStyle="#aab9f6";ctx.lineWidth=Math.max(4,f.scale*.065);ctx.lineCap="round";ctx.beginPath();
+     for(let i=0;i<=100;i++){const q=i/100*t,x=f.cx+1.06*Math.sin(q*7.414-.8)*f.scale,y=f.cy-(1.12-2.26*q+.21*Math.sin(q*Math.PI*4))*f.scale;
+       if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+     ctx.stroke();
+     const bx=f.cx+1.06*Math.sin(t*7.414-.8)*f.scale;
+     const by=f.cy-(1.12-2.26*t+.21*Math.sin(t*Math.PI*4))*f.scale;
+     const icon=f.scale*.48;
+     ctx.drawImage(lib.images.book,bx-icon*.5,by-icon*.9,icon,icon);
+     for(let j=0;j<4;j++){
+       const q=j/3;if(t+.02<q)break;
+       const x=f.cx+1.06*Math.sin(q*7.414-.8)*f.scale,y=f.cy-(1.12-2.26*q+.21*Math.sin(q*Math.PI*4))*f.scale;
+       ctx.fillStyle="#fbe375";ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();ctx.fillStyle="#020c3c";ctx.textAlign="center";ctx.font="bold 11px monospace";ctx.fillText("0"+(j+1),x,y+4);
+     }
+   }
+   ctx.globalAlpha=1;
+ }};
 }

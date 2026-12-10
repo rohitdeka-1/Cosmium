@@ -1,146 +1,69 @@
-import { buildFormations, edges, stars } from "./formations";
-import { ease, scenes, type Formation } from "./scenes";
+import type { Library } from "./formations";
+import type { Formation } from "./scenes";
 
-const vertex = `#version 300 es
+export type Frame={from:Formation;to:Formation;mix:number;p:number;cx:number;cy:number;scale:number;tiltX:number;tiltY:number;cursorX:number;cursorY:number;repel:number;alpha:number;idle:number;guide:number;intro:number};
+export type Engine={resize:(w:number,h:number,dpr:number)=>void;draw:(f:Frame)=>void;dispose:()=>void};
+const vertex=`#version 300 es
 precision highp float;
-layout(location=0) in vec3 origin;
-layout(location=1) in vec3 destination;
-uniform float time, phase, fromKind, toKind, progress, aspect, pixelRatio, mobile, line;
-uniform vec2 pointer;
-uniform vec3 eye, look;
-out float tone;
-mat2 spin(float angle){ return mat2(cos(angle),sin(angle),-sin(angle),cos(angle)); }
-vec3 pose(vec3 p,float kind){
-  if(kind==0.) p*=1.+.13*sin(time*1.9);
-  if(kind==1.) p.y+=.055*sin(p.x*4.-time*2.2);
-  if(kind==2. || (kind==3. && gl_VertexID%4!=0)) p.xz=spin(time*.24)*p.xz;
-  if(kind==3. && gl_VertexID%4==0){
-    p.xz=spin(progress*24.+time*.30)*p.xz;
-    p.yz=spin(.36)*p.yz;
-    p.xy=spin(-.33)*p.xy;
-  }
-  if(kind==5.){
-    p.xz=spin(progress*9.+time*.22)*p.xz;
-    p.yz=spin(.50)*p.yz;
-    p.xz=spin((progress-.85)*2.4)*p.xz;
-    p.xy=spin(.18)*p.xy;
-  }
-  return p;
-}
+layout(location=0) in vec3 a; layout(location=1) in vec3 b;
+layout(location=2) in vec3 ca; layout(location=3) in vec3 cb;
+uniform float morph,progress,scale,dpr,repel,alpha,idle,guide,intro;
+uniform vec2 viewport,center,tilt,cursor;
+out vec3 tint;out float brightness;
 void main(){
-  float id=float(gl_VertexID);
-  float seed=fract(sin(mod(id,4093.)*12.9898)*43758.5453);
-  float k=smoothstep(0.,1.,(phase-.16*seed)/.84);
-  vec3 p=mix(pose(origin,fromKind),pose(destination,toKind),k);
-  float arc=sin(k*3.141593)*min(1.,length(destination-origin));
-  if(line<.5) p.xy+=arc*.21*vec2(cos(seed*6.283+time*.25),sin(seed*6.283+time*.25));
-  if(line<.5) p+=.009*vec3(sin(progress*29.+id+time*.45),cos(progress*35.+id*.4+time*.32),0.);
-  p.xz=spin(pointer.x)*p.xz;
-  p.yz=spin(pointer.y)*p.yz;
-  vec3 forward=normalize(look-eye);
-  vec3 right=normalize(cross(forward,vec3(0,1,0)));
-  vec3 up=cross(right,forward);
-  vec3 rel=p-eye;
-  float depth=dot(rel,forward);
-  float scale=min(2.45,aspect*(mobile>.5?2.65:1.28));
-  vec2 center=mobile>.5?vec2(0.,.29):vec2(.38,-.02);
-  gl_Position=vec4(vec2(dot(rel,right)/aspect,dot(rel,up))*scale+center*depth,depth*.3,depth);
-  gl_PointSize=pixelRatio*(1.1+seed*2.)*3.7/depth;
-  tone=seed;
+ float id=float(gl_VertexID), seed=fract(id*.618034);
+ float k=smoothstep(0.,1.,(morph-.14*seed)/.86);
+ vec3 pos=mix(a,b,k);
+ float wave=sin(k*3.14159)*min(length(b-a),1.);
+ float angle=seed*6.283+progress*12.;
+ pos.xy+=wave*.32*vec2(cos(angle),sin(angle));
+ pos.xy+=intro*.72*vec2(cos(seed*61.),sin(seed*43.));
+ if(gl_VertexID%12==0)pos.y+=guide*.055*sin(id*.7+idle*1.8);
+ pos.xy+=.006*vec2(sin(id+progress*66.+idle*.38),cos(seed*44.+progress*38.+idle*.30));
+ pos.xy+=tilt*pos.z;
+ float depth=1.-pos.z*.065;
+ vec2 screen=center+vec2(pos.x,-pos.y)*scale/depth;
+ vec2 diff=screen-cursor;
+ screen+=diff/max(length(diff),1.)*repel*max(0.,1.-length(diff)/110.)*25.;
+ gl_Position=vec4((screen/viewport*2.-1.)*vec2(1.,-1.),0.,1.);
+ gl_PointSize=dpr*(1.3+seed*2.)/depth;
+ tint=mix(ca,cb,k);brightness=alpha*(.62+.38*seed);
 }`;
-const fragment = `#version 300 es
+const fragment=`#version 300 es
 precision highp float;
-in float tone;
-uniform float line, alpha;
-out vec4 color;
-void main(){
-  if(line>.5){ color=vec4(.64,.72,1.,alpha*.65); return; }
-  float glow=1.-smoothstep(.04,.5,length(gl_PointCoord-.5));
-  vec3 tint=mix(vec3(.15,.25,.94),vec3(.29,.38,.72),tone*tone);
-  color=vec4(tone>.985?vec3(.07,.12,.4):tint,glow*(.22+.46*tone));
-}`;
+in vec3 tint;in float brightness;out vec4 color;
+void main(){float d=length(gl_PointCoord-.5)*2.;color=vec4(tint,brightness*(1.-smoothstep(.1,1.,d)));}`;
 
-// WebGL2 interpolates the two resident formation buffers; JavaScript updates uniforms only.
-export function particleRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
-  const gl = canvas.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"});
-  if (!gl) return null;
-  const program = gl.createProgram()!;
-  const shaders: WebGLShader[] = [], buffers: WebGLBuffer[] = [];
-  function dispose() {
-    buffers.forEach(buffer=>gl!.deleteBuffer(buffer));
-    shaders.forEach(shader=>gl!.deleteShader(shader));
-    gl!.deleteProgram(program);
-  }
-  try {
-    for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const) {
-      const shader=gl.createShader(type)!;
-      shaders.push(shader);
-      gl.shaderSource(shader,source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader) || "Shader compilation failed");
-      gl.attachShader(program,shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error("Unable to link particle shader");
-  } catch { dispose(); return null; }
-  gl.useProgram(program);
-  const uniforms=Object.fromEntries("time phase fromKind toKind progress aspect pixelRatio mobile line pointer eye look alpha".split(" ").map(key=>[key,gl.getUniformLocation(program,key)]));
-  function upload(data: Float32Array) {
-    const buffer=gl!.createBuffer()!;
-    buffers.push(buffer);
-    gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer);
-    gl!.bufferData(gl!.ARRAY_BUFFER,data,gl!.STATIC_DRAW);
-    return buffer;
-  }
-  // Edit particle budgets here.
-  const count=mobile?6000:20000;
-  const shapes=buildFormations(count);
-  const kinds: Formation[]=["dot","line","sphere","orbit","constellation","ring"];
-  const targets=kinds.map(kind=>upload(shapes[kind]));
-  const connections=upload(new Float32Array(edges.flatMap(([a,b])=>[...stars[a],...stars[b]])));
-  for(const location of [0,1]) gl.enableVertexAttribArray(location);
-  gl.enable(gl.BLEND);
-  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  gl.uniform1f(uniforms.mobile,Number(mobile));
-  function bind(location:number, buffer:WebGLBuffer) {
-    gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer);
-    gl!.vertexAttribPointer(location,3,gl!.FLOAT,false,0,0);
-  }
-  let oldFrom=-1;
-  function resize() {
-    const ratio=Math.min(window.devicePixelRatio,mobile?1.5:2);
-    canvas.width=Math.max(1,Math.round(canvas.clientWidth*ratio));
-    canvas.height=Math.max(1,Math.round(canvas.clientHeight*ratio));
-    gl!.viewport(0,0,canvas.width,canvas.height);
-    gl!.uniform1f(uniforms.aspect,canvas.width/canvas.height);
-    gl!.uniform1f(uniforms.pixelRatio,ratio);
-  }
-  return { resize,dispose,draw(index:number, local:number, progress:number, x:number,y:number,time:number) {
-    const current=scenes[index], next=scenes[Math.min(index+1,scenes.length-1)];
-    const from=kinds.indexOf(current.formation),to=kinds.indexOf(next.formation);
-    const cameraMix=ease(local), morph=ease((local-.30)/.70);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    for(const key of ["eye","look"] as const){
-      const a=current[key],b=next[key];
-      gl.uniform3f(uniforms[key],a[0]+(b[0]-a[0])*cameraMix,a[1]+(b[1]-a[1])*cameraMix,a[2]+(b[2]-a[2])*cameraMix);
-    }
-    gl.uniform2f(uniforms.pointer,x,y);
-    gl.uniform1f(uniforms.progress,progress);
-    gl.uniform1f(uniforms.time,time);
-    gl.uniform1f(uniforms.phase,morph);
-    gl.uniform1f(uniforms.fromKind,from);
-    gl.uniform1f(uniforms.toKind,to);
-    gl.uniform1f(uniforms.line,0);
-    if(oldFrom!==from){ bind(0,targets[from]); bind(1,targets[to]); oldFrom=from; }
-    gl.drawArrays(gl.POINTS,0,count);
-    if(current.formation==="constellation"){
-      bind(0,connections); bind(1,connections); oldFrom=-1;
-      gl.uniform1f(uniforms.line,1);
-      gl.uniform1f(uniforms.toKind,from);
-      for(let i=0;i<edges.length;i++){
-        gl.uniform1f(uniforms.alpha,ease((local*3.4-i/edges.length)*5)*(1-morph));
-        gl.drawArrays(gl.LINES,i*2,2);
-      }
-    }
-  }};
+export function gpuRenderer(canvas:HTMLCanvasElement,lib:Library):Engine|null{
+ const gl=canvas.getContext("webgl2",{alpha:true,antialias:false});
+ if(!gl)return null;
+ const program=gl.createProgram()!, buffers:WebGLBuffer[]=[],shaders:WebGLShader[]=[];
+ const dispose=()=>{buffers.forEach(b=>gl.deleteBuffer(b));shaders.forEach(s=>gl.deleteShader(s));gl.deleteProgram(program);};
+ for(const [type,src] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const){
+   const shader=gl.createShader(type)!;shaders.push(shader);gl.shaderSource(shader,src);gl.compileShader(shader);
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){dispose();return null;}gl.attachShader(program,shader);
+ }
+ gl.linkProgram(program);
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS)){dispose();return null;}
+ gl.useProgram(program);
+ function upload(data:Float32Array){
+   const buffer=gl!.createBuffer()!;buffers.push(buffer);gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer);gl!.bufferData(gl!.ARRAY_BUFFER,data,gl!.STATIC_DRAW);return buffer;
+ }
+ const clouds=Object.fromEntries(Object.entries(lib.clouds).map(([key,c])=>[key,[upload(c.positions),upload(c.colors)]]));
+ const u=Object.fromEntries("morph progress scale dpr repel alpha viewport center tilt cursor idle guide intro".split(" ").map(k=>[k,gl.getUniformLocation(program,k)]));
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);
+ let previous="";
+ return {dispose,resize(w,h,dpr){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(u.viewport,w,h);gl.uniform1f(u.dpr,dpr);},
+ draw(f){
+   gl.clear(gl.COLOR_BUFFER_BIT);
+   const key=f.from+f.to;
+   if(previous!==key){
+     [clouds[f.from][0],clouds[f.to][0],clouds[f.from][1],clouds[f.to][1]].forEach((b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0);});previous=key;
+   }
+   gl.uniform1f(u.idle,f.idle);gl.uniform1f(u.guide,f.guide);gl.uniform1f(u.intro,f.intro);
+   gl.uniform1f(u.morph,f.mix);gl.uniform1f(u.progress,f.p);gl.uniform1f(u.scale,f.scale);gl.uniform1f(u.repel,f.repel);gl.uniform1f(u.alpha,f.alpha);
+   gl.uniform2f(u.center,f.cx,f.cy);gl.uniform2f(u.tilt,f.tiltX,f.tiltY);gl.uniform2f(u.cursor,f.cursorX,f.cursorY);
+   gl.drawArrays(gl.POINTS,0,lib.clouds.orb.positions.length/3);
+ }};
 }

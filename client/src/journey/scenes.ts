@@ -1,20 +1,23 @@
-export type Formation = "dot" | "line" | "sphere" | "orbit" | "constellation" | "ring";
-export type Vector = [number, number, number];
-type Scene = {
-  start: number; end: number; formation: Formation; id: string; name: string;
-  eye: Vector; look: Vector; title: string; emphasis: string; body: string;
-};
-// Edit timings here. Each range ends where the next begins.
-export const scenes: Scene[] = [
-  { start: 0, end: .15, formation: "dot", id: "begin", name: "Begin", eye: [0,0,4.1], look: [0,0,0], title: "Learn by", emphasis: "building.", body: "Learn to code at your own pace. Scroll to build a tiny dice roller, from the first line to the first roll." },
-  { start: .15, end: .32, formation: "line", id: "workspace", name: "Write", eye: [.05,.04,3.8], look: [0,0,0], title: "Write your", emphasis: "first line.", body: "Give the computer a range. This line of Python picks a number from one to six and stores it in a variable called roll." },
-  { start: .32, end: .48, formation: "sphere", id: "run", name: "Build", eye: [.22,.12,3.7], look: [0,0,0], title: "Watch it", emphasis: "take shape.", body: "Run the code and inspect the output. This time the die landed on four. Run it again and you might see a different face." },
-  { start: .48, end: .65, formation: "orbit", id: "how-it-works", name: "Ask", eye: [-.23,.16,4.1], look: [0,.04,0], title: "Stuck?", emphasis: "Ask away.", body: "Select a piece of code and ask your AI companion about it. Get an explanation grounded in your current step." },
-  { start: .65, end: .85, formation: "constellation", id: "practice", name: "Connect", eye: [.1,.13,5.2], look: [.04,0,0], title: "Connect", emphasis: "the dots.", body: "Try a small variation. Changing a single number turns the same program into a twenty-sided dice roller." },
-  { start: .85, end: 1, formation: "ring", id: "launch", name: "Explore", eye: [0,.18,4.1], look: [0,0,0], title: "What will you", emphasis: "build next?", body: "Try the six-sided roller. Then bring an idea of your own to the workspace and learn by building it." },
+export type Formation = "orb"|"bust"|"keycap"|"monitor"|"learner"|"book"|"path"|"pair"|"ring";
+export type Camera = [number,number,number]; // horizontal framing, vertical framing, zoom
+type Stop = [number,Formation];
+type Scene = {id:string; name:string; start:number; end:number; title:string; emphasis:string; body:string; camera:Camera; backdrop:number; stops:Stop[]};
+// Edit copy, timing, camera framing and navy-to-cobalt blend together.
+export const scenes:Scene[]=[
+ {id:"begin",name:"Begin",start:0,end:.145,title:"Learn by building",emphasis:"with AI by your side.",body:"A workspace for your code, a path shaped around you, and a companion when you need a hand.",camera:[.28,0,1.14],backdrop:0,stops:[[0,"orb"]]},
+ {id:"workspace",name:"Learn",start:.145,end:.29,title:"Follow your",emphasis:"curiosity.",body:"Begin with something you want to make. We’ll build a learning path around it.",camera:[.28,0,1.13],backdrop:1,stops:[[0,"bust"]]},
+ {id:"build",name:"Build",start:.29,end:.45,title:"Small steps.",emphasis:"Real projects.",body:"Write a line, run it, and see what changes. Each experiment makes the next one easier.",camera:[.28,0,1.05],backdrop:.75,stops:[[0,"keycap"],[.5,"monitor"]]},
+ {id:"guide",name:"Ask",start:.45,end:.59,title:"Stuck?",emphasis:"Ask away.",body:"Bring your code and your questions. Your AI companion helps you work out what to try next.",camera:[.28,0,.99],backdrop:.28,stops:[[0,"learner"]]},
+ {id:"how-it-works",name:"Practice",start:.59,end:.78,title:"Four steps to",emphasis:"learn by doing.",body:"Start where you are. Build a little, ask a question, and carry what you learn into the next project.",camera:[.28,.02,1],backdrop:0,stops:[[0,"book"],[.26,"path"]]},
+ {id:"growth",name:"Grow",start:.78,end:.90,title:"Make room for",emphasis:"your next idea.",body:"Start for free. Choose more space for guided tutorials and mentor questions as your projects grow.",camera:[0,0,1.05],backdrop:.6,stops:[[0,"pair"]]},
+ {id:"launch",name:"Start",start:.90,end:1,title:"Ready to learn",emphasis:"something new?",body:"Whatever you’re curious about, start there.",camera:[0,0,1],backdrop:0,stops:[[0,"ring"]]},
 ];
-export const clamp = (value: number) => Math.max(0, Math.min(1, value));
-export function ease(value: number) {
-  const t = clamp(value);
-  return t * t * (3 - 2 * t);
-}
+export const steps=[
+ ["Choose a project","Pick an idea you’d like to bring to life."],
+ ["Write some code","Run a small experiment in your workspace."],
+ ["Ask for a hint","Explore a tricky line with your AI companion."],
+ ["Make it yours","Change a detail and see what you can build next."],
+];
+export const clamp=(x:number)=>Math.min(1,Math.max(0,x));
+export function ease(x:number){const t=clamp(x);return t*t*(3-2*t);}
+export const keyframes=scenes.flatMap(s=>s.stops.map(([offset,shape])=>({at:s.start+(s.end-s.start)*offset,shape})));

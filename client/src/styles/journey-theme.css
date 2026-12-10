@@ -1,0 +1,17 @@
+/* Cosmium's public site uses DM Sans, DM Serif Display and Barlow Condensed. */
+.cos-home.particle-landing{
+  color-scheme:dark;
+  --paper:#0c1019; --ink:#fcfcff; --muted:#c1c6de;
+  --night:#090c17; --indigo:#0d1126; --rich-blue:#2839a7; --deep-blue:#18236c; --light-blue:#2e3eb1;
+  --electric:#0021ef; --shadow:#020c3c; --yellow:#fbe375; --lavender:#aab9f6; --orb:#d2d7f4; --cream:#f2f1e4;
+  --serif:"DM Serif Display","Times New Roman",serif;
+  --body:"DM Sans",sans-serif; --condensed:"Barlow Condensed",sans-serif;
+  background:var(--paper);color:var(--ink);font-family:var(--body);
+}
+.particle-landing .cos-start{background:var(--yellow);color:var(--night)}
+.particle-landing .cos-start:hover{background:var(--cream);color:var(--shadow)}
+.particle-landing .cos-brand span,.particle-landing .public-footer-brand>span{color:var(--yellow)}
+.particle-landing .cos-nav nav a::after{background:var(--lavender)}
+.particle-landing .cos-nav nav a:hover,.particle-landing .public-footer a:hover{color:var(--yellow)}
+.particle-landing :focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+.particle-landing .public-footer,.particle-landing .public-footer-bottom{border-color:#aab9f633}
