@@ -70,7 +70,6 @@ function Hero() {
       <h1>Learn by building<br />with <em>AI by your side.</em></h1>
       <div className="cos-portrait">
         <CoverStrip />
-        <img className="cos-bust" src="/cosmium-bust.webp" alt="" fetchPriority="high" />
       </div>
       <a className="cos-seal" href="#how-it-works" aria-label="See how it works">
         <svg viewBox="0 0 120 120" aria-hidden="true">

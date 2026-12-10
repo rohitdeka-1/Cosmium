@@ -35,6 +35,7 @@ export function CosmiumNav({ pricing = false }: { pricing?: boolean }) {
         <a href="/#workspace">Workspace</a>
         <a href="/#how-it-works">How it works</a>
         <a href={pricing ? "/pricing" : "#pricing"} aria-current={pricing ? "page" : undefined}>Pricing</a>
+        <a href="/contact">Contact us</a>
         <a href="/workspace?mode=login">Sign in</a>
       </nav>
       <StartLink label="Get started" />

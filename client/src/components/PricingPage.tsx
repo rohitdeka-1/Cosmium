@@ -89,11 +89,14 @@ export default function PricingPage({ embedded = false, goHome, token, currentPl
 
       const result = await cashfree.checkout({
         paymentSessionId: order.paymentSessionId,
-        redirectTarget: "_modal",
+        redirectTarget: "_self",
       });
 
       if (result?.error) {
         throw new Error(result.error.message || "Payment was cancelled or failed.");
+      }
+      if (result?.redirect) {
+        return;
       }
 
       const verification = await api<{
