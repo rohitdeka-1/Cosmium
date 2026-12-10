@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { ChevronRight, Menu, PanelLeftOpen, Settings2, X } from "lucide-react";
+import { ChevronRight, CreditCard, Menu, Settings2, ShieldCheck, Sparkles, X } from "lucide-react";
 import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
 import HomePage from "./components/HomePage";
@@ -7,14 +7,13 @@ import ClarifyPage from "./components/ClarifyPage";
 import CreationOverlay from "./components/CreationOverlay";
 import PricingPage from "./components/PricingPage";
 import ProfilePage from "./components/ProfilePage";
-import { initials } from "./components/Shared";
+import { Logo, initials } from "./components/Shared";
 import ProjectWalkthrough from "./ProjectWalkthrough";
 import { useAppController } from "./hooks/useAppController";
 
 const WorkspacePage = lazy(() => import("./components/WorkspacePage"));
 
 export default function App() {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileSection, setProfileSection] = useState<"account" | "subscription">("account");
   const {
@@ -100,18 +99,11 @@ export default function App() {
       />
     );
   return (
-    <div className={`app-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}`} ref={workspaceRef}>
-      <button
-        className="mobile-menu"
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        aria-label="Toggle navigation"
-      >
-        <Menu size={21} />
-      </button>
+    <div className="app-shell app-topnav-layout" ref={workspaceRef}>
       <Sidebar
         sidebarOpen={sidebarOpen}
         setSidebarOpen={setSidebarOpen}
-        onCollapse={() => setSidebarCollapsed(true)}
+        onCollapse={() => setSidebarOpen(false)}
         view={view}
         projects={projects}
         project={project}
@@ -123,31 +115,53 @@ export default function App() {
         openProject={openProject}
       />
       <main className={`main${view === "workspace" && project ? " workspace-main" : ""}`}>
-        <header className="topbar">
-          {sidebarCollapsed && (
-            <button className="sidebar-expand icon-btn" onClick={() => setSidebarCollapsed(false)} aria-label="Show sidebar" aria-controls="app-sidebar" aria-expanded={false} title="Show sidebar">
-              <PanelLeftOpen size={19} />
+        <header className="topbar app-topnav">
+          <div className="app-topnav-left">
+            <button
+              className="mobile-menu-inline icon-btn"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Toggle navigation"
+            >
+              <Menu size={20} />
             </button>
-          )}
-          <div className="breadcrumbs">
-            <span>YOUR WORKSPACE</span>
-            <ChevronRight size={14} />
-            <strong>
-              {view === "home"
-                ? "Overview"
-                : view === "pricing"
-                  ? "Pricing"
-                : view === "clarify"
-                  ? "New learning path"
-                  : view === "intro"
-                    ? "Project tour"
-                    : project?.title}
-            </strong>
+            <button className="app-topnav-logo" onClick={() => void goHome()} aria-label="Go to Overview">
+              <Logo />
+            </button>
+            {(view === "clarify" || view === "intro" || view === "workspace") && project && (
+              <div className="breadcrumbs">
+                <ChevronRight size={14} />
+                <strong>
+                  {view === "clarify" ? "New learning path" : view === "intro" ? "Project tour" : project.title}
+                </strong>
+              </div>
+            )}
           </div>
+          <nav className="app-topnav-links" aria-label="Primary navigation">
+            <button className={view === "home" ? "active" : ""} onClick={() => void goHome()}>
+              Overview
+            </button>
+            <button className={view === "pricing" ? "active" : ""} onClick={() => void goPricing()}>
+              <CreditCard size={14} /> Pricing
+            </button>
+            {session.user.role === "ADMIN" && (
+              <button onClick={() => void goAdmin()}>
+                <ShieldCheck size={14} /> Admin
+              </button>
+            )}
+          </nav>
           <div className="top-actions">
-            <button className="top-profile-button" onClick={() => setProfileOpen(true)} aria-label="Open profile settings" title="Profile settings">
+            <button
+              className="top-credits-pill"
+              onClick={() => { setProfileSection("subscription"); setProfileOpen(true); }}
+              title="View credits & subscription"
+            >
+              <Sparkles size={13} />
+              <span>{(session.user.creditsBalance ?? 200).toLocaleString()} credits</span>
+              <small>{(session.user.plan ?? "FREE").toLowerCase()}</small>
+            </button>
+            <button className="top-profile-button" onClick={() => { setProfileSection("account"); setProfileOpen(true); }} aria-label="Open profile settings" title="Profile settings">
               <span className="avatar top-profile-avatar" aria-hidden="true">{initials(session.user.name)}</span>
-              <span className="top-profile-label">Profile</span>
+              <span className="top-profile-label">{session.user.name.split(" ")[0]}</span>
               <Settings2 className="top-profile-icon" size={15} aria-hidden="true" />
             </button>
           </div>

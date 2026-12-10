@@ -156,7 +156,7 @@ export default function PricingPage({ embedded = false, goHome, token, currentPl
       {error && <div className="pricing-plan-state" role="alert">Couldn’t load plans: {error} <button onClick={() => setAttempt((value) => value + 1)}>Try again</button></div>}
       {!loading && !error && plans.length === 0 && <p className="pricing-plan-state">No plans are available right now.</p>}
       <div className="pricing-plans" aria-label="Plans and pricing">
-        {plans.map((plan) => (
+        {plans.filter((plan) => plan.tier !== "FREE").map((plan) => (
           <article className={`pricing-card${plan.isFeatured ? " pricing-card-featured" : ""}`} key={plan.tier}>
             <div className="pricing-card-top">
               <div className="pricing-plan-name">{plan.name}{plan.isFeatured && <span className="pricing-badge">A GOOD FIT</span>}</div>
@@ -164,9 +164,7 @@ export default function PricingPage({ embedded = false, goHome, token, currentPl
             </div>
             <div className="pricing-amount"><span>₹</span>{plan.priceInr.toLocaleString("en-IN")}</div>
             <div className="pricing-allowance"><strong>{plan.creditsAllowance.toLocaleString("en-IN")} credits</strong><span>{plan.periodLabel}</span></div>
-            {plan.tier === "FREE" ? (
-              <button className="pricing-plan-button pricing-plan-button-free" onClick={() => void goHome()}>Explore your workspace <ArrowRight size={15} /></button>
-            ) : (() => {
+            {(() => {
               const isCurrent = currentPlan === plan.tier;
               const isLower = Boolean(currentPlan && PLAN_RANK[plan.tier] < PLAN_RANK[currentPlan]);
               const locked = isCurrent || isLower;
@@ -198,6 +196,22 @@ export default function PricingPage({ embedded = false, goHome, token, currentPl
           </article>
         ))}
       </div>
+      {(() => {
+        const freePlan = plans.find((plan) => plan.tier === "FREE");
+        if (!freePlan) return null;
+        return (
+          <article className="pricing-free-banner">
+            <div>
+              <span className="pricing-section-label">STARTER TIER</span>
+              <h3>{freePlan.name} — ₹0 <span>({freePlan.creditsAllowance.toLocaleString("en-IN")} credits, {freePlan.periodLabel})</span></h3>
+              <p>{freePlan.description} {freePlan.exampleNote}</p>
+            </div>
+            <button className="pricing-plan-button pricing-plan-button-free" onClick={() => void goHome()}>
+              Explore your workspace <ArrowRight size={15} />
+            </button>
+          </article>
+        );
+      })()}
 
       <dialog className="billing-dialog" ref={billingDialog} aria-labelledby="billing-title" onClose={() => setSelectedPlan(null)} onCancel={(event) => { if (payingTier) event.preventDefault(); }}>
         <form onSubmit={(event) => void startCheckout(event)}>

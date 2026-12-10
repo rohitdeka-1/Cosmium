@@ -1,10 +1,22 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 :root {
   --topbar-height: 52px;
+  --paper: #090a10;
+  --section: #111422;
+  --panel: #1a1e2e;
+  --rule: #393f55;
+  --ink: #f8f8f4;
+  --secondary: #bec3d4;
+  --blue: #acbaff;
+  --frost: #d5ddff;
+  --lemon: #ffe478;
+  --cobalt: #354fe9;
+  --serif: "DM Serif Display", "Times New Roman", serif;
   font-family: "DM Sans", sans-serif;
-  color: #e9ecf3;
-  background: #0b0e15;
+  color: var(--ink);
+  background: var(--paper);
+  color-scheme: dark;
   font-synthesis: none;
   font-size: 16px;
 }
@@ -29,7 +41,7 @@ button:disabled {
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
-  outline: 2px solid #b3a5ff;
+  outline: 2px solid var(--frost);
   outline-offset: 3px;
 }
 h1,
@@ -39,10 +51,14 @@ p {
   margin: 0;
 }
 h1,
-h2,
+h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
 h3 {
-  font-family: Manrope, sans-serif;
-  letter-spacing: -0.035em;
+  font-family: Manrope, "DM Sans", sans-serif;
+  letter-spacing: -0.03em;
 }
 button {
   border: 0;
@@ -53,11 +69,11 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: Manrope, sans-serif;
-  font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -1.2px;
-  color: #f6f5ff;
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  color: var(--ink);
 }
 .logo::before {
   content: "";
@@ -65,7 +81,7 @@ button {
   z-index: -1;
   inset: -6px -9px;
   border-radius: 8px;
-  background: #211d32;
+  background: #14182b;
 }
 .logo::after {
   content: "";
@@ -73,7 +89,7 @@ button {
   z-index: -1;
   inset: -6px -9px;
   border-radius: 8px;
-  background: radial-gradient(circle, transparent 0 31%, #a694e34d 32% 33%, transparent 34% 47%, #a694e333 48% 49%, transparent 50%) no-repeat left -29px center / 110px 110px;
+  background: radial-gradient(circle, transparent 0 31%, #acbaff44 32% 33%, transparent 34% 47%, #acbaff2b 48% 49%, transparent 50%) no-repeat left -29px center / 110px 110px;
   transform-origin: 26px center;
   animation: logo-rings-settle 2.2s cubic-bezier(.16, 1, .3, 1) both;
 }
@@ -109,7 +125,7 @@ button {
   .logo-entrance { display: none; }
 }
 .logo-dot {
-  color: #a88fff;
+  color: var(--blue);
 }
 .logo-mark {
   display: grid;
@@ -117,14 +133,14 @@ button {
   width: 31px;
   height: 31px;
   flex: none;
-  color: #c5b3ff;
+  color: var(--lemon);
 }
 .logo-mark svg { width: 24px; height: 24px; }
 .eyebrow {
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #aa9ce4;
+  color: var(--blue);
   font-size: 11px;
   letter-spacing: 0.14em;
   font-weight: 700;
@@ -133,27 +149,28 @@ button {
 .step-tag span {
   width: 7px;
   height: 7px;
-  background: #aa94ff;
+  background: var(--lemon);
   border-radius: 50%;
-  box-shadow: 0 0 12px #aa94ff;
+  box-shadow: 0 0 12px #ffe47888;
 }
 .primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  background: #b7a4ff;
-  color: #171325;
+  gap: 10px;
+  background: var(--lemon);
+  color: var(--paper);
   font-weight: 700;
-  border-radius: 9px;
-  padding: 14px 19px;
+  border-radius: 40px;
+  padding: 13px 22px;
+  box-shadow: 0 5px 24px #ffe47820;
   transition:
     background 0.2s,
     transform 0.2s;
 }
 .primary:hover:not(:disabled) {
-  background: #cbbcff;
-  transform: translateY(-1px);
+  background: var(--frost);
+  transform: translateY(-2px);
 }
 .spin {
   animation: spin 1s linear infinite;

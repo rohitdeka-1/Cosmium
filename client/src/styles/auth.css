@@ -2,6 +2,7 @@
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
+  background: radial-gradient(ellipse at 25% 50%, #354fe926, transparent 60%), var(--paper);
 }
 .auth-main {
   padding: 38px 7%;
@@ -36,7 +37,7 @@
 .auth-content h1 span,
 .welcome-row h1 span,
 .clarify-heading h1 span {
-  color: #b5a1f8;
+  color: var(--blue);
 }
 .auth-content h1 .auth-typewriter { color: inherit; white-space: nowrap; }
 .auth-content h1 .auth-typewriter > span { color: inherit; }
@@ -61,10 +62,10 @@
   font-size: 16px;
 }
 .auth-card {
-  background: #141821;
-  border: 1px solid #292d3a;
-  border-radius: 15px;
-  padding: 25px;
+  background: var(--section);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  padding: 28px;
   margin-top: 30px;
 }
 .auth-card-head {
@@ -85,9 +86,9 @@
 .journey-icon {
   display: grid;
   place-items: center;
-  background: #29243f;
-  color: #bcabff;
-  border: 1px solid #3d3457;
+  background: #1a2140;
+  color: var(--lemon);
+  border: 1px solid var(--rule);
   border-radius: 11px;
   width: 42px;
   height: 42px;

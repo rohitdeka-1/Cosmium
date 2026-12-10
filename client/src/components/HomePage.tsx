@@ -105,6 +105,7 @@ export default function HomePage({
         </div>
         <div className="welcome-flower">✳</div>
       </div>
+      <div className="home-grid">
       <section className="create-panel">
         <div className="panel-orbit panel-orbit-one" />
         <div className="panel-orbit panel-orbit-two" />
@@ -213,6 +214,7 @@ export default function HomePage({
           <span className="planet-star ps-three">✦</span>
         </div>
       </section>
+      <aside className="home-projects-rail">
       <div className="section-heading">
         <div>
           <span className="section-kicker">PICK UP WHERE YOU LEFT OFF</span>
@@ -229,11 +231,11 @@ export default function HomePage({
               ?.focus()
           }
         >
-          <Plus size={16} /> New project
+          <Plus size={16} /> New
         </button>
       </div>
       {projects.length ? (
-        <div className="project-grid grid gap-4">
+        <div className="home-projects-list">
           {projects.map((p, i) => (
             <div className="project-card-wrapper" key={p.id}>
             <button
@@ -297,6 +299,8 @@ export default function HomePage({
           <span className="empty-star">✧</span>
         </div>
       )}
+      </aside>
+      </div>
       <div className="home-footer">
         <span>
           BUILT FOR THE CURIOUS <span>✳</span>
