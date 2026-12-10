@@ -5,13 +5,15 @@ import { getError } from "./Shared";
 import { ArrowRight, BookOpen, Check, CircleHelp, Code2, MessageCircle, Sparkles } from "lucide-react";
 
 type Props = {
+  embedded?: boolean;
   goHome: () => Promise<void>;
   token?: string;
   currentPlan?: PlanTier;
   onPaymentSuccess?: () => Promise<void>;
 };
 
-export default function PricingPage({ goHome, token, currentPlan, onPaymentSuccess }: Props) {
+export default function PricingPage({ embedded = false, goHome, token, currentPlan, onPaymentSuccess }: Props) {
+  const Heading = embedded ? "h2" : "h1";
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -120,7 +122,7 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
       <header className="pricing-hero">
         <div>
           <div className="eyebrow"><span className="eyebrow-dot" /> SIMPLE, FLEXIBLE PRICING</div>
-          <h1>Make room for <span>your next idea.</span></h1>
+          <Heading>Make room for <span>your next idea.</span></Heading>
           <p>Explore the plans and choose the space to keep learning.</p>
         </div>
         <div className="pricing-preview">
@@ -195,7 +197,12 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
         </form>
       </dialog>
 
-      <section className="pricing-credits">
+      {embedded ? (
+        <a className="pricing-details-link" href="/pricing">
+          Compare features and credits <ArrowRight size={16} />
+        </a>
+      ) : (
+      <section className="pricing-credits" id="credits">
         <div className="pricing-credits-heading">
           <div><span className="pricing-section-label">THE LITTLE DETAILS</span><h2>How credits work<span>.</span></h2><p>Use your credits for the things that help you learn.</p></div>
           <div className="pricing-credits-icon"><Sparkles size={20} /></div>
@@ -207,6 +214,7 @@ export default function PricingPage({ goHome, token, currentPlan, onPaymentSucce
         </div>
         <div className="pricing-credit-foot"><CircleHelp size={15} /> One-time payments are processed by Cashfree in INR. Plans do not renew automatically.</div>
       </section>
+      )}
       <footer className="pricing-footer"><span>MADE FOR LEARNING BY DOING</span><span>LEARN AT YOUR OWN PACE <span>✳</span></span></footer>
     </div>
   );
