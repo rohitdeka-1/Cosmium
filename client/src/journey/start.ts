@@ -32,6 +32,7 @@ export function startJourney(container: HTMLElement) {
     const scroll=journeyScroll(container,stage);
     const updateText=sceneText(stage);
     const state={progress:scroll.read(),x:0,y:0};
+    let velocity=0, lastTextProgress=-1;
     let targetX=0,targetY=0,frame=0,previous=0,visible=true,idleTime=0;
     const events=new AbortController(), options={signal:events.signal};
     function draw(time:number){
@@ -42,8 +43,17 @@ export function startJourney(container: HTMLElement) {
       idleTime+=dt;
       const target=scroll.read();
       const follow=1-Math.exp(-dt*22);
-      state.progress+= (target-state.progress)*follow;
-      if(Math.abs(target-state.progress)<.00002) state.progress=target;
+      // Critically damped spring: retain velocity as wheel and touch events arrive.
+      const offset=state.progress-target;
+      const frequency=21;
+      const decay=Math.exp(-frequency*dt);
+      const step=(velocity+frequency*offset)*dt;
+      state.progress=clamp(target+(offset+step)*decay);
+      velocity=(velocity-frequency*step)*decay;
+      if(Math.abs(target-state.progress)<.00001 && Math.abs(velocity)<.0002){
+        state.progress=target;
+        velocity=0;
+      }
       const progress=state.progress;
       const upcoming=scenes.findIndex(scene=>progress<scene.end);
       const index=upcoming<0?scenes.length-1:upcoming;
@@ -56,7 +66,10 @@ export function startJourney(container: HTMLElement) {
       state.x+=(targetX-state.x)*follow;
       state.y+=(targetY-state.y)*follow;
       engine!.draw(index,local,progress,state.x,state.y,idleTime);
-      updateText(index,local);
+      if(progress!==lastTextProgress){
+        updateText(index,local);
+        lastTextProgress=progress;
+      }
       frame=requestAnimationFrame(draw);
     }
     function wake(){

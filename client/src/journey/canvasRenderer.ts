@@ -8,6 +8,7 @@ export function canvasRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
   const count=mobile?1000:1800;
   const shapes=buildFormations(count);
   const colors=["#617dfd","#8ea5ff","#cdd7ff","#ffe478"];
+  const phase=Float32Array.from({length:count},(_,i)=>(i*.61803398875)%1);
   let width=1,height=1;
   function resize() {
     width=Math.max(1,canvas.clientWidth);
@@ -25,7 +26,7 @@ export function canvasRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
     const scale=Math.min(2.45,aspect*(mobile?2.65:1.28))*height*.5;
     const zoom=current.eye[2]+(next.eye[2]-current.eye[2])*ease(ch);
     const centerX=width*(mobile?.5:.69),centerY=height*(mobile?.355:.51);
-    const orbit=time*.30+progress*24, ring=progress*9;
+    const orbit=time*.30+progress*24, ring=progress*9+time*.22;
     ctx.clearRect(0,0,width,height);
     if(current.formation==="constellation"){
       ctx.strokeStyle="#acbaff";
@@ -44,11 +45,28 @@ export function canvasRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
     const ringWeight=(current.formation==="ring"?1-mix:0)+(next.formation==="ring"?mix:0);
     const orbitCos=Math.cos(orbit),orbitSin=Math.sin(orbit);
     const ringCos=Math.cos(ring),ringSin=Math.sin(ring);
+    const weight=(kind:typeof current.formation)=>
+      (current.formation===kind?1-mix:0)+(next.formation===kind?mix:0);
+    const pulse=.13*Math.sin(time*1.9)*weight("dot");
+    const ripple=.055*weight("line");
+    const globeWeight=weight("sphere");
+    const globeCos=Math.cos(time*.24),globeSin=Math.sin(time*.24);
     for(let i=0;i<count;i++){
       const k=i*3;
-      let x=from[k]+(to[k]-from[k])*mix;
-      let y=from[k+1]+(to[k+1]-from[k+1])*mix;
-      const z=from[k+2]+(to[k+2]-from[k+2])*mix;
+      const blend=ease((mix-.16*phase[i])/.84);
+      const bend=.20*Math.sin(Math.PI*blend)*(current===next?0:1);
+      const angle=phase[i]*Math.PI*2+time*.25;
+      let x=from[k]+(to[k]-from[k])*blend+bend*Math.cos(angle);
+      let y=from[k+1]+(to[k+1]-from[k+1])*blend+bend*Math.sin(angle);
+      let z=from[k+2]+(to[k+2]-from[k+2])*blend;
+      x*=1+pulse;
+      y=y*(1+pulse)+ripple*Math.sin(x*4-time*2.2);
+      const rotation=globeWeight+(i%4===0?0:orbitWeight);
+      if(rotation){
+        const rotatedX=x*globeCos-z*globeSin;
+        z+=(x*globeSin+z*globeCos-z)*rotation;
+        x+=(rotatedX-x)*rotation;
+      }
       if(orbitWeight && i%4===0){
         const turn=x*orbitCos-z*orbitSin;
         y+=((x*orbitSin+z*orbitCos)*.36-turn*.24)*orbitWeight;

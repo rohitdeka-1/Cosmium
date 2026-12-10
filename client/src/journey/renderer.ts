@@ -11,13 +11,16 @@ uniform vec3 eye, look;
 out float tone;
 mat2 spin(float angle){ return mat2(cos(angle),sin(angle),-sin(angle),cos(angle)); }
 vec3 pose(vec3 p,float kind){
+  if(kind==0.) p*=1.+.13*sin(time*1.9);
+  if(kind==1.) p.y+=.055*sin(p.x*4.-time*2.2);
+  if(kind==2. || (kind==3. && gl_VertexID%4!=0)) p.xz=spin(time*.24)*p.xz;
   if(kind==3. && gl_VertexID%4==0){
     p.xz=spin(progress*24.+time*.30)*p.xz;
     p.yz=spin(.36)*p.yz;
     p.xy=spin(-.33)*p.xy;
   }
   if(kind==5.){
-    p.xz=spin(progress*9.)*p.xz;
+    p.xz=spin(progress*9.+time*.22)*p.xz;
     p.yz=spin(.50)*p.yz;
     p.xz=spin((progress-.85)*2.4)*p.xz;
     p.xy=spin(.18)*p.xy;
@@ -29,6 +32,8 @@ void main(){
   float seed=fract(sin(mod(id,4093.)*12.9898)*43758.5453);
   float k=smoothstep(0.,1.,(phase-.16*seed)/.84);
   vec3 p=mix(pose(origin,fromKind),pose(destination,toKind),k);
+  float arc=sin(k*3.141593)*min(1.,length(destination-origin));
+  if(line<.5) p.xy+=arc*.21*vec2(cos(seed*6.283+time*.25),sin(seed*6.283+time*.25));
   if(line<.5) p+=.009*vec3(sin(progress*29.+id+time*.45),cos(progress*35.+id*.4+time*.32),0.);
   p.xz=spin(pointer.x)*p.xz;
   p.yz=spin(pointer.y)*p.yz;
