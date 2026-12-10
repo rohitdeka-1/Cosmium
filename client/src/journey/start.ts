@@ -1,3 +1,4 @@
+import { canvasRenderer } from "./canvasRenderer";
 import { particleRenderer } from "./renderer";
 import { scenes, clamp } from "./scenes";
 import { journeyScroll } from "./scroll";
@@ -5,7 +6,8 @@ import { sceneText } from "./text";
 
 export function startJourney(container: HTMLElement) {
   const stage=container.querySelector<HTMLElement>(".journey-stage")!;
-  const canvas=stage.querySelector("canvas")!;
+  let canvas=stage.querySelector("canvas")!;
+  let useSoftware=false;
   const phone=matchMedia("(max-width: 767px)");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const listeners=new AbortController();
@@ -13,7 +15,18 @@ export function startJourney(container: HTMLElement) {
   function setup(){
     cleanup();
     if(reduce.matches) return;
-    const engine=particleRenderer(canvas,phone.matches);
+    // A canvas that has acquired WebGL cannot acquire a 2D context.
+    function freshCanvas() {
+      const replacement=canvas.cloneNode(false) as HTMLCanvasElement;
+      canvas.replaceWith(replacement);
+      canvas=replacement;
+    }
+    freshCanvas();
+    let engine=useSoftware ? null : particleRenderer(canvas,phone.matches);
+    if(!engine){
+      freshCanvas();
+      engine=canvasRenderer(canvas,phone.matches);
+    }
     if(!engine) return;
     container.classList.add("animated-journey");
     const scroll=journeyScroll(container,stage);
@@ -58,7 +71,7 @@ export function startJourney(container: HTMLElement) {
     function gotoHash(hash:string,behavior:ScrollBehavior){
       const scene=scenes.find(item=>hash==="#"+item.id);
       if(!scene) return false;
-      scroll.go(scene.start,behavior);
+      scroll.go(scene.start + (scene.end-scene.start)*.23,behavior);
       return true;
     }
     function hashChange(){ gotoHash(location.hash,"instant"); }
@@ -80,7 +93,7 @@ export function startJourney(container: HTMLElement) {
     },options);
     stage.addEventListener("pointerleave",()=>{targetX=0;targetY=0;},options);
     document.addEventListener("visibilitychange",wake,options);
-    canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();cleanup();},options);
+    canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();useSoftware=true;setup();},options);
     wake();
     hashChange();
     cleanup=()=>{

@@ -8,6 +8,6 @@ To add a scene:
 2. Add the scene’s timing range, camera position, look-at point, and section ID to `scenes.ts`. Keep ranges contiguous from zero to one.
 3. Set the text block’s title, emphasis, and body in the same entry. LandingPage renders the heading, paragraph, and navigation link from that copy.
 
-The particle budgets and pixel ratio limits live in `renderer.ts`. `scroll.ts` measures the scroll distance, `start.ts` runs the frame loop, and `text.ts` handles text transitions. Reduced motion and unavailable WebGL use the stacked HTML sections.
+The particle budgets and pixel ratio limits live in `renderer.ts`. `scroll.ts` measures the scroll distance, `start.ts` runs the frame loop, and `text.ts` handles text transitions. Browsers without WebGL use the lighter Canvas 2D renderer. Reduced motion uses the stacked HTML sections.
 
 Run `npm ci` and `npm run dev` in the client directory to open the landing page.
