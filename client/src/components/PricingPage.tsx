@@ -4,6 +4,13 @@ import { api, type PlanTier, type SubscriptionPlan } from "../api";
 import { getError } from "./Shared";
 import { ArrowRight, BookOpen, Check, CircleHelp, Code2, MessageCircle, Sparkles } from "lucide-react";
 
+const PLAN_RANK: Record<PlanTier, number> = {
+  FREE: 0,
+  LEARNER: 1,
+  SCHOLAR: 2,
+  MASTER: 3,
+};
+
 type Props = {
   embedded?: boolean;
   goHome: () => Promise<void>;
@@ -159,22 +166,29 @@ export default function PricingPage({ embedded = false, goHome, token, currentPl
             <div className="pricing-allowance"><strong>{plan.creditsAllowance.toLocaleString("en-IN")} credits</strong><span>{plan.periodLabel}</span></div>
             {plan.tier === "FREE" ? (
               <button className="pricing-plan-button pricing-plan-button-free" onClick={() => void goHome()}>Explore your workspace <ArrowRight size={15} /></button>
-            ) : (
-              <button
-                className={`pricing-plan-button${plan.isFeatured ? " pricing-plan-button-featured" : ""}`}
-                disabled={payingTier !== null}
-                onClick={() => choosePlan(plan)}
-              >
-                {payingTier === plan.tier
-                  ? "Opening checkout…"
-                  : currentPlan === plan.tier
-                    ? `Buy ${plan.name} again`
-                    : token
-                      ? `Upgrade to ${plan.name}`
-                      : `Get ${plan.name}`}
-                <ArrowRight size={15} />
-              </button>
-            )}
+            ) : (() => {
+              const isCurrent = currentPlan === plan.tier;
+              const isLower = Boolean(currentPlan && PLAN_RANK[plan.tier] < PLAN_RANK[currentPlan]);
+              const locked = isCurrent || isLower;
+              return (
+                <button
+                  className={`pricing-plan-button${plan.isFeatured ? " pricing-plan-button-featured" : ""}`}
+                  disabled={payingTier !== null || locked}
+                  onClick={() => choosePlan(plan)}
+                >
+                  {payingTier === plan.tier
+                    ? "Opening checkout…"
+                    : isCurrent
+                      ? "Current plan"
+                      : isLower
+                        ? "Included in your plan"
+                        : token
+                          ? `Upgrade to ${plan.name}`
+                          : `Get ${plan.name}`}
+                  {!locked && <ArrowRight size={15} />}
+                </button>
+              );
+            })()}
             <div className="pricing-card-divider" />
             <div className="pricing-includes">WHAT’S INCLUDED</div>
             <ul>

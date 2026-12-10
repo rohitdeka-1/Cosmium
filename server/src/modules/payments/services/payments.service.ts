@@ -71,6 +71,13 @@ const fetchCashfreeOrder = async (
   return data;
 };
 
+const PLAN_RANK: Record<PlanTier, number> = {
+  FREE: 0,
+  LEARNER: 1,
+  SCHOLAR: 2,
+  MASTER: 3,
+};
+
 export const createCashfreeOrder = async (
   userId: string,
   planTier: PlanTier,
@@ -85,7 +92,7 @@ export const createCashfreeOrder = async (
   const [user, plan] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, isBanned: true },
+      select: { id: true, email: true, plan: true, isBanned: true },
     }),
     prisma.subscriptionPlan.findUnique({
       where: { tier: planTier },
@@ -100,6 +107,14 @@ export const createCashfreeOrder = async (
   }
   if (!plan || !plan.isActive || plan.priceInr <= 0) {
     throw new PaymentError("Selected plan is not available for purchase.", 400);
+  }
+  if (PLAN_RANK[planTier] <= PLAN_RANK[user.plan]) {
+    throw new PaymentError(
+      user.plan === planTier
+        ? `You are already on the ${plan.name} plan.`
+        : `You are already on a higher plan (${user.plan}).`,
+      400,
+    );
   }
 
   const orderId = `cosmium_${crypto.randomUUID().replaceAll("-", "")}`;
