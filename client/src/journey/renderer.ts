@@ -56,8 +56,8 @@ out vec4 color;
 void main(){
   if(line>.5){ color=vec4(.64,.72,1.,alpha*.65); return; }
   float glow=1.-smoothstep(.04,.5,length(gl_PointCoord-.5));
-  vec3 tint=mix(vec3(.15,.25,.94),vec3(.82,.86,1.),tone*tone);
-  color=vec4(tone>.985?vec3(1.,.9,.56):tint,glow*(.22+.46*tone));
+  vec3 tint=mix(vec3(.15,.25,.94),vec3(.29,.38,.72),tone*tone);
+  color=vec4(tone>.985?vec3(.07,.12,.4):tint,glow*(.22+.46*tone));
 }`;
 
 // WebGL2 interpolates the two resident formation buffers; JavaScript updates uniforms only.
@@ -100,7 +100,7 @@ export function particleRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
   const connections=upload(new Float32Array(edges.flatMap(([a,b])=>[...stars[a],...stars[b]])));
   for(const location of [0,1]) gl.enableVertexAttribArray(location);
   gl.enable(gl.BLEND);
-  gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.uniform1f(uniforms.mobile,Number(mobile));
   function bind(location:number, buffer:WebGLBuffer) {
     gl!.bindBuffer(gl!.ARRAY_BUFFER,buffer);

@@ -7,7 +7,7 @@ export function canvasRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
   if (!ctx) return null;
   const count=mobile?1000:1800;
   const shapes=buildFormations(count);
-  const colors=["#617dfd","#8ea5ff","#cdd7ff","#ffe478"];
+  const colors=["#2439b8","#536de0","#7183c0","#17275e"];
   const phase=Float32Array.from({length:count},(_,i)=>(i*.61803398875)%1);
   let width=1,height=1;
   function resize() {
@@ -29,7 +29,7 @@ export function canvasRenderer(canvas: HTMLCanvasElement, mobile: boolean) {
     const orbit=time*.30+progress*24, ring=progress*9+time*.22;
     ctx.clearRect(0,0,width,height);
     if(current.formation==="constellation"){
-      ctx.strokeStyle="#acbaff";
+      ctx.strokeStyle="#3b51b8";
       edges.forEach(([a,b],i)=>{
         ctx.globalAlpha=ease((ch*3.4-i/edges.length)*5)*(1-mix)*.7;
         ctx.beginPath();

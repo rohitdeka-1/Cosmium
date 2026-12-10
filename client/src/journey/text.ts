@@ -17,7 +17,9 @@ export function sceneText(stage: HTMLElement) {
     const enter = index===0 ? 1 : ease(local/.2);
     const exit = index===scenes.length-1 ? 0 : ease((local-.8)/.2);
     panels[index].style.opacity = String(enter*(1-exit));
-    panels[index].style.transform = `translateY(${40*(1-enter-exit)}px)`;
+    panels[index].style.setProperty("--lesson-lift", (110*(1-enter-exit)-local*18)+"px");
+    panels[index].style.setProperty("--lesson-turn", (9*(1-enter-exit)-local*4)+"deg");
+    panels[index].style.setProperty("--caption-lift", (40*(1-enter-exit))+"px");
     words[index].forEach((word,i)=>{
       const reveal=index===0?1:ease((local-.012*i)/(.2-.012*i));
       word.style.opacity=String(reveal);

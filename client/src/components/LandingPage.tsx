@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { CosmiumNav, StartLink } from "./CosmiumBrand";
+import LearningArtifact from "./LearningArtifact";
 import PublicFooter from "./PublicFooter";
 import PricingPage from "./PricingPage";
 import { scenes } from "../journey/scenes";
@@ -24,11 +25,13 @@ export default function LandingPage() {
               const Heading=i===0?"h1":"h2";
               return (
                 <section className="journey-copy" id={scene.id} key={scene.id}>
-                  <Heading aria-label={scene.title+" "+scene.emphasis}>
+                  <div className="lesson-caption"><Heading aria-label={scene.title+" "+scene.emphasis}>
                     <Words text={scene.title}/>{" "}<em><Words text={scene.emphasis}/></em>
                   </Heading>
                   <p>{scene.body}</p>
                   {i===0 || i===scenes.length-1 ? <StartLink /> : null}
+                  </div>
+                  <LearningArtifact formation={scene.formation}/>
                 </section>
               );
             })}
