@@ -22,6 +22,7 @@ export default function LandingPage(){
   return <div className="cos-home particle-landing" id="top" style={{"--footer-background":scenes[scenes.length-1].backdrop} as CSSProperties}>
     <main><div className="journey-track" ref={track}><div className="journey-stage">
       <CosmiumNav journey/>
+      <div className="celestial-field" aria-hidden="true"><i/><i/></div>
       <div className="journey-art" aria-hidden="true"/>
       <div className="practice-points" aria-hidden="true">
         {steps.map(([title],i)=><span key={title}>{i+1}</span>)}<i/>

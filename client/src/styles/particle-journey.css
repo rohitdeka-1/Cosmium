@@ -83,15 +83,15 @@
 .scene-notes>p{max-width:34ch;color:var(--muted);font-size:clamp(15px,1.22vw,20px);line-height:1.55;margin:16px 0}
 .animated-journey .journey-copy:not([hidden]){display:grid;padding:0 6%;align-items:center;justify-content:stretch}
 .animated-journey .journey-copy .journey-caption{
-  display:grid;grid-template-columns:minmax(0,1fr) 44% minmax(0,1fr);align-items:center;
-  width:100%;max-width:none;margin:0;text-align:left;align-self:center;
+  display:grid;grid-template-columns:minmax(0,1fr);align-items:center;
+  width:45%;max-width:700px;margin:0;text-align:left;align-self:center;
 }
 .animated-journey .journey-copy .journey-caption :is(h1,h2){font-size:clamp(34px,4.1vw,78px);grid-column:1}
-.animated-journey .scene-notes{grid-column:3}
+.animated-journey .scene-notes{grid-column:1}
 .animated-journey .scene-notes .cos-start{margin:6px 0}
 @media(max-width:767px) and (orientation:portrait){
   .animated-journey .journey-copy .journey-caption{
-    height:100%;grid-template-columns:1fr;grid-template-rows:30% 39% 31%;
+    height:100%;width:100%;grid-template-columns:1fr;grid-template-rows:30% 39% 31%;
   }
   .animated-journey .journey-copy .journey-caption :is(h1,h2){align-self:end;font-size:clamp(30px,min(9vw,6svh),54px)}
   .animated-journey .scene-notes{grid-column:1;grid-row:3;align-self:start}
@@ -106,3 +106,24 @@
 .practice-points i{width:31px;height:31px;border:2px solid var(--yellow)}
 .animated-journey .path-step.is-current{animation:step-arrive .22s ease-out}
 @keyframes step-arrive{from{opacity:.25;transform:translateY(4px)}}
+
+.celestial-field{display:none}
+.animated-journey .celestial-field{
+  --sky-center:71%;
+  display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;
+  background-image:radial-gradient(circle at 17px 43px,#d2d7f470 .8px,transparent 1.4px),
+    radial-gradient(circle at 89px 19px,#aab9f65c .7px,transparent 1.3px),
+    radial-gradient(circle at 51px 132px,#fbe37580 1px,transparent 1.6px);
+  background-size:163px 129px,217px 177px,349px 259px;
+  mask-image:linear-gradient(100deg,transparent,#0007 48%,black 72%);
+}
+.celestial-field i{
+  position:absolute;left:var(--sky-center);top:52%;width:min(42vw,68svh);aspect-ratio:1/.45;
+  border:1px solid #aab9f636;border-radius:50%;transform:translate(-50%,-50%) rotate(-26deg);
+}
+.celestial-field i+i{transform:translate(-50%,-50%) rotate(44deg);border-color:#aab9f61c}
+.celestial-field i::after{content:"";position:absolute;left:50%;top:-3px;width:5px;height:5px;border-radius:50%;background:var(--lavender)}
+@media(max-width:767px) and (orientation:portrait){
+  .animated-journey .celestial-field{--sky-center:60%}
+  .celestial-field i{width:min(70vw,33svh)}
+}
