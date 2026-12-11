@@ -1,13 +1,15 @@
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "./Shared";
 
-export default function PublicFooter() {
+import { CosmiumWordmark } from "./CosmiumBrand";
+
+export default function PublicFooter({ journey = false }: { journey?: boolean }) {
   return (
     <footer className="public-footer">
       <div className="landing-container">
         <div className="public-footer-main">
           <div className="public-footer-brand">
-            <a href="/" className="public-logo" aria-label="Cosmium home"><Logo /></a>
+            {journey ? <CosmiumWordmark/> : <a href="/" className="public-logo" aria-label="Cosmium home"><Logo /></a>}
             <p>A space to learn coding with AI guidance, hands-on practice, and a path shaped around your goals.</p>
             <span>✳ &nbsp; MADE FOR CURIOUS MINDS</span>
           </div>

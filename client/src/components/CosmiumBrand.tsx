@@ -11,6 +11,10 @@ export function StartLink({ label = "Start learning" }: { label?: string }) {
   return <a className="cos-start" href="/workspace">{label} <ArrowRight size={16} /></a>;
 }
 
+export function CosmiumWordmark() {
+  return <a href="/" className="cos-brand" aria-label="Cosmium home"><span aria-hidden="true">✳</span> Cosmium</a>;
+}
+
 export function CosmiumNav({ pricing = false, journey = false }: { pricing?: boolean; journey?: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -26,13 +30,13 @@ export function CosmiumNav({ pricing = false, journey = false }: { pricing?: boo
         }
       }}
     >
-      <a href="/" className="cos-brand"><span>✳</span> Cosmium</a>
+      <CosmiumWordmark/>
       <button className="cos-menu" ref={toggle} aria-expanded={open} aria-controls="cos-links"
         aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}
       </button>
       <nav id="cos-links" aria-label="Main navigation" onClick={() => setOpen(false)}>
-        <a href="/#workspace">Workspace</a>
+        {!journey && <a href="/#workspace">Workspace</a>}
         <a href="/#how-it-works">How it works</a>
         <a href={journey ? "#growth" : pricing ? "/pricing" : "#pricing"} aria-current={pricing ? "page" : undefined}>Pricing</a>
         {journey && <a href="/contact">Contact us</a>}
