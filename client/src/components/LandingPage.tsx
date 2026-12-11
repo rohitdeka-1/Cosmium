@@ -23,6 +23,9 @@ export default function LandingPage(){
     <main><div className="journey-track" ref={track}><div className="journey-stage">
       <CosmiumNav journey/>
       <div className="journey-art" aria-hidden="true"/>
+      <div className="practice-points" aria-hidden="true">
+        {steps.map(([title],i)=><span key={title}>{i+1}</span>)}<i/>
+      </div>
       {scenes.map((s,i)=>{
         const H=i===0?"h1":"h2";
         return <section key={s.id} className={"journey-copy scene-"+s.id} id={s.id} style={{"--scene-background":s.backdrop} as CSSProperties}>

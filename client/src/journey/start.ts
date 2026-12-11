@@ -1,7 +1,7 @@
 import { softwareRenderer } from "./canvasRenderer";
 import { gpuRenderer, type Frame } from "./renderer";
-import { loadFormations } from "./formations";
-import { scenes, keyframes, ease, clamp } from "./scenes";
+import { loadFormations, pathPoint } from "./formations";
+import { scenes, keyframes, ease, clamp, practiceCheckpoint, steps } from "./scenes";
 import { journeyScroll } from "./scroll";
 import { sceneText } from "./text";
 
@@ -54,6 +54,13 @@ export function startJourney(container: HTMLElement) {
       const dpr=Math.min(devicePixelRatio,phone.matches?1.5:2);
       engine!.resize(width,height,dpr);
     }
+    const points=stage.querySelector<HTMLElement>(".practice-points")!;
+    const markers=[...points.querySelectorAll("span")];
+    const tracer=points.querySelector("i")!;
+    function placeMarker(el:HTMLElement,t:number){
+      const [x,y]=pathPoint(.06+.88*t);
+      el.style.transform=`translate(${f.cx+x*f.scale}px,${f.cy-y*f.scale}px) translate(-50%,-50%)`;
+    }
     let backgroundScene=-1;
     const events=new AbortController(), options={signal:events.signal};
     function draw(time:number){
@@ -65,7 +72,7 @@ export function startJourney(container: HTMLElement) {
       const follow=1-Math.exp(-dt*22);
       // Critically damped spring: retain velocity as wheel and touch events arrive.
       const offset=state.progress-target;
-      const frequency=17;
+      const frequency=15;
       const decay=Math.exp(-frequency*dt);
       const step=(velocity+frequency*offset)*dt;
       state.progress=clamp(target+(offset+step)*decay);
@@ -86,7 +93,7 @@ export function startJourney(container: HTMLElement) {
       const part=clamp((progress-a.at)/((b.at>a.at?b.at:1)-a.at));
       const blend=ease((local-.58)/.42);
       const camera=scene.camera,up=next.camera;
-      const hold=a.shape==="path"?.64:.35;
+      const hold=a.shape==="path"?.90:.20;
       f.from=a.shape;f.to=b.shape;f.mix=a===b?0:ease((part-hold)/(1-hold));f.p=progress;
       f.cx=width*.5;
       f.cy=height*.52;
@@ -112,6 +119,17 @@ export function startJourney(container: HTMLElement) {
         lastPaint=time;
       }
       if(progress!==lastTextProgress){
+        const practice=scene.id==="how-it-works";
+        points.hidden=!practice;
+        if(practice){
+          const checkpoint=practiceCheckpoint(local);
+          points.style.opacity=String(ease((local-.085)/.035)*(1-ease((local-.91)/.07)));
+          markers.forEach((marker,i)=>{
+            placeMarker(marker,i/(steps.length-1));
+            marker.classList.toggle("current",i===checkpoint.index);
+          });
+          placeMarker(tracer,checkpoint.path);
+        }
         updateText(index,local);
         lastTextProgress=progress;
       }
@@ -131,7 +149,7 @@ export function startJourney(container: HTMLElement) {
     function gotoHash(hash:string,behavior:ScrollBehavior){
       const scene=scenes.find(item=>hash==="#"+item.id);
       if(!scene) return false;
-      const dest=scene.start+(scene.end-scene.start)*(scene===scenes[0]?0:.25);
+      const dest=scene.start+(scene.end-scene.start)*(scene===scenes[0]?0:scene.id==="how-it-works"?.14:.25);
       scroll.go(dest,behavior);
       if(behavior==="instant")state.progress=dest;
       return true;

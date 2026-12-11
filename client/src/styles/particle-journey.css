@@ -17,7 +17,7 @@
 .path-step{display:flex;align-items:baseline;gap:12px;padding:6px 0}
 .path-step b{font:600 12px var(--body);color:var(--yellow)}.path-step strong{font-size:18px}
 .path-step p{font-size:14px;color:var(--muted);margin:2px 0 0}
-.animated-journey{height:660svh}
+.animated-journey{height:1180svh}
 .animated-journey .journey-stage{position:sticky;top:0;height:100svh;overflow:clip;background-image:var(--current-background)}
 .animated-journey .journey-stage::before{content:"";position:absolute;inset:0;z-index:-3;background-image:var(--next-background);opacity:var(--background-blend,0)}
 .animated-journey .journey-art,.journey-art canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
@@ -97,3 +97,12 @@
   .animated-journey .scene-notes{grid-column:1;grid-row:3;align-self:start}
   .scene-notes>p{margin:8px 0}
 }
+
+.practice-points{display:none;pointer-events:none}
+.animated-journey .practice-points:not([hidden]){display:block;position:absolute;inset:0}
+.practice-points :is(span,i){position:absolute;top:0;left:0;border-radius:50%}
+.practice-points span{display:grid;place-items:center;width:23px;height:23px;background:var(--night);border:1px solid var(--lavender);color:var(--lavender);font:600 12px var(--body);transition:color .18s,background .18s}
+.practice-points .current{background:var(--yellow);border-color:var(--yellow);color:var(--night)}
+.practice-points i{width:31px;height:31px;border:2px solid var(--yellow)}
+.animated-journey .path-step.is-current{animation:step-arrive .22s ease-out}
+@keyframes step-arrive{from{opacity:.25;transform:translateY(4px)}}
