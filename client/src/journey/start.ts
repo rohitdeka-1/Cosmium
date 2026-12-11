@@ -1,35 +1,60 @@
-import { assemblyRenderer } from "./assemblyRenderer";
-import { scenes, ease, clamp } from "./scenes";
+import { softwareRenderer } from "./canvasRenderer";
+import { gpuRenderer, type Frame } from "./renderer";
+import { loadFormations } from "./formations";
+import { scenes, keyframes, ease, clamp } from "./scenes";
 import { journeyScroll } from "./scroll";
 import { sceneText } from "./text";
 
 export function startJourney(container: HTMLElement) {
   const stage=container.querySelector<HTMLElement>(".journey-stage")!;
   const mount=stage.querySelector<HTMLElement>(".journey-art")!;
+  let canvas=document.createElement("canvas");
+  let generation=0;
+  let useSoftware=false;
   const phone=matchMedia("(max-width: 767px)");
   const reduce=matchMedia("(prefers-reduced-motion: reduce)");
   const listeners=new AbortController();
   let cleanup=()=>{};
-  function setup(){
+  async function setup(){
+    const version=++generation;
+    container.classList.remove("loading-journey");
     cleanup();
     if(reduce.matches) return;
-    const canvas=document.createElement("canvas");
-    const engine=assemblyRenderer(canvas);
-    if(!engine)return;
+    // A canvas that has acquired WebGL cannot acquire a 2D context.
+    function freshCanvas() {
+      const replacement=canvas.cloneNode(false) as HTMLCanvasElement;
+      canvas.replaceWith(replacement);
+      canvas=replacement;
+    }
+    container.classList.add("loading-journey");
+    let lib;
+    try {lib=await loadFormations(phone.matches?6000:20000);}
+    catch {if(version===generation)container.classList.remove("loading-journey");return;}
+    if(version!==generation)return;
+    container.classList.remove("loading-journey");
     mount.replaceChildren(canvas);
+    freshCanvas();
+    let engine=useSoftware ? null : gpuRenderer(canvas,lib);
+    const software=!engine;
+    if(!engine){
+      freshCanvas();
+      engine=softwareRenderer(canvas,lib,phone.matches);
+    }
+    if(!engine) return;
     container.classList.add("animated-journey");
     const scroll=journeyScroll(container,stage);
     const updateText=sceneText(stage);
     const state={progress:scroll.read(),x:0,y:0};
-    let velocity=0, lastTextProgress=-1, backgroundScene=-1;
+    let velocity=0, lastTextProgress=-1;
     let targetX=0,targetY=0,frame=0,previous=0,visible=true;
-    let width=1,height=1,idle=0;
+    const f:Frame={from:"orb",to:"orb",mix:0,p:0,cx:0,cy:0,scale:1,tiltX:0,tiltY:0,cursorX:-999,cursorY:-999,repel:0,alpha:1,idle:0,guide:0,intro:0};
+    let width=1,height=1,cursor=false,lastPaint=0;
     function resizeCanvas(){
       width=stage.clientWidth;height=stage.clientHeight;
       const dpr=Math.min(devicePixelRatio,phone.matches?1.5:2);
       engine!.resize(width,height,dpr);
     }
-    const objectHeight=[.53,.53,.53,.53,.53,.71,.78];
+    let backgroundScene=-1;
     const events=new AbortController(), options={signal:events.signal};
     function draw(time:number){
       frame=0;
@@ -55,37 +80,48 @@ export function startJourney(container: HTMLElement) {
       const scene=scenes[index];
       const local=clamp((progress-scene.start)/(scene.end-scene.start));
       const next=scenes[Math.min(index+1,scenes.length-1)];
-      const travel=clamp((local-.32)/.68);
-      const blend=ease(travel);
+      const after=keyframes.findIndex(k=>k.at>progress);
+      const ki=after<0?keyframes.length-1:Math.max(0,after-1);
+      const a=keyframes[ki],b=keyframes[Math.min(ki+1,keyframes.length-1)];
+      const part=clamp((progress-a.at)/((b.at>a.at?b.at:1)-a.at));
+      const blend=ease((local-.58)/.42);
       const camera=scene.camera,up=next.camera;
-      const cx=width*(phone.matches?.5:.5+.76*(camera[0]+(up[0]-camera[0])*blend));
-      const centerY=objectHeight[index]+(objectHeight[Math.min(index+1,scenes.length-1)]-objectHeight[index])*blend;
-      const cy=height*(phone.matches?.35:centerY);
+      const hold=a.shape==="path"?.64:.35;
+      f.from=a.shape;f.to=b.shape;f.mix=a===b?0:ease((part-hold)/(1-hold));f.p=progress;
+      f.cx=width*.5;
+      f.cy=height*.52;
       const zoom=camera[2]+(up[2]-camera[2])*blend;
-      const unit=Math.min(height*(phone.matches?.085:.11),width*(phone.matches?.14:.085))*zoom;
-      state.x+=(targetX-state.x)*follow;
-      state.y+=(targetY-state.y)*follow;
-      idle+=dt;
-      if(index===0 || progress!==lastTextProgress || Math.abs(targetX-state.x)+Math.abs(targetY-state.y)>.00001){
-        engine!.draw(index,travel,cx,cy,unit,progress,state.x+state.y*.3,idle);
+      const span=(shape:string)=>shape==="pair"?2.9:shape==="ring"?2.2:1.7;
+      const extent=span(a.shape)+(span(b.shape)-span(a.shape))*f.mix;
+      f.scale=Math.min(height*(phone.matches?.115:.20),width*(phone.matches?.38:.185)/extent)*zoom;
+      state.x+=(targetX-state.x)*follow;state.y+=(targetY-state.y)*follow;
+      f.tiltX=state.x;f.tiltY=state.y;f.repel=cursor && index===0?1:0;
+      if(backgroundScene!==index){
+        stage.style.setProperty("--current-background",scene.backdrop);
+        stage.style.setProperty("--next-background",next.backdrop);
+        backgroundScene=index;
+      }
+      if(progress!==lastTextProgress)stage.style.setProperty("--background-blend",String(blend));
+      f.idle+=dt;
+      f.guide=index===3?1-f.mix:0;
+      f.intro=index===0?.28*(1-ease(local/.24)):0;
+      f.tiltX+=.12*Math.sin(progress*Math.PI*4);
+      // Distant dust needs fewer repaints in software while the scroll is at rest.
+      if(!software || progress!==lastTextProgress || cursor || time-lastPaint>=100){
+        engine!.draw(f);
+        lastPaint=time;
       }
       if(progress!==lastTextProgress){
-        if(backgroundScene!==index){
-          stage.style.setProperty("--current-background",scene.backdrop);
-          stage.style.setProperty("--next-background",next.backdrop);
-          backgroundScene=index;
-        }
-        stage.style.setProperty("--background-blend",String(blend));
         updateText(index,local);
         lastTextProgress=progress;
       }
-      if(index===0 || velocity!==0 || state.progress!==target || Math.abs(targetX-state.x)+Math.abs(targetY-state.y)>.00001) frame=requestAnimationFrame(draw);
+      frame=requestAnimationFrame(draw);
     }
     function wake(){
       cancelAnimationFrame(frame); previous=0;
       if(visible && !document.hidden) frame=requestAnimationFrame(draw);
     }
-    function schedule(){if(!frame)wake();}
+    function schedule(){if(!frame && visible && !document.hidden)frame=requestAnimationFrame(draw);}
     window.addEventListener("scroll",schedule,{...options,passive:true});
     const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake();});
     observer.observe(container);
@@ -113,18 +149,20 @@ export function startJourney(container: HTMLElement) {
     window.addEventListener("hashchange",hashChange,options);
     stage.addEventListener("pointermove",event=>{
       if(event.pointerType!=="mouse" || phone.matches) return;
+      f.cursorX=event.clientX;f.cursorY=event.clientY-stage.getBoundingClientRect().top;cursor=true;
       const max=Math.PI/90;
       targetX=(2*event.clientX/window.innerWidth-1)*max;
       targetY=(2*event.clientY/window.innerHeight-1)*max;
       schedule();
     },options);
-    stage.addEventListener("pointerleave",()=>{targetX=0;targetY=0;schedule();},options);
+    stage.addEventListener("pointerleave",()=>{cursor=false;targetX=0;targetY=0;schedule();},options);
     document.addEventListener("visibilitychange",wake,options);
+    canvas.addEventListener("webglcontextlost",event=>{event.preventDefault();useSoftware=true;setup();},options);
     wake();
     hashChange();
     cleanup=()=>{
       cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect();
-      events.abort(); mount.replaceChildren();
+      events.abort(); engine.dispose();mount.replaceChildren();
       container.classList.remove("animated-journey");
       for(const element of stage.querySelectorAll<HTMLElement>(".journey-copy,.journey-word")){
         element.hidden=false; element.inert=false; element.removeAttribute("style");
@@ -134,5 +172,5 @@ export function startJourney(container: HTMLElement) {
   }
   setup();
   for(const query of [phone,reduce]) query.addEventListener("change",setup,{signal:listeners.signal});
-  return ()=>{listeners.abort();cleanup();container.classList.remove("loading-journey");};
+  return ()=>{generation++;listeners.abort();cleanup();container.classList.remove("loading-journey");};
 }

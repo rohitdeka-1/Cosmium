@@ -79,3 +79,21 @@
 .particle-landing .cos-nav nav a:is(:hover,:focus-visible){color:var(--ink)}
 .particle-landing .journey-caption>p{max-width:34ch}
 .particle-landing .journey-index [aria-current] i{outline:none}
+
+.scene-notes>p{max-width:34ch;color:var(--muted);font-size:clamp(15px,1.22vw,20px);line-height:1.55;margin:16px 0}
+.animated-journey .journey-copy:not([hidden]){display:grid;padding:0 6%;align-items:center;justify-content:stretch}
+.animated-journey .journey-copy .journey-caption{
+  display:grid;grid-template-columns:minmax(0,1fr) 44% minmax(0,1fr);align-items:center;
+  width:100%;max-width:none;margin:0;text-align:left;align-self:center;
+}
+.animated-journey .journey-copy .journey-caption :is(h1,h2){font-size:clamp(34px,4.1vw,78px);grid-column:1}
+.animated-journey .scene-notes{grid-column:3}
+.animated-journey .scene-notes .cos-start{margin:6px 0}
+@media(max-width:767px) and (orientation:portrait){
+  .animated-journey .journey-copy .journey-caption{
+    height:100%;grid-template-columns:1fr;grid-template-rows:30% 39% 31%;
+  }
+  .animated-journey .journey-copy .journey-caption :is(h1,h2){align-self:end;font-size:clamp(30px,min(9vw,6svh),54px)}
+  .animated-journey .scene-notes{grid-column:1;grid-row:3;align-self:start}
+  .scene-notes>p{margin:8px 0}
+}
