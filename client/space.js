@@ -27,15 +27,24 @@ function formations(count,nodes) {
     const angle=random()*tau, z=random()*2-1, r=Math.sqrt(1-z*z);
     const x=r*Math.cos(angle), y=r*Math.sin(angle);
     const put=(s,a,b,c)=>shapes[s].set([a,b,c],i*3);
-    const d=.012*random()**3;
-    put(0,x*d,y*d,z*d);
+    // A sparse halo of dust spirals around the bright central dot.
+    const dust=i%9===0;
+    const d=dust?.035+.32*random()**1.8:.012*random()**3;
+    put(0,x*d,y*d*(dust?.48:1),z*d);
     const pixel=samples[Math.floor(random()*samples.length)];
     put(1,(pixel%1100-550)/884,(50-Math.floor(pixel/1100))/884,0);
-    put(2,x,y,z);
+    const shell=dust?1.04+.21*random():1;
+    put(2,x*shell,y*shell,z*shell);
     if(i%6===0) put(3,1.52*Math.cos(angle),.49*Math.sin(angle)+.32*Math.cos(angle),1.3*Math.sin(angle));
     else put(3,x,y,z);
-    const index=i%nodes.length, node=nodes[index], spread=.035*random()**3;
-    put(4,node[0]/100-.5+x*spread,.5-node[1]/100+y*spread,z*spread);
+    const index=(dust?Math.floor(i/9):i)%nodes.length;
+    const node=nodes[index],spread=.035*random()**3;
+    if(dust){
+      const next=nodes[(index+1)%nodes.length];
+      const along=random();
+      put(4,(node[0]+(next[0]-node[0])*along)/100-.5+x*.005,
+        .5-(node[1]+(next[1]-node[1])*along)/100+y*.006,z*.006);
+    }else put(4,node[0]/100-.5+x*spread,.5-node[1]/100+y*spread,z*spread);
     const radius=.74+random()**1.6*.56;
     const phi=radius*5+(i%5)*tau/5+(random()-.5)*1.15;
     put(5,radius*Math.cos(phi),radius*Math.sin(phi),(random()-.5)*.13);
@@ -54,6 +63,11 @@ void main(){
   vec3 b=target*toScale;
   float k=blend;
   if(phase<.5) k=smoothstep(0.,1.,clamp(blend*1.65-.65*(target.x+.5),0.,1.));
+  bool dust=(gl_VertexID%9)==0;
+  if(phase<.5 && dust){
+    float spin=clock*.18+length(a)*5.;
+    a.xy=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*a.xy;
+  }
   vec3 pos=mix(a,b,k);
   pos.y+=sin(seed*67.+clock*1.5)*sin(k*3.14159)*.045;
   if(phase>3.5) {
@@ -64,10 +78,16 @@ void main(){
     ring.y+=ring.x*.12;
     pos.xy=mix(a.xy,ring,k);
   }
+  float sweep=sin(k*3.14159);
+  if(dust){
+    float arc=seed*6.28318+k*4.;
+    pos.xy+=sweep*.105*vec2(cos(arc),sin(arc)*.68);
+  }
   gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
-  gl_PointSize=dpr*(1.+seed*2.);
+  gl_PointSize=dpr*(1.+seed*2.+(dust?1.8+sweep:0.));
   tint=clamp(seed*.48+pos.x*.8+.22,0.,1.);
   brightness=opacity*(.42+.58*seed);
+  if(dust) brightness=max(brightness,.33+.19*sin(clock*1.4+seed*55.)+.26*sweep);
   if(phase>3.5 && mod(float(gl_VertexID),6.)>3.5) brightness*=mix(.12,1.,k);
 }`;
 const fragment = `
@@ -75,7 +95,8 @@ varying float brightness,tint;
 void main(){
   float d=length(gl_PointCoord-.5)*2.;
   vec3 col=mix(vec3(.23,.85,1.),vec3(.56,.3,1.),tint);
-  gl_FragColor=vec4(col,brightness*pow(max(0.,1.-d),2.));
+  float core=1.-smoothstep(.05,.44,d);
+  gl_FragColor=vec4(mix(col,vec3(.84,.94,1.),core*.38),brightness*(core*.58+pow(max(0.,1.-d),2.)*.65));
 }`;
 
 const planetFragment = `
