@@ -111,10 +111,10 @@
 .animated-journey .celestial-field{
   --sky-center:71%;
   display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;
-  background-image:radial-gradient(circle at 17px 43px,#d2d7f470 .8px,transparent 1.4px),
+  background-image:radial-gradient(ellipse 32% 46% at var(--sky-center) 52%,#3184bb28,transparent 95%),radial-gradient(circle at 17px 43px,#d2d7f470 .8px,transparent 1.4px),
     radial-gradient(circle at 89px 19px,#aab9f65c .7px,transparent 1.3px),
     radial-gradient(circle at 51px 132px,#fbe37580 1px,transparent 1.6px);
-  background-size:163px 129px,217px 177px,349px 259px;
+  background-size:100% 100%,163px 129px,217px 177px,349px 259px;
   mask-image:linear-gradient(100deg,transparent,#0007 48%,black 72%);
 }
 .celestial-field i{
@@ -126,4 +126,10 @@
 @media(max-width:767px) and (orientation:portrait){
   .animated-journey .celestial-field{--sky-center:60%}
   .celestial-field i{width:min(70vw,33svh)}
+}
+
+.static-begin{
+  background:radial-gradient(circle,#efffff 1%,#7ceafa 4%,transparent 10%),
+    repeating-radial-gradient(ellipse,#69d7ed88 0 1px,transparent 2px 8%);
+  box-shadow:inset 0 0 42px #549fd544;
 }

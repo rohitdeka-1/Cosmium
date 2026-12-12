@@ -81,9 +81,18 @@ export async function loadFormations(count:number):Promise<Library>{
       const t=random();
       write(photo,i,-1.63+t*.85,.45*Math.sin(t*tau)+t*.28,random()*.1,i%36===0?[.984,.89,.459]:colors[4]);
     }
-    const y=1-2*(i+.5)/count,a=i*2.39996323,r=Math.sqrt(1-y*y);
-    const x=r*Math.cos(a),z=r*Math.sin(a),shade=.63+.32*(.5+.5*(-x*.6+y*.6+z*.35));
-    write(orb,i,x*1.18,y*1.18,z*1.18,[shade*.89,shade*.91,Math.min(1,shade*1.09)]);
+    // Nested particle belts form a tilted iris around a hot filament core.
+    const band=i%13,azimuth=i*2.39996323;
+    const scatter=random()-.5;
+    const radius=band<2?.18+random()*.22:.53+(band-2)*.066;
+    const belt=radius+.018*Math.sin(azimuth*6+band)+scatter*.016;
+    const dx=Math.cos(azimuth)*belt,dy=Math.sin(azimuth)*belt;
+    const depth=.12*Math.sin(azimuth*3+band)+scatter*.06;
+    const y=dy*.83+depth*.36;
+    const bright=.58+.42*(.5+.5*Math.cos(azimuth*3+band*.7));
+    const tint:RGB=band===9?[bright,bright*.81,.36]:band<2?[.76,.96,1]:
+      [.20+bright*.24,bright*(band%3===0?.72:1),1];
+    write(orb,i,dx*.96-y*.28,dx*.28+y*.96,depth-dy*.36,tint);
     const t=random(),[px,py]=pathPoint(t);
     write(path,i,px+(random()-.5)*.055,py+(random()-.5)*.055,random()*.075,colors[i%9?4:6]);
     const rad=.91+random()**2*.48,angle=rad*5+(i%5)*tau/5+random()*.78;

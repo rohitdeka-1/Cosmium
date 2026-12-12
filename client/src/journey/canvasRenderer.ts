@@ -7,6 +7,7 @@ export function softwareRenderer(canvas:HTMLCanvasElement,lib:Library,mobile:boo
  if(!ctx)return null;
  const count=lib.clouds.orb.positions.length/3,stride=Math.ceil(count/(mobile?1400:2700));
  const swatches=Array.from({length:32},(_,i)=>palette[Math.min(6,Math.floor(i/5))]);
+ const irisSwatches=Array.from({length:32},(_,i)=>`rgb(${62+i*4} ${116+i*4} 255)`);
  let w=1,h=1;
  return {dispose(){},resize(width,height,dpr){w=width;h=height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);},
  draw(f){
@@ -25,7 +26,9 @@ export function softwareRenderer(canvas:HTMLCanvasElement,lib:Library,mobile:boo
      if(i%12===0)y+=scale*f.guide*.055*Math.sin(i*.7+f.idle*1.8);
      if(f.repel){const dx=x-f.cursorX,dy=y-f.cursorY,d=Math.hypot(dx,dy);const push=25*Math.max(0,1-d/110)/Math.max(1,d);x+=dx*push;y+=dy*push;}
      const lum=a.colors[j+1]+(b.colors[j+1]-a.colors[j+1])*k;
-     ctx.fillStyle=swatches[Math.min(31,Math.round(lum*31))];
+     const level=Math.min(31,Math.round(lum*31));
+     const iris=f.from==="orb" && seed>=f.mix || f.to==="orb" && seed<f.mix;
+     ctx.fillStyle=iris?(i%13===9?"#fbe375":irisSwatches[level]):swatches[level];
      ctx.globalAlpha=f.alpha*(.6+.4*seed);
      ctx.fillRect(x,y,1.5+seed*1.5,1.5+seed*1.5);
    }

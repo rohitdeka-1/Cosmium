@@ -1,3 +1,4 @@
+import { constellationChart } from "./constellations";
 import { softwareRenderer } from "./canvasRenderer";
 import { gpuRenderer, type Frame } from "./renderer";
 import { loadFormations, pathPoint } from "./formations";
@@ -32,7 +33,9 @@ export function startJourney(container: HTMLElement) {
     catch {if(version===generation)container.classList.remove("loading-journey");return;}
     if(version!==generation)return;
     container.classList.remove("loading-journey");
-    mount.replaceChildren(canvas);
+    const sky=document.createElement("canvas");
+    const chart=constellationChart(sky);
+    mount.replaceChildren(sky,canvas);
     freshCanvas();
     let engine=useSoftware ? null : gpuRenderer(canvas,lib);
     const software=!engine;
@@ -53,6 +56,7 @@ export function startJourney(container: HTMLElement) {
       width=stage.clientWidth;height=stage.clientHeight;
       const dpr=Math.min(devicePixelRatio,phone.matches?1.5:2);
       engine!.resize(width,height,dpr);
+      chart?.resize(width,height,dpr);
     }
     const points=stage.querySelector<HTMLElement>(".practice-points")!;
     const markers=[...points.querySelectorAll("span")];
@@ -108,7 +112,8 @@ export function startJourney(container: HTMLElement) {
       f.intro=index===0?.28*(1-ease(local/.24)):0;
       f.tiltX+=.12*Math.sin(progress*Math.PI*4);
       // Distant dust needs fewer repaints in software while the scroll is at rest.
-      if(!software || progress!==lastTextProgress || cursor || time-lastPaint>=100){
+      if(!software || progress!==lastTextProgress || cursor || time-lastPaint>=33){
+        chart?.draw(f);
         engine!.draw(f);
         lastPaint=time;
       }
