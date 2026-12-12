@@ -1,8 +1,7 @@
-import { constellationChart } from "./constellations";
-import { softwareRenderer } from "./canvasRenderer";
+import { softwareRenderer, solidRenderer } from "./canvasRenderer";
 import { gpuRenderer, type Frame } from "./renderer";
 import { loadFormations, pathPoint } from "./formations";
-import { scenes, sceneHandoff, ease, clamp, practiceCheckpoint, steps } from "./scenes";
+import { scenes, keyframes, ease, clamp, practicePosition, steps } from "./scenes";
 import { journeyScroll } from "./scroll";
 import { sceneText } from "./text";
 
@@ -10,6 +9,7 @@ export function startJourney(container: HTMLElement) {
   const stage=container.querySelector<HTMLElement>(".journey-stage")!;
   const mount=stage.querySelector<HTMLElement>(".journey-art")!;
   let canvas=document.createElement("canvas");
+  const solidCanvas=document.createElement("canvas");
   let generation=0;
   let useSoftware=false;
   const phone=matchMedia("(max-width: 767px)");
@@ -33,9 +33,8 @@ export function startJourney(container: HTMLElement) {
     catch {if(version===generation)container.classList.remove("loading-journey");return;}
     if(version!==generation)return;
     container.classList.remove("loading-journey");
-    const sky=document.createElement("canvas");
-    const chart=constellationChart(sky);
-    mount.replaceChildren(sky,canvas);
+    mount.replaceChildren(solidCanvas,canvas);
+    const solid=solidRenderer(solidCanvas,lib);
     freshCanvas();
     let engine=useSoftware ? null : gpuRenderer(canvas,lib);
     const software=!engine;
@@ -55,18 +54,17 @@ export function startJourney(container: HTMLElement) {
     function resizeCanvas(){
       width=stage.clientWidth;height=stage.clientHeight;
       const dpr=Math.min(devicePixelRatio,phone.matches?1.5:2);
-      engine!.resize(width,height,dpr);
-      chart?.resize(width,height,dpr);
+      engine!.resize(width,height,dpr);solid.resize(width,height,dpr);
     }
-    const points=stage.querySelector<HTMLElement>(".practice-points")!;
-    const markers=[...points.querySelectorAll("span")];
-    const tracer=points.querySelector("i")!;
-    function placeMarker(el:HTMLElement,t:number){
-      const [x,y]=pathPoint(.06+.88*t);
-      el.style.transform=`translate(${f.cx+x*f.scale}px,${f.cy-y*f.scale}px) translate(-50%,-50%)`;
-    }
-    let backgroundFrom="",backgroundTo="";
+    const objectHeight=[.53,.53,.53,.53,.53,.68,.5];
     const events=new AbortController(), options={signal:events.signal};
+    const checkpoints=stage.querySelector<HTMLElement>(".path-checkpoints")!;
+    const nodes=[...checkpoints.querySelectorAll("button")];
+    const practice=scenes.find(scene=>scene.id==="how-it-works")!;
+    nodes.forEach((node,i)=>node.addEventListener("click",()=>{
+      const local=.14+.74*(i+.35)/steps.length;
+      scroll.go(practice.start+(practice.end-practice.start)*local);
+    },options));
     function draw(time:number){
       frame=0;
       if(document.hidden || !visible) return;
@@ -76,7 +74,7 @@ export function startJourney(container: HTMLElement) {
       const follow=1-Math.exp(-dt*22);
       // Critically damped spring: retain velocity as wheel and touch events arrive.
       const offset=state.progress-target;
-      const frequency=15;
+      const frequency=21;
       const decay=Math.exp(-frequency*dt);
       const step=(velocity+frequency*offset)*dt;
       state.progress=clamp(target+(offset+step)*decay);
@@ -90,44 +88,46 @@ export function startJourney(container: HTMLElement) {
       const index=upcoming<0?scenes.length-1:upcoming;
       const scene=scenes[index];
       const local=clamp((progress-scene.start)/(scene.end-scene.start));
-      const {from,to,mix}=sceneHandoff(index,progress);
-      f.from=from.shape;f.to=to.shape;f.mix=mix;f.p=progress;
-      const portrait=phone.matches && height>width;
-      f.cx=width*(portrait?.60:.71);
-      f.cy=height*.52;
-      const zoom=from.camera[2]+(to.camera[2]-from.camera[2])*mix;
-      const span=(shape:string)=>shape==="pair"?2.9:shape==="ring"?2.2:1.7;
-      const extent=span(from.shape)+(span(to.shape)-span(from.shape))*mix;
-      f.scale=Math.min(height*(phone.matches?.115:.20),width*(phone.matches?.38:.185)/extent)*zoom;
+      const next=scenes[Math.min(index+1,scenes.length-1)];
+      const after=keyframes.findIndex(k=>k.at>progress);
+      const ki=after<0?keyframes.length-1:Math.max(0,after-1);
+      const a=keyframes[ki],b=keyframes[Math.min(ki+1,keyframes.length-1)];
+      const part=clamp((progress-a.at)/((b.at>a.at?b.at:1)-a.at));
+      const blend=ease((local-.58)/.42);
+      const camera=scene.camera,up=next.camera;
+      const hold=a.shape==="path"?.91:.52;
+      f.from=a.shape;f.to=b.shape;f.mix=a===b?0:ease((part-hold)/(1-hold));f.p=progress;
+      f.cx=width*(phone.matches?.5:.5+.76*(camera[0]+(up[0]-camera[0])*blend));
+      const centerY=objectHeight[index]+(objectHeight[Math.min(index+1,scenes.length-1)]-objectHeight[index])*blend;
+      f.cy=height*(phone.matches?.35:centerY)-(camera[1]+(up[1]-camera[1])*blend)*height;
+      const wide=scene.id==="growth" || scene.id==="launch";
+      f.scale=Math.min(height*(phone.matches?.135:.245),width*(phone.matches?.23:wide?.19:.17))*(camera[2]+(up[2]-camera[2])*blend);
       state.x+=(targetX-state.x)*follow;state.y+=(targetY-state.y)*follow;
       f.tiltX=state.x;f.tiltY=state.y;f.repel=cursor && index===0?1:0;
-      if(backgroundFrom!==from.id || backgroundTo!==to.id){
-        stage.style.setProperty("--current-background",from.backdrop);
-        stage.style.setProperty("--next-background",to.backdrop);
-        backgroundFrom=from.id; backgroundTo=to.id;
-      }
-      if(progress!==lastTextProgress)stage.style.setProperty("--background-blend",String(mix));
+      const crisp=(a.shape==="ring"?0:index===0?ease(local/.21):ease(part/.13))*(1-ease((part-hold+.03)/.15));
+      f.alpha=1-crisp*(a.shape==="path"?.4:.76);
+      stage.style.setProperty("--cobalt-wash",String(scene.backdrop+(next.backdrop-scene.backdrop)*blend));
       f.idle+=dt;
       f.guide=index===3?1-f.mix:0;
-      f.intro=index===0?.28*(1-ease(local/.24)):0;
+      f.intro=index===0?1-ease(local/.24):0;
       f.tiltX+=.12*Math.sin(progress*Math.PI*4);
+      if(progress!==lastTextProgress || cursor || Math.abs(state.x-targetX)>.00001)solid.draw(f,crisp,local);
       // Distant dust needs fewer repaints in software while the scroll is at rest.
-      if(!software || progress!==lastTextProgress || cursor || time-lastPaint>=33){
-        chart?.draw(f);
+      if(!software || progress!==lastTextProgress || cursor || time-lastPaint>=100){
         engine!.draw(f);
         lastPaint=time;
       }
       if(progress!==lastTextProgress){
-        const practice=scene.id==="how-it-works";
-        points.hidden=!practice;
-        if(practice){
-          const checkpoint=practiceCheckpoint(local);
-          points.style.opacity=String(ease((local-.085)/.035)*(1-ease((local-.91)/.07)));
-          markers.forEach((marker,i)=>{
-            placeMarker(marker,i/(steps.length-1));
-            marker.classList.toggle("current",i===checkpoint.index);
+        checkpoints.hidden=a.shape!=="path" || f.mix>.01;
+        if(!checkpoints.hidden){
+          const active=Math.round(practicePosition(local));
+          nodes.forEach((node,i)=>{
+            const [x,y]=pathPoint(i/(steps.length-1));
+            node.style.left=(f.cx+x*f.scale)+"px";
+            node.style.top=(f.cy-y*f.scale)+"px";
+            if(i===active)node.setAttribute("aria-current","step");
+            else node.removeAttribute("aria-current");
           });
-          placeMarker(tracer,checkpoint.path);
         }
         updateText(index,local);
         lastTextProgress=progress;
@@ -148,7 +148,7 @@ export function startJourney(container: HTMLElement) {
     function gotoHash(hash:string,behavior:ScrollBehavior){
       const scene=scenes.find(item=>hash==="#"+item.id);
       if(!scene) return false;
-      const dest=scene.start+(scene.end-scene.start)*(scene===scenes[0]?0:scene.id==="how-it-works"?.14:.25);
+      const dest=scene.start+(scene.end-scene.start)*(scene===scenes[0]?0:.25);
       scroll.go(dest,behavior);
       if(behavior==="instant")state.progress=dest;
       return true;
@@ -179,6 +179,7 @@ export function startJourney(container: HTMLElement) {
     hashChange();
     cleanup=()=>{
       cancelAnimationFrame(frame); observer.disconnect(); resize.disconnect();
+      checkpoints.hidden=true;
       events.abort(); engine.dispose();mount.replaceChildren();
       container.classList.remove("animated-journey");
       for(const element of stage.querySelectorAll<HTMLElement>(".journey-copy,.journey-word")){

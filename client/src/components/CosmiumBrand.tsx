@@ -36,7 +36,7 @@ export function CosmiumNav({ pricing = false, journey = false }: { pricing?: boo
         {open ? <X /> : <Menu />}
       </button>
       <nav id="cos-links" aria-label="Main navigation" onClick={() => setOpen(false)}>
-        {!journey && <a href="/#workspace">Workspace</a>}
+        <a href={journey ? "#workspace" : "/#workspace"}>Workspace</a>
         <a href="/#how-it-works">How it works</a>
         <a href={journey ? "#growth" : pricing ? "/pricing" : "#pricing"} aria-current={pricing ? "page" : undefined}>Pricing</a>
         {journey && <a href="/contact">Contact us</a>}

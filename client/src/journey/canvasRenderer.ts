@@ -1,5 +1,5 @@
 import { palette, type Library } from "./formations";
-import { ease } from "./scenes";
+import { ease, practicePosition, steps } from "./scenes";
 import type { Engine, Frame } from "./renderer";
 
 export function softwareRenderer(canvas:HTMLCanvasElement,lib:Library,mobile:boolean):Engine|null{
@@ -7,7 +7,6 @@ export function softwareRenderer(canvas:HTMLCanvasElement,lib:Library,mobile:boo
  if(!ctx)return null;
  const count=lib.clouds.orb.positions.length/3,stride=Math.ceil(count/(mobile?1400:2700));
  const swatches=Array.from({length:32},(_,i)=>palette[Math.min(6,Math.floor(i/5))]);
- const irisSwatches=Array.from({length:32},(_,i)=>`rgb(${62+i*4} ${116+i*4} 255)`);
  let w=1,h=1;
  return {dispose(){},resize(width,height,dpr){w=width;h=height;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);},
  draw(f){
@@ -26,9 +25,7 @@ export function softwareRenderer(canvas:HTMLCanvasElement,lib:Library,mobile:boo
      if(i%12===0)y+=scale*f.guide*.055*Math.sin(i*.7+f.idle*1.8);
      if(f.repel){const dx=x-f.cursorX,dy=y-f.cursorY,d=Math.hypot(dx,dy);const push=25*Math.max(0,1-d/110)/Math.max(1,d);x+=dx*push;y+=dy*push;}
      const lum=a.colors[j+1]+(b.colors[j+1]-a.colors[j+1])*k;
-     const level=Math.min(31,Math.round(lum*31));
-     const iris=f.from==="orb" && seed>=f.mix || f.to==="orb" && seed<f.mix;
-     ctx.fillStyle=iris?(i%13===9?"#fbe375":irisSwatches[level]):swatches[level];
+     ctx.fillStyle=swatches[Math.min(31,Math.round(lum*31))];
      ctx.globalAlpha=f.alpha*(.6+.4*seed);
      ctx.fillRect(x,y,1.5+seed*1.5,1.5+seed*1.5);
    }
@@ -67,7 +64,7 @@ export function solidRenderer(canvas:HTMLCanvasElement,lib:Library){
      glow.addColorStop(0,"#edeeff");glow.addColorStop(.66,"#d2d7f4");glow.addColorStop(1,"#aab9f6");
      ctx.fillStyle=glow;ctx.beginPath();ctx.arc(f.cx,f.cy,rad,0,Math.PI*2);ctx.fill();
    } else if(f.from==="path"){
-     const t=ease((local-.24)/.48);
+     const t=practicePosition(local)/(steps.length-1);
      ctx.strokeStyle="#aab9f6";ctx.lineWidth=Math.max(4,f.scale*.065);ctx.lineCap="round";ctx.beginPath();
      for(let i=0;i<=100;i++){const q=i/100*t,x=f.cx+1.06*Math.sin(q*7.414-.8)*f.scale,y=f.cy-(1.12-2.26*q+.21*Math.sin(q*Math.PI*4))*f.scale;
        if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
@@ -76,11 +73,7 @@ export function solidRenderer(canvas:HTMLCanvasElement,lib:Library){
      const by=f.cy-(1.12-2.26*t+.21*Math.sin(t*Math.PI*4))*f.scale;
      const icon=f.scale*.48;
      ctx.drawImage(lib.images.book,bx-icon*.5,by-icon*.9,icon,icon);
-     for(let j=0;j<4;j++){
-       const q=j/3;if(t+.02<q)break;
-       const x=f.cx+1.06*Math.sin(q*7.414-.8)*f.scale,y=f.cy-(1.12-2.26*q+.21*Math.sin(q*Math.PI*4))*f.scale;
-       ctx.fillStyle="#fbe375";ctx.beginPath();ctx.arc(x,y,14,0,Math.PI*2);ctx.fill();ctx.fillStyle="#020c3c";ctx.textAlign="center";ctx.font="bold 11px monospace";ctx.fillText("0"+(j+1),x,y+4);
-     }
+
    }
    ctx.globalAlpha=1;
  }};
