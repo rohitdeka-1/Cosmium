@@ -1,11 +1,19 @@
 # Cosmium frontend
 
-This is the React + TypeScript frontend. To run it locally, start the backend on port 8080, then run:
+The homepage is a vanilla JavaScript journey served by Vite. The workspace, accounts and pricing use React and TypeScript. Run these commands from the client directory with Node 22.12 or newer:
 
 ```bash
 npm install
 npm run dev
 ```
+
+Open the local URL printed by Vite. The landing page runs without the API. Start the backend on port 8080 for account, pricing and workspace actions. The animated version loads pinned modules from jsDelivr and fonts from Google Fonts. Reduced motion, unavailable WebGL 2 or a failed module download selects the stacked layout.
+
+## Editing the journey
+
+- Edit the six sections in `index.html` (home, learn, run, guide, practice, start). Keep their IDs and order. The editor particles sample the text inside `code`.
+- Change the palette at the top of `styles.css`. Edit shader colors and particle positions in `space.js`.
+- Adjust the scene boundaries and navigation positions in `main.js` (`edges` and `stops`). Keep the morph windows in `space.js` aligned with these percentages.
 
 ## Where to find things
 

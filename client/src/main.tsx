@@ -1,6 +1,5 @@
 import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import LandingPage from "./components/LandingPage";
 
 import "./styles/base.css";
 import "./styles/auth.css";
@@ -31,9 +30,7 @@ const pathname = window.location.pathname;
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Suspense fallback={<div className="workspace-loading" role="status">Loading…</div>}>
-    {pathname === "/" ? (
-      <LandingPage />
-    ) : pathname === "/reset-password" ? (
+    {pathname === "/reset-password" ? (
       <ResetPasswordPage />
     ) : pathname === "/admin" ? (
       <AdminPortal />

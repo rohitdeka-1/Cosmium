@@ -1,1 +1,93 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#0c1019"/><link rel="icon" type="image/svg+xml" href="/favicon.svg"/><link rel="apple-touch-icon" href="/favicon.svg"/><title>Cosmium — learn by doing</title><meta name="description" content="A thoughtful space to learn to code with AI guidance and hands-on practice."/></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1019">
+  <title>Cosmium — learn by doing</title>
+  <meta name="description" content="A thoughtful space to learn to code with AI guidance and hands-on practice.">
+  <meta property="og:title" content="Cosmium — learn by doing">
+  <meta property="og:description" content="A thoughtful space to learn to code with AI guidance and hands-on practice.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/cosmium-logo.png">
+  <link rel="icon" href="/favicon.svg">
+  <style>body{margin:0;background:#0c1019}#cosmos[hidden]{display:none}</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="cosmos" hidden>
+  <div class="loader" aria-hidden="true"><i></i></div>
+  <header class="bar">
+    <a href="/" class="wordmark">COSMIUM</a>
+    <nav aria-label="Main"><a href="#learn">Learn</a><a href="#practice">Practice</a><a href="#guide">AI Guide</a><a href="/pricing">Pricing</a></nav>
+    <a class="pill" href="/workspace">Start learning <span>↗</span></a>
+  </header>
+  <main>
+    <!-- Edit scene copy here. Scene order matches the formation arrays in space.js. -->
+    <div class="journey">
+      <div class="stage">
+        <canvas id="space" aria-hidden="true"></canvas>
+        <div class="outline" aria-hidden="true">COSMIUM</div>
+        <section class="scene hero" id="home">
+          <div class="copy">
+            <h1>Learn to code<br><em>by doing.</em></h1>
+            <p>A thoughtful space to learn to code with AI guidance and hands-on practice.</p>
+            <div class="actions"><a class="pill" href="/workspace">Start learning <span>↗</span></a><a class="ghost" href="#learn">Watch how it works <span>↓</span></a></div>
+          </div>
+        </section>
+        <section class="scene" id="learn">
+          <div class="visual editor">
+            <div class="glass chip"><i></i> main.py <b></b></div>
+            <code>print("Hello, Cosmium")</code>
+          </div>
+          <div class="copy"><small>01 / WRITE</small><h2>Write a line.</h2><p>Start with one line of real code. No setup, no installs. Just type and see what happens.</p></div>
+        </section>
+        <section class="scene" id="run">
+          <div class="visual"><div class="glass terminal">&gt; Running... <strong>✓ Output ready</strong></div></div>
+          <div class="copy"><small>02 / RUN</small><h2>Run it. Watch it come alive.</h2><p>Every program you run creates something visible. Your code is the planet you just built.</p></div>
+        </section>
+        <section class="scene" id="guide">
+          <div class="visual hints">
+            <div class="glass">Try changing the loop to count backwards.</div>
+            <div class="glass">Stuck? Ask for a hint, not the answer.</div>
+            <div class="glass">Nice! You just used a variable.</div>
+          </div>
+          <div class="copy"><small>03 / GUIDE</small><h2>A guide, not a shortcut.</h2><p>Cosmium’s AI nudges you with hints, explains mistakes in plain language, and never just hands you the solution.</p></div>
+        </section>
+        <section class="scene" id="practice">
+          <div class="visual chart">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1"/></svg>
+            <span>Variables</span><span>Loops</span><span>Functions</span><span>APIs</span><span>Projects</span><span>Portfolio</span>
+          </div>
+          <div class="copy"><small>04 / PRACTICE</small><h2>Every project adds a star.</h2><p>Build real things, lesson by lesson. Your progress becomes a constellation you can see and share.</p><div class="counter"><b>12</b> lessons completed</div></div>
+        </section>
+        <section class="scene finale" id="start">
+          <div class="copy"><h2>Start your <em>cosmos.</em></h2><p>Free to begin. Your first line of code takes about 30 seconds.</p><a class="pill" href="/workspace?mode=register">Start learning for free <span>↗</span></a><small>No credit card required.</small></div>
+        </section>
+        <nav class="rail" aria-label="Journey scenes"></nav>
+        <a class="scroll-hint" href="#learn">Scroll</a>
+      </div>
+    </div>
+    <div class="extras">
+      <section class="features" id="about" aria-label="About Cosmium">
+        <article><small>01 / &lt;/&gt;</small><h2>Learn by doing</h2><p>Write real code in your browser. Run it, change one thing, and see what happens.</p></article>
+        <article><small>02 / ✦</small><h2>AI guidance</h2><p>Ask for a hint, a plain-language explanation, or a review of the code you just wrote.</p></article>
+        <article><small>03 / ↗</small><h2>Track your growth</h2><p>Keep your practice streak going and see completed lessons connect into a constellation.</p></article>
+      </section>
+      <section class="faq">
+        <h2>Questions<span>?</span></h2>
+        <div>
+          <details><summary>Do I need experience?</summary><p>No. Tell Cosmium what you know and what you want to build. You can start with your first line of code.</p></details>
+          <details><summary>Which languages are covered?</summary><p>You can practice Python, JavaScript, TypeScript, C, C++, Java, Go, and Rust. Available tools depend on the project.</p></details>
+          <details><summary>Is the AI giving me answers?</summary><p>The guide helps you reason through mistakes and suggests what to try next. You write and run the code.</p></details>
+          <details><summary>Is it free?</summary><p>You can start for free. Tutorials and mentor questions use credits. <a href="/pricing">Compare plans and credits.</a></p></details>
+        </div>
+      </section>
+      <section class="band"><h2>Write your <em>first line.</em></h2><a class="pill" href="/workspace">Start learning <span>↗</span></a></section>
+      <footer><a class="wordmark" href="/">COSMIUM</a><nav aria-label="Footer"><a href="#about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a></nav><small>© 2026 Cosmium</small></footer>
+    </div>
+  </main>
+</div>
+<script type="module" src="/main.js"></script>
+</body>
+</html>
