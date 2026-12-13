@@ -53,7 +53,20 @@ async function start() {
   void loadPricing();
   const root = document.querySelector('#cosmos');
   root.hidden = false;
-  import('./meadow.js').then(({plantMeadow})=>plantMeadow(root.querySelector('.hero')));
+  const code=document.querySelector('#lab-content');
+  const greeting='Hello, Cosmium';
+  const views={
+    source:['signal.py',code.textContent],
+    hint:['mentor', 'range(3) starts at zero.\nWhat will orbit + 1 print on each pass?'],
+    output:['output',[1,2,3].map(i=>i+' '+greeting).join('\n')]
+  };
+  const controls=document.querySelectorAll('.lab-controls button');
+  controls.forEach(button=>button.addEventListener('click',()=>{
+    const [file,content]=views[button.dataset.view];
+    document.querySelector('#lab-file').textContent=file;
+    code.textContent=content;
+    controls.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+  }));
   const stage = document.querySelector('.stage');
   const scenes = [...document.querySelectorAll('.scene')];
   const rail = document.querySelector('.rail');

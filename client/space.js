@@ -102,7 +102,7 @@ const fragment = `
 varying float brightness,tint,amber;
 void main(){
   float d=length(gl_PointCoord-.5)*2.;
-  vec3 col=mix(vec3(.43,.66,.52),vec3(.89,.77,.54),tint);
+  vec3 col=mix(vec3(.43,.73,.94),vec3(.90,.79,.56),tint);
   col=mix(col,vec3(1.,.65,.26),amber);
   float core=1.-smoothstep(.05,.44,d);
   gl_FragColor=vec4(mix(col,vec3(.99,.96,.84),core*.38),brightness*(core*.58+pow(max(0.,1.-d),2.)*.65));
@@ -123,7 +123,7 @@ export function staticParticles(nodes){
       const guide=index===3 && j/3%6===0;
       const x=positions[j]+(guide?1.4:0);
       const y=positions[j+1]+(guide?.53:0);
-      ctx.fillStyle=guide?"#ffb454":j%5===0?"#cdb789":"#aac1a1";
+      ctx.fillStyle=guide?"#ffb454":j%5===0?"#cdb789":"#a9d5e9";
       ctx.globalAlpha=.35+.4*(positions[j+2]+1)*.5;
       ctx.fillRect(480+x*scale,320-y*scale*(index===5?.62:index===4?.55:1),2,2);
     }

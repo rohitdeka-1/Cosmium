@@ -30,8 +30,8 @@
         <div class="outline" aria-hidden="true">COSMIUM</div>
         <section class="scene hero" id="home">
           <div class="copy">
-            <h1>Learn to code<br><em>by doing.</em></h1>
-            <p>A thoughtful space to learn to code with AI guidance and hands-on practice.</p>
+            <h1>Give your ideas<br><em>an orbit.</em></h1>
+            <p>Learn to code by building a project of your own, with an AI guide by your side.</p>
             <div class="actions"><a class="pill" href="/workspace">Start learning <span>↗</span></a><a class="ghost" href="#learn">Watch how it works <span>↓</span></a></div>
           </div>
         </section>
@@ -68,6 +68,20 @@
       </div>
     </div>
     <div class="extras">
+      <section class="lesson-lab" id="lesson-preview" aria-labelledby="lesson-title">
+        <div><small>INTERACTIVE LESSON</small><h2 id="lesson-title">A signal from<br>your first program.</h2>
+          <p>Send a greeting into orbit. Read the code, ask for a hint, then run it to see the result.</p>
+          <div class="lab-controls" aria-label="Lesson preview">
+            <button type="button" data-view="source" aria-pressed="true">Read code</button>
+            <button type="button" data-view="hint" aria-pressed="false">Get a hint</button>
+            <button type="button" data-view="output" aria-pressed="false">Run example ↗</button>
+          </div>
+        </div>
+        <div class="lab-surface"><div class="lab-terminal">
+          <header><span class="signal-dot"></span><span id="lab-file">signal.py</span></header>
+          <pre aria-live="polite" id="lab-content">signal = "Hello, Cosmium"&#10;for orbit in range(3):&#10;    print(orbit + 1, signal)</pre>
+        </div></div>
+      </section>
       <section class="landing-pricing" id="pricing" aria-labelledby="plans-title">
         <header><h2 id="plans-title">Plans &amp; pricing</h2><a href="/pricing">Compare plans <span aria-hidden="true">↗</span></a></header>
         <p class="plan-status" role="status">Loading plans…</p>
