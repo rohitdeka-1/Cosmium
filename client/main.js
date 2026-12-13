@@ -67,6 +67,8 @@ async function start() {
     code.textContent=content;
     controls.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
   }));
+  const {startHeroGlass}=await import('./hero-glass.js');
+  const heroGlass=startHeroGlass(root.querySelector('.hero-weather'));
   const stage = document.querySelector('.stage');
   const scenes = [...document.querySelectorAll('.scene')];
   const rail = document.querySelector('.rail');
@@ -164,6 +166,7 @@ async function start() {
     const current = Math.min(index,5);
     if (current===active) return;
     active=current;
+    heroGlass?.setActive(current===0);
     scenes.forEach((s,i)=>{
       s.inert=i!==active;
       if(i===active) dots[i].setAttribute('aria-current','step');

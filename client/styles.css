@@ -211,24 +211,14 @@ footer small { letter-spacing:0 }
 
 /* Orbital light and weathered brass tie the journey to the lesson workbench. */
 .hero {isolation:isolate}
-/* Separate the distant sky and near cloud bank with a feathered depth mask. */
+/* The still and the shader share cover framing; the contrast veil lives above both. */
 .hero-weather {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#455766}
-.hero-weather::before,.hero-weather::after {content:'';position:absolute;inset:-6%;
-  background:url('/golden-cloudscape.webp') 50% 43%/cover no-repeat}
-.hero-weather::after {mask-image:linear-gradient(transparent 40%,black 74%)}
+.hero-weather img,.hero-weather canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-weather img {object-fit:cover;object-position:50% 43%}
+.hero-weather canvas[hidden] {display:none}
 .hero-weather i {position:absolute;inset:0;z-index:1;
   background:linear-gradient(180deg,#10152352 0%,transparent 22%,#16191b20 45%,#101316b8 78%,#080b0ee8 100%)}
-.hero-weather i::before {content:'';position:absolute;inset:0;opacity:.22;
-  background-image:linear-gradient(90deg,#2e343b66 1px,transparent 2px),linear-gradient(#393e4466 1px,transparent 2px);
-  background-size:clamp(90px,12vw,190px) clamp(90px,12vw,190px);
-  mask-image:linear-gradient(transparent,#0009 17%,black 55%,transparent 88%)}
 .hero .copy {z-index:1}
-@media(prefers-reduced-motion:no-preference){
-  .hero-weather::before {animation:distant-clouds 23s ease-in-out infinite alternate}
-  .hero-weather::after {animation:near-clouds 18s ease-in-out infinite alternate}
-  @keyframes distant-clouds {from{transform:translate(-2%,.5%)}to{transform:translate(2%,-1%) scale(1.04)}}
-  @keyframes near-clouds {from{transform:translate(2%,1%) scale(1.025)}to{transform:translate(-2.5%,-.8%) scale(1.045)}}
-}
 .hero .copy {display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8svh}
 .hero .copy h1 {position:static;font:500 clamp(48px,min(6.6vw,8svh),98px)/.94 var(--display);letter-spacing:-.065em}
 .hero em {font-style:normal}
