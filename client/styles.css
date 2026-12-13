@@ -211,21 +211,23 @@ footer small { letter-spacing:0 }
 
 /* Orbital light and weathered brass tie the journey to the lesson workbench. */
 .hero {isolation:isolate}
-.hero::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
-  background:linear-gradient(to bottom,transparent 30%,#05090b 92%),url('/orbital-weather.webp') center 25%/cover;
-  mask-image:linear-gradient(black 52%,transparent 94%)}
-/* Seamless cloud fields travel independently across the opening scene. */
-.hero-weather {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;
-  mask-image:linear-gradient(black 45%,#000b 72%,transparent)}
-.hero-weather::before,.hero-weather::after {content:'';position:absolute;inset:-5% -3%;
-  background-repeat:repeat-x;background-position:0 center;background-size:var(--cloud-width) 100%;
-  --cloud-width:max(760px,100vw)}
-.hero-weather::before {background-image:url('/hero-cloud-0.webp');opacity:.92}
-.hero-weather::after {background-image:url('/hero-cloud-1.webp');opacity:.8;mix-blend-mode:screen}
+/* Separate the distant sky and near cloud bank with a feathered depth mask. */
+.hero-weather {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#455766}
+.hero-weather::before,.hero-weather::after {content:'';position:absolute;inset:-6%;
+  background:url('/golden-cloudscape.webp') 50% 43%/cover no-repeat}
+.hero-weather::after {mask-image:linear-gradient(transparent 40%,black 74%)}
+.hero-weather i {position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,#10152352 0%,transparent 22%,#16191b20 45%,#101316b8 78%,#080b0ee8 100%)}
+.hero-weather i::before {content:'';position:absolute;inset:0;opacity:.22;
+  background-image:linear-gradient(90deg,#2e343b66 1px,transparent 2px),linear-gradient(#393e4466 1px,transparent 2px);
+  background-size:clamp(90px,12vw,190px) clamp(90px,12vw,190px);
+  mask-image:linear-gradient(transparent,#0009 17%,black 55%,transparent 88%)}
+.hero .copy {z-index:1}
 @media(prefers-reduced-motion:no-preference){
-  .hero-weather::before {animation:cloud-flow 64s linear infinite}
-  .hero-weather::after {animation:cloud-flow 43s linear infinite reverse}
-  @keyframes cloud-flow {to{background-position:var(--cloud-width) center}}
+  .hero-weather::before {animation:distant-clouds 23s ease-in-out infinite alternate}
+  .hero-weather::after {animation:near-clouds 18s ease-in-out infinite alternate}
+  @keyframes distant-clouds {from{transform:translate(-2%,.5%)}to{transform:translate(2%,-1%) scale(1.04)}}
+  @keyframes near-clouds {from{transform:translate(2%,1%) scale(1.025)}to{transform:translate(-2.5%,-.8%) scale(1.045)}}
 }
 .hero .copy {display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8svh}
 .hero .copy h1 {position:static;font:500 clamp(48px,min(6.6vw,8svh),98px)/.94 var(--display);letter-spacing:-.065em}
@@ -247,9 +249,9 @@ footer small { letter-spacing:0 }
 .lab-terminal header {display:flex;align-items:center;gap:10px;padding:14px 18px;font:12px var(--mono);border-bottom:var(--border)}
 .signal-dot {width:7px;height:7px;border-radius:50%;background:#a8cfde}
 .lab-terminal pre {white-space:pre-wrap;margin:0;min-height:9em;padding:20px;color:#dbd5be;font:clamp(12px,1.05vw,17px)/1.75 var(--mono)}
-.static .hero::before {display:block;top:0;width:auto;height:auto;border-radius:0;box-shadow:none}
-@media(max-width:767px){.lesson-lab{grid-template-columns:1fr;gap:30px}.bar nav{padding:5px 10px}.hero .copy{padding-bottom:8svh}.hero::before{background-position:center,54% top}.hero .actions{margin-top:12px}}
-@media(prefers-reduced-motion:reduce){.cinematic .hero::before{animation:none}}
-.cinematic .hero::before {mix-blend-mode:screen;opacity:.86}
+
+@media(max-width:767px){.lesson-lab{grid-template-columns:1fr;gap:30px}.bar nav{padding:5px 10px}.hero .copy{padding-bottom:8svh}.hero .actions{margin-top:12px}}
+
+
 .lesson-lab,.lab-controls{scroll-margin-top:90px}
 @media(max-height:500px){.hero .copy{padding-bottom:3svh}.hero .copy h1{font-size:10svh}.hero .copy p{margin-top:8px}}
