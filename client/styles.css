@@ -214,8 +214,19 @@ footer small { letter-spacing:0 }
 .hero::before {content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(to bottom,transparent 30%,#05090b 92%),url('/orbital-weather.webp') center 25%/cover;
   mask-image:linear-gradient(black 52%,transparent 94%)}
-.cinematic .hero::before {animation:weather-drift 22s ease-in-out infinite alternate}
-@keyframes weather-drift {to{background-position:center,53% 29%}}
+/* Seamless cloud fields travel independently across the opening scene. */
+.hero-weather {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;
+  mask-image:linear-gradient(black 45%,#000b 72%,transparent)}
+.hero-weather::before,.hero-weather::after {content:'';position:absolute;inset:-5% -3%;
+  background-repeat:repeat-x;background-position:0 center;background-size:var(--cloud-width) 100%;
+  --cloud-width:max(760px,100vw)}
+.hero-weather::before {background-image:url('/hero-cloud-0.webp');opacity:.92}
+.hero-weather::after {background-image:url('/hero-cloud-1.webp');opacity:.8;mix-blend-mode:screen}
+@media(prefers-reduced-motion:no-preference){
+  .hero-weather::before {animation:cloud-flow 64s linear infinite}
+  .hero-weather::after {animation:cloud-flow 43s linear infinite reverse}
+  @keyframes cloud-flow {to{background-position:var(--cloud-width) center}}
+}
 .hero .copy {display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 8svh}
 .hero .copy h1 {position:static;font:500 clamp(48px,min(6.6vw,8svh),98px)/.94 var(--display);letter-spacing:-.065em}
 .hero em {font-style:normal}
