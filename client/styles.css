@@ -164,12 +164,10 @@ footer small { letter-spacing:0 }
 .static .outline,.static .rail,.static .scroll-hint,.static canvas { display:none }
 .static .hero::before { position:absolute; top:14% }
 .static .visual { height:340px; top:calc(50% - 170px) }
-.static :is(#run,#guide) .visual::before,.static .finale::before {
-  content:''; position:absolute; width:min(28vw,280px); aspect-ratio:1; border-radius:50%;
-  background:radial-gradient(circle at 30% 28%,var(--cyan),#5649b7 45%,#151633 74%); box-shadow:0 0 50px #647dff55;
-}
-.static #guide .visual::after { content:''; position:absolute; right:16%; top:24%; width:14px; height:14px; border-radius:50%; background:#ffb454; box-shadow:0 0 20px #ffb454 }
-.static .finale::before { background:none; width:min(80vw,600px); border:2px solid #948aff55; transform:rotate(-12deg) scaleY(.75) }
+#cosmos.static .particle-still {display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.static .hero::before,.chart span::before {display:none}
+.static .finale .copy,.static .hero .copy {z-index:1}
+.editor code {opacity:0}
 .static .scene { animation:appear .45s ease-out }
 @keyframes appear { from { opacity:0 } }
 @media(max-width:767px) {

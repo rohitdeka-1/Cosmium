@@ -35,7 +35,7 @@ function formations(count,nodes) {
     put(1,(pixel%1100-550)/884,(50-Math.floor(pixel/1100))/884,0);
     const shell=dust?1.04+.21*random():1;
     put(2,x*shell,y*shell,z*shell);
-    if(i%6===0) put(3,1.52*Math.cos(angle),.49*Math.sin(angle)+.32*Math.cos(angle),1.3*Math.sin(angle));
+    if(i%6===0) put(3,x*.11,y*.11,z*.11);
     else put(3,x,y,z);
     const index=(dust?Math.floor(i/9):i)%nodes.length;
     const node=nodes[index],spread=.035*random()**3;
@@ -56,7 +56,7 @@ const vertex = `
 attribute vec3 target;
 uniform float blend,clock,dpr,phase,opacity;
 uniform vec3 fromScale,toScale;
-varying float brightness,tint;
+varying float brightness,tint,amber;
 void main(){
   float seed=fract(float(gl_VertexID)*.618034);
   vec3 a=position*fromScale;
@@ -67,6 +67,14 @@ void main(){
   if(phase<.5 && dust){
     float spin=clock*.18+length(a)*5.;
     a.xy=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*a.xy;
+  }
+  float orbitWeight=phase==2.?k:(phase==3.?1.-k:0.);
+  amber=(gl_VertexID%6)==0?orbitWeight:0.;
+  float angle=clock*.75-seed*seed*.65;
+  vec3 orbit=vec3(1.52*cos(angle),.49*sin(angle)+.32*cos(angle),1.3*sin(angle));
+  if(amber>0.) {
+    if(phase==2.) b+=orbit*toScale;
+    else a+=orbit*fromScale;
   }
   vec3 pos=mix(a,b,k);
   pos.y+=sin(seed*67.+clock*1.5)*sin(k*3.14159)*.045;
@@ -91,39 +99,37 @@ void main(){
   if(phase>3.5 && mod(float(gl_VertexID),6.)>3.5) brightness*=mix(.12,1.,k);
 }`;
 const fragment = `
-varying float brightness,tint;
+varying float brightness,tint,amber;
 void main(){
   float d=length(gl_PointCoord-.5)*2.;
   vec3 col=mix(vec3(.23,.85,1.),vec3(.56,.3,1.),tint);
+  col=mix(col,vec3(1.,.65,.26),amber);
   float core=1.-smoothstep(.05,.44,d);
   gl_FragColor=vec4(mix(col,vec3(.84,.94,1.),core*.38),brightness*(core*.58+pow(max(0.,1.-d),2.)*.65));
 }`;
 
-const planetFragment = `
-varying vec3 vNormal,vLocal;
-uniform float clock,alpha;
-float hash(vec3 p){
-  p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z);
+// The static layout paints the same formations once, without a WebGL dependency.
+export function staticParticles(nodes){
+  const shapes=formations(3600,nodes);
+  document.querySelectorAll(".scene").forEach((section,index)=>{
+    const canvas=document.createElement("canvas");
+    canvas.className="particle-still";canvas.setAttribute("aria-hidden","true");
+    canvas.width=960;canvas.height=640;
+    const ctx=canvas.getContext("2d");
+    if(!ctx)return;
+    const positions=shapes[index];
+    const scale=[860,910,205,186,880,300][index];
+    for(let j=0;j<positions.length;j+=3){
+      const guide=index===3 && j/3%6===0;
+      const x=positions[j]+(guide?1.4:0);
+      const y=positions[j+1]+(guide?.53:0);
+      ctx.fillStyle=guide?"#ffb454":j%5===0?"#8b5cf6":"#5ee7ff";
+      ctx.globalAlpha=.35+.4*(positions[j+2]+1)*.5;
+      ctx.fillRect(480+x*scale,320-y*scale*(index===5?.62:index===4?.55:1),2,2);
+    }
+    (section.querySelector(".visual")||section).prepend(canvas);
+  });
 }
-float noise(vec3 p){
-  vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-  vec2 v=vec2(0.,1.);
-  return mix(mix(mix(hash(i),hash(i+v.yxx),f.x),mix(hash(i+v.xyx),hash(i+v.yyx),f.x),f.y),
-    mix(mix(hash(i+v.xxy),hash(i+v.yxy),f.x),mix(hash(i+v.xyy),hash(i+v.yyy),f.x),f.y),f.z);
-}
-void main(){
-  vec3 n=normalize(vNormal), p=vLocal*3.;
-  float gas=noise(p)+.32*noise(p*3.+clock*.035);
-  #ifndef MOBILE
-    gas+=.15*noise(p*7.)+.07*noise(p*15.);
-  #endif
-  float bands=sin(p.y*10.+gas*10.+p.x*1.8)*.5+.5;
-  float rim=pow(1.-max(n.z,0.),2.3);
-  float light=smoothstep(-.46,.98,dot(n,normalize(vec3(-.7,.55,.35))));
-  vec3 surface=mix(vec3(.42,.17,.92),vec3(.22,.9,1.),smoothstep(.25,1.25,gas*.69+bands*.44+p.y*.09));
-  vec3 color=surface*(.14+light*.86)+rim*vec3(.36,.8,1.);
-  gl_FragColor=vec4(color,alpha);
-}`;
 
 export function createSpace(T,stage,nodes,mobile) {
   const renderer=new T.WebGLRenderer({canvas:stage.querySelector('canvas'),alpha:true,antialias:true});
@@ -145,27 +151,6 @@ export function createSpace(T,stage,nodes,mobile) {
   starsGeo.setAttribute('position',new T.BufferAttribute(stars,3));
   const sky=new T.Points(starsGeo,new T.PointsMaterial({color:0xb7cdfb,size:1.4,sizeAttenuation:false,transparent:true,opacity:.42}));
   scene.add(sky);
-  const globe=new T.Mesh(new T.SphereGeometry(1,64,48),new T.ShaderMaterial({
-    uniforms:{clock,alpha:uni(1)},transparent:true,
-    vertexShader:`varying vec3 vNormal,vLocal;
-      void main(){ vNormal=normalMatrix*normal; vLocal=position;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader:planetFragment
-  }));
-  scene.add(globe);
-  const glowCanvas=document.createElement('canvas');
-  glowCanvas.width=glowCanvas.height=128;
-  const ctx=glowCanvas.getContext('2d'), gradient=ctx.createRadialGradient(64,64,0,64,64,64);
-  for(const [stop,alpha] of [[0,1],[.06,.94],[.18,.42],[.5,.12],[1,0]])
-    gradient.addColorStop(stop,'rgba(255,255,255,'+alpha+')');
-  ctx.fillStyle=gradient; ctx.fillRect(0,0,128,128);
-  const texture=new T.CanvasTexture(glowCanvas);
-  function sprite(color) {
-    const item=new T.Sprite(new T.SpriteMaterial({map:texture,color,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
-    scene.add(item); return item;
-  }
-  const light=sprite(0x5ee7ff), guide=sprite(0xffb454);
-  const trail=Array.from({length:30},()=>sprite(0xffb454));
   const pointer=new T.Vector2(), aim=new T.Vector2();
   let aspect,small,shapes,phase=-1;
   function resize(){
@@ -180,8 +165,6 @@ export function createSpace(T,stage,nodes,mobile) {
       geometry.dispose();
       shapes=formations(small?6000:20000,nodes).map(data=>new T.BufferAttribute(data,3));
       phase=-1;
-      globe.material.defines=small?{MOBILE:1}:{};
-      globe.material.needsUpdate=true;
     }
   }
   function render(p,dt){
@@ -219,28 +202,7 @@ export function createSpace(T,stage,nodes,mobile) {
     }
     scale(uniforms.fromScale.value,phase);
     scale(uniforms.toScale.value,phase+1);
-    uniforms.opacity.value=.19+.45*smooth(9,16,p)-.61*smooth(18,23,p)+.09*smooth(29,35,p)
-      -.095*smooth(63,70,p)+.69*smooth(82,94,p);
-    globe.visible=p>30 && p<69;
-    globe.position.copy(cloud.position);
-    globe.scale.setScalar(radius);
-    globe.rotation.set(.24,t*.11+pointer.x*.0349,-.26);
-    globe.material.uniforms.alpha.value=smooth(30,33,p)*(1-smooth(63,69,p));
-    light.position.copy(cloud.position);
-    const flash=Math.exp(-((p-31)**2)*1.6);
-    light.scale.setScalar(p<27?.15+.02*Math.sin(t*3):radius*5+.44*flash);
-    light.material.opacity=(1-smooth(10,19,p))+.64*flash+.5*smooth(31,36,p)*(1-smooth(62,69,p));
-    const orbit=smooth(46,51,p)*(1-smooth(61,65,p));
-    function place(item,i){
-      item.visible=orbit>0;
-      if(!item.visible) return;
-      const a=t*.75-i*.025;
-      item.position.set(x+radius*(1.52*Math.cos(a)+3*(1-orbit)),y+radius*(.49*Math.sin(a)+.32*Math.cos(a)),radius*1.3*Math.sin(a));
-      item.scale.setScalar(radius*(i===0?.74:.18*(1-i/34)));
-      item.material.opacity=orbit*(i===0?1:.72*(1-i/31));
-    }
-    place(guide,0);
-    trail.forEach((part,i)=>place(part,i+1));
+    uniforms.opacity.value=.36+.24*smooth(10,22,p)+.14*smooth(82,94,p);
     renderer.render(scene,camera);
   }
   return {resize,render,pointer:(x,y)=>aim.set(x,y)};

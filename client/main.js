@@ -16,7 +16,6 @@ async function start() {
   const mobile = matchMedia('(max-width: 767px)');
   const chart = document.querySelector('.chart');
   const nodes = [[11,58],[27,23],[43,49],[57,76],[72,35],[88,56]];
-  chart.querySelector('path').setAttribute('d', 'M'+nodes.map(xy=>xy.join(',')).join(' L'));
   chart.querySelectorAll('span').forEach((node,i)=>{
     node.style.left = nodes[i][0]+'%';
     node.style.top = nodes[i][1]+'%';
@@ -30,6 +29,7 @@ async function start() {
   }
   function fallback() {
     root.classList.add('static');
+    import('./space.js').then(({staticParticles})=>staticParticles(nodes));
     reveal();
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }
@@ -107,9 +107,6 @@ async function start() {
   });
   tl.to('.outline',{opacity:0,duration:9},4)
     .to('.scroll-hint',{autoAlpha:0,duration:1.5},0)
-    .fromTo('.editor code',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:7,ease:'steps(23)'},16)
-    .to('.editor code',{scaleX:.02,opacity:0,duration:3,ease:'power2.in'},27)
-    .fromTo('.chart path',{strokeDashoffset:1},{strokeDashoffset:0,duration:10,ease:'none'},66)
     .from('.chart span',{opacity:0,duration:1.5,stagger:1.7},66)
     .fromTo('.counter b',{textContent:0},{textContent:12,snap:{textContent:1},duration:10,ease:'none'},66);
 
