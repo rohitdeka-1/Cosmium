@@ -6,9 +6,54 @@ if (location.pathname !== '/') {
   import('./styles.css').then(start);
 }
 
+async function loadPricing() {
+  const section=document.querySelector('.landing-pricing');
+  const status=section.querySelector('.plan-status');
+  let plans;
+  try {
+    const base=import.meta.env.VITE_API_BASE_URL || '/api/v1';
+    const response=await fetch(base+'/credits/plans',{signal:AbortSignal.timeout(5000)});
+    if(!response.ok) throw Error('Unavailable');
+    const payload=await response.json();
+    if(!Array.isArray(payload.data)) throw Error('Invalid catalogue');
+    plans=payload.data;
+    status.textContent=plans.length?'':'No plans are available right now.';
+  } catch {
+    if(!import.meta.env.DEV){
+      status.textContent='Pricing is temporarily unavailable.';
+      return;
+    }
+    // The standalone development preview can run without the billing API.
+    status.textContent='Preview prices from the default plan catalogue.';
+    plans=[
+      ['Free',0,200,'one time'],['Learner',149,500,'per month'],
+      ['Scholar',299,1200,'per month'],['Master',599,2600,'per month']
+    ].map(([name,priceInr,creditsAllowance,periodLabel])=>({
+      name,priceInr,creditsAllowance,periodLabel,tier:name.toUpperCase(),isFeatured:name==='Scholar'
+    }));
+  }
+  for(const plan of plans){
+    const card=document.createElement('article');
+    if(plan.isFeatured)card.className='featured-plan';
+    const name=document.createElement('h3');
+    name.textContent=plan.name;
+    const price=document.createElement('strong');
+    price.textContent='₹'+plan.priceInr.toLocaleString('en-IN');
+    const allowance=document.createElement('p');
+    allowance.textContent=plan.creditsAllowance.toLocaleString('en-IN')+' credits '+plan.periodLabel;
+    const link=document.createElement('a');
+    link.href=plan.tier==='FREE'?'/workspace':'/pricing';
+    link.textContent=plan.tier==='FREE'?'Start learning ↗':'View '+plan.name+' plan ↗';
+    card.append(name,price,allowance,link);
+    section.querySelector('.plan-grid').append(card);
+  }
+}
+
 async function start() {
+  void loadPricing();
   const root = document.querySelector('#cosmos');
   root.hidden = false;
+  import('./meadow.js').then(({plantMeadow})=>plantMeadow(root.querySelector('.hero')));
   const stage = document.querySelector('.stage');
   const scenes = [...document.querySelectorAll('.scene')];
   const rail = document.querySelector('.rail');
@@ -20,9 +65,8 @@ async function start() {
     node.style.left = nodes[i][0]+'%';
     node.style.top = nodes[i][1]+'%';
   });
-  const aliases = { '#how-it-works':'#learn', '#workspace':'#run' };
+  const aliases = { '#about':'#home', '#how-it-works':'#learn', '#workspace':'#run' };
   const hash = aliases[location.hash] || location.hash;
-  if (hash === '#pricing') return location.replace('/pricing');
   function reveal() {
     root.classList.add('ready');
     setTimeout(()=>document.querySelector('.loader')?.remove(),700);
@@ -34,15 +78,6 @@ async function start() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
   }
   reduced.addEventListener('change',()=>location.reload());
-  document.querySelectorAll('.features article').forEach(card=>{
-    if(reduced.matches) return;
-    card.onpointermove = event=>{
-      if(event.pointerType!=='mouse') return;
-      const r=card.getBoundingClientRect();
-      card.style.transform='perspective(800px) rotateX('+( .5-(event.clientY-r.top)/r.height)*9+'deg) rotateY('+((event.clientX-r.left)/r.width-.5)*9+'deg)';
-    };
-    card.onpointerleave=()=>card.style.transform='';
-  });
   if (reduced.matches || !document.querySelector('#space').getContext('webgl2',{alpha:true,antialias:true})) return fallback();
 
   let modules;
@@ -52,7 +87,7 @@ async function start() {
     modules = await Promise.race([
       Promise.all([load('gsap@3.12.5/index.js'), load('gsap@3.12.5/ScrollTrigger.js'),
         load('lenis@1.1.20/+esm'), load('three@0.170.0/build/three.module.js'),
-        import('./space.js'), document.fonts.ready]),
+        import('./space.js')]),
       new Promise((_,reject)=>setTimeout(()=>reject(Error('Loading timed out')),9000))
     ]);
   } catch (error) {
@@ -158,7 +193,7 @@ async function start() {
   new ResizeObserver(()=>space.resize()).observe(stage);
   ScrollTrigger.refresh();
   space.resize();
-  if(hash==='#about') lenis.scrollTo('#about',{immediate:true});
+  if(hash==='#pricing') lenis.scrollTo(hash,{immediate:true});
   else jump(hash,true);
   space.render(state.progress,0);
   reveal();

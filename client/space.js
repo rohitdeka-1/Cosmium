@@ -102,10 +102,10 @@ const fragment = `
 varying float brightness,tint,amber;
 void main(){
   float d=length(gl_PointCoord-.5)*2.;
-  vec3 col=mix(vec3(.23,.85,1.),vec3(.56,.3,1.),tint);
+  vec3 col=mix(vec3(.43,.66,.52),vec3(.89,.77,.54),tint);
   col=mix(col,vec3(1.,.65,.26),amber);
   float core=1.-smoothstep(.05,.44,d);
-  gl_FragColor=vec4(mix(col,vec3(.84,.94,1.),core*.38),brightness*(core*.58+pow(max(0.,1.-d),2.)*.65));
+  gl_FragColor=vec4(mix(col,vec3(.99,.96,.84),core*.38),brightness*(core*.58+pow(max(0.,1.-d),2.)*.65));
 }`;
 
 // The static layout paints the same formations once, without a WebGL dependency.
@@ -123,7 +123,7 @@ export function staticParticles(nodes){
       const guide=index===3 && j/3%6===0;
       const x=positions[j]+(guide?1.4:0);
       const y=positions[j+1]+(guide?.53:0);
-      ctx.fillStyle=guide?"#ffb454":j%5===0?"#8b5cf6":"#5ee7ff";
+      ctx.fillStyle=guide?"#ffb454":j%5===0?"#cdb789":"#aac1a1";
       ctx.globalAlpha=.35+.4*(positions[j+2]+1)*.5;
       ctx.fillRect(480+x*scale,320-y*scale*(index===5?.62:index===4?.55:1),2,2);
     }
@@ -149,7 +149,7 @@ export function createSpace(T,stage,nodes,mobile) {
     stars[i]=(random()-.5)*5; stars[i+1]=(random()-.5)*2.8; stars[i+2]=-random()*1.6;
   }
   starsGeo.setAttribute('position',new T.BufferAttribute(stars,3));
-  const sky=new T.Points(starsGeo,new T.PointsMaterial({color:0xb7cdfb,size:1.4,sizeAttenuation:false,transparent:true,opacity:.42}));
+  const sky=new T.Points(starsGeo,new T.PointsMaterial({color:0xd6dfc5,size:1.4,sizeAttenuation:false,transparent:true,opacity:.42}));
   scene.add(sky);
   const pointer=new T.Vector2(), aim=new T.Vector2();
   let aspect,small,shapes,phase=-1;
