@@ -20,7 +20,7 @@ export const createProject = async (data: CreateProjectDTO) => {
 };
 
 export const findProjectsByUserId = async (userId: string) => {
-  return prisma.project.findMany({
+  const projects = await prisma.project.findMany({
     where: { userId },
     orderBy: { updatedAt: "desc" },
     select: {
@@ -29,10 +29,19 @@ export const findProjectsByUserId = async (userId: string) => {
       topic: true,
       language: true,
       state: true,
+      curriculumPlan: true,
       currentStepIndex: true,
       createdAt: true,
       updatedAt: true,
     },
+  });
+  return projects.map(({ curriculumPlan, ...project }) => {
+    const steps = curriculumPlan && typeof curriculumPlan === "object" && !Array.isArray(curriculumPlan)
+      ? curriculumPlan.steps : null;
+    const lessonTitles = Array.isArray(steps) ? steps.flatMap(step =>
+      step && typeof step === "object" && !Array.isArray(step) && typeof step.title === "string" ? [step.title] : []
+    ) : [];
+    return { ...project, lessonTitles };
   });
 };
 

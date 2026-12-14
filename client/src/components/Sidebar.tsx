@@ -67,8 +67,8 @@ export default function Sidebar({
       {session.user.role === "ADMIN" && <button className={`side-link ${view === "admin" ? "active" : ""}`} onClick={() => void goAdmin()}><ShieldCheck size={18} /> Admin panel</button>}
       <div className="side-section">
         <div className="side-section-title">
-          YOUR PROJECTS{" "}
-          <button onClick={() => void goHome()} aria-label="New project">
+          <span>Your projects</span>
+          <button onClick={async () => { await goHome(); requestAnimationFrame(() => document.getElementById("dashboard-topic")?.focus()); }} aria-label="New project">
             <Plus size={16} />
           </button>
         </div>

@@ -43,6 +43,7 @@ export type Project = {
   state: string;
   currentStepIndex: number;
   updatedAt: string;
+  lessonTitles?: string[];
   curriculumPlan?: { overview: string; steps: Step[] };
   clarificationData?: { questions: Question[] };
   files?: FileEntry[];
@@ -57,7 +58,7 @@ let refreshInFlight: { token: string; promise: Promise<string> } | null = null;
 // Calls already in progress may still hold an access token that was rotated.
 const renewedTokens = new Map<string, string>();
 
-function readSession(): StoredSession | null {
+export function readSession(): StoredSession | null {
   try {
     return JSON.parse(localStorage.getItem(sessionKey) || "null");
   } catch {

@@ -23,51 +23,63 @@
     <a class="pill" href="/workspace">Start learning <span>↗</span></a>
   </header>
   <main>
-    <!-- Edit scene copy here. Scene order matches the formation arrays in space.js. -->
-    <div class="journey">
-      <div class="stage">
-        <canvas id="space" aria-hidden="true"></canvas>
-        <div class="outline" aria-hidden="true">COSMIUM</div>
+    <div class="sky-journey">
+      <div class="shared-sky" aria-hidden="true">
+        <div class="story-sky" aria-hidden="true"><img src="/golden-cloudscape.webp" alt="" loading="lazy"><i class="sky-evening"></i><i class="sky-dusk"></i><i class="sky-night"></i></div>
+        <div class="hero-weather" aria-hidden="true"><img src="/hero-cloud-glass.jpg" alt="" fetchpriority="high"><canvas hidden></canvas><i></i></div>
+        <div class="transition-cloud cloud-far"></div>
+        <div class="transition-cloud cloud-near"></div>
+      </div>
+    <div class="journey"><div class="stage">
         <section class="scene hero" id="home">
-          <div class="hero-weather" aria-hidden="true"><img src="/hero-cloud-glass.jpg" alt="" fetchpriority="high"><canvas hidden></canvas><i></i></div>
           <div class="copy">
             <h1>Give your ideas<br><em>an orbit.</em></h1>
             <p>Learn to code by building a project of your own, with an AI guide by your side.</p>
             <div class="actions"><a class="pill" href="/workspace">Start learning <span>↗</span></a><a class="ghost" href="#learn">Watch how it works <span>↓</span></a></div>
           </div>
         </section>
-        <section class="scene" id="learn">
-          <div class="visual editor">
-            <div class="glass chip"><i></i> main.py <b></b></div>
-            <code>print("Hello, Cosmium")</code>
-          </div>
-          <div class="copy"><small>01 / WRITE</small><h2>Write a line.</h2><p>Start with one line of real code. No setup, no installs. Just type and see what happens.</p></div>
-        </section>
-        <section class="scene" id="run">
-          <div class="visual"><div class="glass terminal">&gt; Running... <strong>✓ Output ready</strong></div></div>
-          <div class="copy"><small>02 / RUN</small><h2>Run it. Watch it come alive.</h2><p>Every program you run creates something visible. Your code is the planet you just built.</p></div>
-        </section>
-        <section class="scene" id="guide">
-          <div class="visual hints">
-            <div class="glass">Try changing the loop to count backwards.</div>
-            <div class="glass">Stuck? Ask for a hint, not the answer.</div>
-            <div class="glass">Nice! You just used a variable.</div>
-          </div>
-          <div class="copy"><small>03 / GUIDE</small><h2>A guide, not a shortcut.</h2><p>Cosmium’s AI nudges you with hints, explains mistakes in plain language, and never just hands you the solution.</p></div>
-        </section>
-        <section class="scene" id="practice">
-          <div class="visual chart">
-            <span>Variables</span><span>Loops</span><span>Functions</span><span>APIs</span><span>Projects</span><span>Portfolio</span>
-          </div>
-          <div class="copy"><small>04 / PRACTICE</small><h2>Every project adds a star.</h2><p>Build real things, lesson by lesson. Your progress becomes a constellation you can see and share.</p><div class="counter"><b>12</b> lessons completed</div></div>
-        </section>
-        <section class="scene finale" id="start">
-          <div class="copy"><h2>Start your <em>cosmos.</em></h2><p>Free to begin. Your first line of code takes about 30 seconds.</p><a class="pill" href="/workspace?mode=register">Start learning for free <span>↗</span></a><small>No credit card required.</small></div>
-        </section>
         <nav class="rail" aria-label="Journey scenes"></nav>
         <a class="scroll-hint" href="#learn">Scroll</a>
       </div>
     </div>
+    <section class="learning-story" aria-labelledby="story-title">
+      <div class="story-wrap">
+        <h2 id="story-title">How it works</h2>
+        <div class="story-layout">
+          <div class="story-steps">
+          <article class="story-step" id="learn" aria-labelledby="title-learn"><div class="story-copy"><small>01 / Write</small><h3 id="title-learn">Write a <em>line</em>.</h3><p>Start with one line of real code. No setup, no installs. Just type and see what happens.</p></div></article>
+          <article class="story-step" id="run" aria-labelledby="title-run"><div class="story-copy"><small>02 / Run</small><h3 id="title-run">Run it. Watch it come <em>alive</em>.</h3><p>Every program you run creates something visible. Your code is the planet you just built.</p></div></article>
+          <article class="story-step" id="guide" aria-labelledby="title-guide"><div class="story-copy"><small>03 / Guide</small><h3 id="title-guide">A <em>guide</em>, not a shortcut.</h3><p>Cosmium’s AI nudges you with hints, explains mistakes in plain language, and never just hands you the solution.</p></div></article>
+          <article class="story-step" id="practice" aria-labelledby="title-practice"><div class="story-copy"><small>04 / Practice</small><h3 id="title-practice">Every project adds a <em>star</em>.</h3><p>Build real things, lesson by lesson. Your progress becomes a constellation you can see and share.</p></div></article>
+          </div>
+          <div class="story-editor" data-state="idle" aria-label="Simulated Python editor">
+            <header class="demo-toolbar"><span>main.py</span><small>Demo</small><span class="demo-run">▷ Run</span></header>
+            <div class="demo-source"><span aria-hidden="true">1</span><div class="demo-code"><code><span>print</span>(<b>"Hello, Cosmium"</b>)</code><i class="code-light" aria-hidden="true"></i></div></div>
+            <div class="hint-source" inert><code><span>2</span> for count in range(3):</code><code><span>3</span>   print(count)</code><code><span>4</span> total = count + 1</code></div>
+            <i class="console-beam" aria-hidden="true"></i>
+            <div class="demo-context">
+              <div class="demo-guide"><h4>AI guide</h4><ol>
+                <li>Try changing the loop to count backwards.</li>
+                <li>Stuck? Ask for a hint, not the answer.</li>
+                <li>Nice! You just used a variable.</li>
+              </ol></div>
+              <div class="demo-practice"><h4>Practice</h4><p><strong>12</strong> lessons completed</p>
+                <svg viewBox="0 0 240 70" aria-hidden="true"><path d="M12 46 50 20 92 50 137 13 181 38 228 20"/>
+                  <circle class="rising-light" cx="12" cy="46" r="4"/><circle cx="12" cy="46" r="4"/><circle cx="50" cy="20" r="4"/><circle cx="92" cy="50" r="4"/>
+                  <circle cx="137" cy="13" r="4"/><circle cx="181" cy="38" r="4"/><circle cx="228" cy="20" r="4"/>
+                </svg>
+                <ul><li>Variables</li><li>Loops</li><li>Functions</li><li>APIs</li><li>Projects</li><li>Portfolio</li></ul>
+              </div>
+            </div>
+            <div class="demo-console"><h4>Console</h4><div><span>&gt; Running...</span><samp>Hello, Cosmium</samp><small>✓ Output ready</small></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+        <section class="story-finale finale" id="start">
+          <div class="copy"><h2>Start your <em>cosmos.</em></h2><p>Free to begin. Your first line of code takes about 30 seconds.</p><a class="pill" href="/workspace?mode=register">Start learning for free <span>↗</span></a><small>No credit card required.</small></div>
+        </section>
     <div class="extras">
       <section class="lesson-lab" id="lesson-preview" aria-labelledby="lesson-title">
         <div><small>INTERACTIVE LESSON</small><h2 id="lesson-title">A signal from<br>your first program.</h2>

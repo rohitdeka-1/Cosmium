@@ -18,6 +18,7 @@ import "./styles/public-pricing.css";
 import "./styles/legal.css";
 import "./styles/admin.css";
 import "./styles/account.css";
+import "./styles/dashboard.css";
 
 const AdminPortal = lazy(() => import("./components/AdminPortal"));
 const App = lazy(() => import("./App"));
@@ -25,12 +26,16 @@ const LegalPage = lazy(() => import("./components/LegalPage"));
 const PublicPricingPage = lazy(() => import("./components/PublicPricingPage"));
 const ResetPasswordPage = lazy(() => import("./components/ResetPasswordPage"));
 
+const DashboardPreview = import.meta.env.DEV ? lazy(() => import("./components/DashboardPreview")) : null;
+
 const pathname = window.location.pathname;
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <Suspense fallback={<div className="workspace-loading" role="status">Loading…</div>}>
-    {pathname === "/reset-password" ? (
+    {pathname === "/dashboard-preview" && DashboardPreview ? (
+      <DashboardPreview />
+    ) : pathname === "/reset-password" ? (
       <ResetPasswordPage />
     ) : pathname === "/admin" ? (
       <AdminPortal />

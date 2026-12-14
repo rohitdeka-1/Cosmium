@@ -1,7 +1,10 @@
+import { readSession } from './src/api.ts';
 // Keep the existing workspace and account routes independent of the landing assets.
 if (location.pathname !== '/') {
   document.querySelector('#cosmos').remove();
   import('./src/main.tsx');
+} else if (readSession()?.token) {
+  location.replace('/workspace' + location.search + location.hash);
 } else {
   import('./styles.css').then(start);
 }
@@ -68,149 +71,127 @@ async function start() {
     controls.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
   }));
   const {startHeroGlass}=await import('./hero-glass.js');
-  const heroGlass=startHeroGlass(root.querySelector('.hero-weather'));
-  const stage = document.querySelector('.stage');
-  const scenes = [...document.querySelectorAll('.scene')];
-  const rail = document.querySelector('.rail');
+  const heroWeather = startHeroGlass(root.querySelector('.hero-weather'));
+  const rail = root.querySelector('.rail');
+  const steps = [...root.querySelectorAll('.story-step')];
+  const editor = root.querySelector('.story-layout > .story-editor');
+  const story = root.querySelector('.learning-story');
+  const journey = root.querySelector('.sky-journey');
+  const hero = journey.querySelector('.stage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia('(max-width: 767px)');
-  const chart = document.querySelector('.chart');
-  const nodes = [[11,58],[27,23],[43,49],[57,76],[72,35],[88,56]];
-  chart.querySelectorAll('span').forEach((node,i)=>{
-    node.style.left = nodes[i][0]+'%';
-    node.style.top = nodes[i][1]+'%';
+  const compact = matchMedia('(max-width:800px), (max-height:600px)');
+  const night = journey.querySelector('.sky-night');
+  // A fixed field keeps stars in the same place when retracing the story.
+  for (let index = 0; index < 80; index++) {
+    const star = document.createElement('i');
+    star.style.left = ((index * 61.8034) % 100) + '%';
+    star.style.top = ((index * index * 1.732 + index * 23) % 94) + '%';
+    star.style.opacity = String(.35 + index % 6 / 10);
+    night.append(star);
+  }
+  const tilt = matchMedia('(min-width:801px) and (hover:hover) and (prefers-reduced-motion:no-preference)');
+  editor.addEventListener('pointermove', event => {
+    if (!tilt.matches || event.pointerType !== 'mouse') return;
+    const rect = editor.getBoundingClientRect();
+    const angle = value => Math.max(-3, Math.min(3, value * 6 - 3));
+    editor.style.setProperty('--pitch', -angle((event.clientY - rect.top) / rect.height) + 'deg');
+    editor.style.setProperty('--yaw', angle((event.clientX - rect.left) / rect.width) + 'deg');
   });
-  const aliases = { '#about':'#home', '#how-it-works':'#learn', '#workspace':'#run' };
-  const hash = aliases[location.hash] || location.hash;
-  function reveal() {
-    root.classList.add('ready');
-    setTimeout(()=>document.querySelector('.loader')?.remove(),700);
+  editor.addEventListener('pointerleave', () => {
+    editor.style.removeProperty('--pitch');
+    editor.style.removeProperty('--yaw');
+  });
+  function showState(windowElement, state) {
+    windowElement.querySelector('.hint-source').inert = state !== 'guide';
+    windowElement.dataset.state = state;
+    windowElement.querySelector('.demo-guide').inert = state !== 'guide';
+    windowElement.querySelector('.demo-practice').inert = state !== 'practice';
+    windowElement.querySelector('.demo-console > div').inert = state === 'learn' || state === 'idle';
   }
-  function fallback() {
-    root.classList.add('static');
-    import('./space.js').then(({staticParticles})=>staticParticles(nodes));
-    reveal();
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  for (const step of steps) {
+    const snapshot = editor.cloneNode(true);
+    snapshot.classList.add('demo-static');
+    showState(snapshot, step.id);
+    step.append(snapshot);
   }
-  reduced.addEventListener('change',()=>location.reload());
-  if (reduced.matches || !document.querySelector('#space').getContext('webgl2',{alpha:true,antialias:true})) return fallback();
-
-  let modules;
-  try {
-    const cdn = 'https://cdn.jsdelivr.net/npm/';
-    const load = path => import(/* @vite-ignore */ cdn+path);
-    modules = await Promise.race([
-      Promise.all([load('gsap@3.12.5/index.js'), load('gsap@3.12.5/ScrollTrigger.js'),
-        load('lenis@1.1.20/+esm'), load('three@0.170.0/build/three.module.js'),
-        import('./space.js')]),
-      new Promise((_,reject)=>setTimeout(()=>reject(Error('Loading timed out')),9000))
-    ]);
-  } catch (error) {
-    console.warn('Using static journey',error);
-    return fallback();
-  }
-  const [{gsap},{ScrollTrigger},{default:Lenis},THREE,{createSpace}] = modules;
-  let space;
-  try { space = createSpace(THREE,stage,nodes,mobile); }
-  catch (error) { console.warn('WebGL unavailable', error); return fallback(); }
-  gsap.registerPlugin(ScrollTrigger);
-  root.classList.add('cinematic');
-  const lenis = new Lenis({lerp:.105,smoothWheel:true});
-  lenis.on('scroll',ScrollTrigger.update);
-  gsap.ticker.lagSmoothing(0);
-  // Master clock in percentage points. Stops sit inside each readable hold.
-  const edges = [0,15,32,48,65,85,100];
-  const stops = [0,25,41,57,78,100];
-  const state = {progress:0};
-  const dots = scenes.map((scene,i)=>{
+  for (const [index, target] of ['home', ...steps.map(step => step.id), 'start'].entries()) {
     const dot = document.createElement('a');
-    dot.href = '#'+scene.id;
-    dot.textContent = String(i+1).padStart(2,'0');
-    dot.setAttribute('aria-label',scene.querySelector('h1,h2').innerText.replace(/\s+/g,' '));
+    dot.href = '#' + target;
+    dot.textContent = String(index + 1).padStart(2, '0');
+    dot.setAttribute('aria-label', ['Home', 'Write', 'Run', 'Guide', 'Practice', 'Start learning'][index]);
+    if (!index) dot.setAttribute('aria-current', 'step');
     rail.append(dot);
-    return dot;
-  });
-  const tl = gsap.timeline({paused:true});
-  tl.to(state,{progress:100,duration:100,ease:'none'},0);
-  scenes.forEach((scene,i)=>{
-    const title = scene.querySelector('h1,h2');
-    title.setAttribute('aria-label',title.innerText.replace(/\s+/g,' '));
-    const walker = document.createTreeWalker(title,NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walker.nextNode()) texts.push(walker.currentNode);
-    for (const text of texts) {
-      text.replaceWith(...text.data.split(/(\s+)/).map(word=>{
-        if (!word.trim()) return word;
-        const span = document.createElement('span');
-        span.className='word';
-        span.textContent=word;
-        return span;
-      }));
-    }
-    const parts = scene.querySelectorAll('.copy > small,.word,.copy > p,.actions,.counter,.copy > .pill,.glass');
-    gsap.set(scene,{autoAlpha:i ? 0 : 1});
-    if (i) {
-      tl.to(scene,{autoAlpha:1,duration:2},edges[i]);
-      tl.fromTo(parts,{opacity:0,y:40},{opacity:1,y:0,duration:2.6,stagger:.19,ease:'power2.out'},edges[i]);
-    }
-    if (i<5) tl.to(scene,{autoAlpha:0,y:-40,duration:3,ease:'power1.in'},edges[i+1]-3);
-  });
-  tl.to('.outline',{opacity:0,duration:9},4)
-    .to('.scroll-hint',{autoAlpha:0,duration:1.5},0)
-    .from('.chart span',{opacity:0,duration:1.5,stagger:1.7},66)
-    .fromTo('.counter b',{textContent:0},{textContent:12,snap:{textContent:1},duration:10,ease:'none'},66);
+  }
 
-  let active = -1;
-  function update() {
-    const index = edges.slice(1).filter(v=>v<=state.progress).length;
-    const current = Math.min(index,5);
-    if (current===active) return;
-    active=current;
-    heroGlass?.setActive(current===0);
-    scenes.forEach((s,i)=>{
-      s.inert=i!==active;
-      if(i===active) dots[i].setAttribute('aria-current','step');
-      else dots[i].removeAttribute('aria-current');
-    });
+  function ramp(value, start, end) {
+    const t = Math.max(0, Math.min(1, (value - start) / (end - start)));
+    return t * t * (3 - 2 * t);
   }
-  tl.eventCallback('onUpdate',update);
-  update();
-  const trigger = ScrollTrigger.create({trigger:stage,pin:true,start:'top top',
-    end:()=>'+='+stage.clientHeight*6,animation:tl,scrub:true,invalidateOnRefresh:false});
-  function jump(id,immediate=false) {
-    const i = scenes.findIndex(s=>'#'+s.id===id);
-    if (i<0) return;
-    lenis.scrollTo(trigger.start+(trigger.end-trigger.start)*stops[i]/100,{immediate,duration:1.25});
+
+  let lastProgress = -1;
+  let heroActive = true;
+  let frame = 0;
+  function syncStep() {
+    frame = 0;
+    const midpoint = innerHeight / 2;
+    const active = Math.max(0, steps.findLastIndex(step => step.getBoundingClientRect().top <= midpoint));
+    const heroRect = hero.getBoundingClientRect();
+    const progress = Math.min(1.5, Math.max(0, -heroRect.top / heroRect.height));
+    const mobile = compact.matches;
+    const enter = ramp(progress, mobile ? .66 : .48, mobile ? .88 : .94);
+    if (progress !== lastProgress) {
+      lastProgress = progress;
+      heroWeather?.setRefraction(1 - ramp(progress, 0, .16));
+      const skyFade = ramp(progress, mobile ? .32 : .16, mobile ? .74 : .66);
+      const exit = ramp(progress, 0, mobile ? .27 : .43);
+      journey.style.setProperty('--hero-alpha', 1 - skyFade);
+      journey.style.setProperty('--copy-alpha', 1 - exit);
+      journey.style.setProperty('--copy-lift', (-64 * exit) + 'px');
+      const pass = Math.min(progress / .66, 1);
+      journey.style.setProperty('--near-alpha', .84 * ramp(progress,.08,.28) * (1-ramp(progress,.34,.60)));
+      journey.style.setProperty('--far-alpha', .64 * ramp(progress,.04,.24) * (1-ramp(progress,.36,.62)));
+      journey.style.setProperty('--near-rise', (34 - 90 * pass) + 'vh');
+      journey.style.setProperty('--far-rise', (27 - 53 * pass) + 'vh');
+      journey.style.setProperty('--entry-alpha', enter);
+      journey.style.setProperty('--entry-left', (-48 * (1-enter)) + 'px');
+      journey.style.setProperty('--editor-rise', (88 * (1-enter)) + 'px');
+      journey.style.setProperty('--editor-angle', (8 * (1-enter)) + 'deg');
+      root.style.setProperty('--nav-blend', ramp(progress, 0, .15));
+      if (heroActive !== (skyFade < 1)) {
+        heroActive = skyFade < 1;
+        heroWeather?.setActive(heroActive);
+      }
+    }
+    const pinTop = (heroRect.height - editor.offsetHeight) / 2;
+    const settled = enter === 1 && (mobile || steps[0].getBoundingClientRect().top <= pinTop + 1);
+    const state = settled ? steps[active].id : 'idle';
+    if (editor.dataset.state !== state) {
+      showState(editor, state);
+      journey.dataset.sky = state;
+    }
+    steps.forEach((step, index) => step.classList.toggle('in-view', index === active));
   }
-  root.querySelectorAll('a[href^="#"]').forEach(link=>{
-    const target=link.getAttribute('href');
-    if (!scenes.some(s=>'#'+s.id===target)) return;
-    link.addEventListener('click',event=>{
-      event.preventDefault();
-      history.pushState(null,'',target);
-      jump(target);
-    });
+  function scheduleStep() {
+    if (!frame) frame = requestAnimationFrame(syncStep);
+  }
+  addEventListener('scroll', scheduleStep, {passive:true});
+  addEventListener('resize', () => { lastProgress = -1; scheduleStep(); });
+  journey.querySelector('.hero .ghost[href="#learn"]').addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== '#learn') history.pushState(null, '', '#learn');
+    steps[0].scrollIntoView({behavior:reduced.matches ? 'instant' : 'smooth'});
   });
-  window.addEventListener('hashchange',()=>jump(location.hash));
-  const hints = [...document.querySelectorAll('.hints .glass')];
-  window.addEventListener('pointermove',event=>{
-    if (event.pointerType!=='mouse') return;
-    const x=2*event.clientX/innerWidth-1, y=2*event.clientY/innerHeight-1;
-    space.pointer(x,y);
-    hints.forEach((hint,i)=>hint.style.translate=x*(i+1)*5+'px '+y*(i+1)*4+'px');
+  const aliases = {'#about':'home', '#how-it-works':'learn', '#workspace':'run'};
+  function restoreAnchor() {
+    const id = aliases[location.hash] || location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView();
+  }
+  addEventListener('hashchange', () => {
+    if (aliases[location.hash]) restoreAnchor();
   });
-  let visible=true;
-  new IntersectionObserver(([entry])=>visible=entry.isIntersecting).observe(stage);
-  gsap.ticker.add((time,delta)=>{
-    if(document.hidden) return;
-    lenis.raf(time*1000);
-    if(visible) space.render(state.progress,Math.min(delta,50)/1000);
-  });
-  new ResizeObserver(()=>space.resize()).observe(stage);
-  ScrollTrigger.refresh();
-  space.resize();
-  if(hash==='#pricing') lenis.scrollTo(hash,{immediate:true});
-  else jump(hash,true);
-  space.render(state.progress,0);
-  reveal();
+  root.classList.add('ready');
+  setTimeout(() => root.querySelector('.loader')?.remove(), 700);
+  restoreAnchor();
+  syncStep();
 }

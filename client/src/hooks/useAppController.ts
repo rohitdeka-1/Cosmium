@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { api, logoutSession, type Project, type Question, type User } from "../api";
+import { api, readSession, logoutSession, type Project, type Question, type User } from "../api";
 import { getError } from "../components/Shared";
 import { useWorkspaceFiles } from "./useWorkspaceFiles";
 import { useWorkspaceLayout } from "./useWorkspaceLayout";
@@ -9,13 +9,7 @@ type Session = { token: string; user: User };
 type View = "home" | "clarify" | "intro" | "workspace" | "pricing" | "admin" | "knowledge";
 
 export function useAppController() {
-  const [session, setSession] = useState<Session | null>(() => {
-    try {
-      return JSON.parse(localStorage.getItem("cosmium-session") || "null");
-    } catch {
-      return null;
-    }
-  });
+  const [session, setSession] = useState<Session | null>(readSession);
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const expiredUserId = useRef<string | null>(null);
@@ -162,6 +156,7 @@ export function useAppController() {
       setProjects([]);
       setView("home");
       setError("");
+      window.location.replace("/");
     } catch {
       /* preserve the workspace if saving fails */
     }
@@ -271,15 +266,17 @@ export function useAppController() {
     }
   }
   async function resendVerification() {
-    if (!pendingVerificationEmail) return;
+    if (!pendingVerificationEmail) return false;
     setError("");
     setLoading(true);
     try {
       await api("/auth/resend-verification", undefined, "POST", {
         email: pendingVerificationEmail,
       });
+      return true;
     } catch (e) {
       setError(getError(e));
+      return false;
     } finally {
       setLoading(false);
     }

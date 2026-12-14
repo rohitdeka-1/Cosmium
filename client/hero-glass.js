@@ -1,5 +1,5 @@
 // Hero motion controls. Duration is in seconds; displacements are fractions of the view.
-const LOOP_SECONDS = 25;
+const LOOP_SECONDS = 21;
 const STRENGTH = { billow: 0.013, slices: 0.011, mosaic: 0.024 };
 
 const vertex = `
@@ -15,7 +15,7 @@ precision highp float;
 varying vec2 uv;
 uniform sampler2D sky;
 uniform vec2 cover;
-uniform float aspect, phase;
+uniform float aspect, phase, refraction;
 uniform vec3 strength;
 
 float hash(vec2 p){
@@ -47,9 +47,9 @@ void main(){
   float glass=edge.x*edge.y*smoothstep(.36,.86,pane)*(.55+.45*cos(phase+pane*12.));
   warp.y+=strength.z*glass*(sin(phase+pane*8.)+.45*(t.y-.5));
   float zoom=1.055+.014*(1.-cycle.x);
-  vec2 view=(uv-.5)/zoom+.5+vec2(.012*cycle.y,.006*cycle.x)*motion+warp*motion;
+  vec2 view=(uv-.5)/zoom+.5+vec2(.012*cycle.y,.006*cycle.x)*motion+warp*motion*refraction;
   vec2 source=view*cover+(1.-cover)*vec2(.5,.43);
-  vec2 smear=vec2(0.,cover.y*.004*glass*motion);
+  vec2 smear=vec2(0.,cover.y*.004*glass*motion*refraction);
   vec3 color=texture2D(sky,source).rgb*.6+
     .2*(texture2D(sky,source-smear).rgb+texture2D(sky,source+smear).rgb);
   gl_FragColor=vec4(color,1.);
@@ -77,6 +77,8 @@ export function startHeroGlass(layer){
   gl.enableVertexAttribArray(position);gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
   const cover=gl.getUniformLocation(program,'cover'),aspect=gl.getUniformLocation(program,'aspect');
   const phase=gl.getUniformLocation(program,'phase');
+  const refraction=gl.getUniformLocation(program,'refraction');
+  gl.uniform1f(refraction,1);
   gl.uniform3f(gl.getUniformLocation(program,'strength'),STRENGTH.billow,STRENGTH.slices,STRENGTH.mosaic);
   let ready=false,active=true,visible=false,frame=0,last=0,elapsed=0;
   function resize(){
@@ -101,16 +103,25 @@ export function startHeroGlass(layer){
   }
   const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
   observer.observe(layer);
-  new ResizeObserver(resize).observe(layer);
+  const sizes=new ResizeObserver(resize);
+  sizes.observe(layer);
   document.addEventListener('visibilitychange',sync);
-  canvas.addEventListener('webglcontextlost',()=>{ready=false;canvas.hidden=true;sync();});
+  const lost=()=>{ready=false;canvas.hidden=true;sync();};
+  canvas.addEventListener('webglcontextlost',lost);
+  let disposed=false,texture;
   image.decode().then(()=>{
-    if(gl.isContextLost())return;
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+    if(disposed || gl.isContextLost())return;
+    texture=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,texture);
     for(const key of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,key,gl.LINEAR);
     for(const key of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,key,gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,image);
     resize();ready=true;sync();
-  }).catch(()=>{canvas.hidden=true;});
-  return {setActive(value){active=value;sync();}};
+  }).catch(()=>{if(!disposed)canvas.hidden=true;});
+  return {setRefraction(value){gl.uniform1f(refraction,value);},setActive(value){active=value;sync();},dispose(){
+    disposed=true;active=false;sync();observer.disconnect();sizes.disconnect();
+    document.removeEventListener('visibilitychange',sync);canvas.removeEventListener('webglcontextlost',lost);
+    if(texture)gl.deleteTexture(texture);
+    gl.deleteBuffer(buffer);gl.deleteProgram(program);canvas.hidden=true;
+  }};
 }

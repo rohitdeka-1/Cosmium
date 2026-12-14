@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ChevronRight, Menu, PanelLeftOpen, Settings2, X } from "lucide-react";
 import AuthPage from "./components/AuthPage";
 import Sidebar from "./components/Sidebar";
@@ -17,7 +17,7 @@ const WorkspacePage = lazy(() => import("./components/WorkspacePage"));
 export default function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [profileSection, setProfileSection] = useState<"account" | "subscription">("account");
+  const [profileSection, setProfileSection] = useState<"account" | "subscription" | "notifications">("account");
   const {
     session,
     authMode,
@@ -87,9 +87,16 @@ export default function App() {
     step,
     steps,
   } = useAppController();
-  if (!session)
-    return (
-      <AuthPage
+  const signedIn = Boolean(session);
+  const [showWorkspace, setShowWorkspace] = useState(signedIn);
+  useEffect(() => {
+    if (!signedIn) { setShowWorkspace(false); return; }
+    if (showWorkspace) return;
+    const timer = window.setTimeout(() => setShowWorkspace(true), 650);
+    return () => clearTimeout(timer);
+  }, [signedIn, showWorkspace]);
+  return <>
+    {(!session || !showWorkspace) && <AuthPage success={signedIn}
         authMode={authMode}
         setAuthMode={setAuthMode}
         setError={setError}
@@ -99,14 +106,15 @@ export default function App() {
         pendingVerificationEmail={pendingVerificationEmail}
         cancelVerification={() => setPendingVerificationEmail(null)}
         resendVerification={resendVerification}
-      />
-    );
-  return (
-    <div className={`app-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}`} ref={workspaceRef}>
+      />}
+    {session && <div inert={!showWorkspace} className={`app-shell${view !== "home" && sidebarCollapsed ? " sidebar-collapsed" : ""}`} ref={workspaceRef}>
+      {view === "home" ? <HomePage user={session.user} token={token} projects={projects} topic={topic} setTopic={setTopic}
+        loading={loading} startProject={startProject} openProject={openProject} deleteProject={deleteProject}
+        onAccount={section => { setProfileSection(section); setProfileOpen(true); }} onLogout={logout} /> : <>
       <button
         className="mobile-menu"
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        aria-label="Toggle navigation"
+        aria-label="Toggle navigation" aria-controls="app-sidebar" aria-expanded={sidebarOpen}
       >
         <Menu size={21} />
       </button>
@@ -136,9 +144,7 @@ export default function App() {
             <span>YOUR WORKSPACE</span>
             <ChevronRight size={14} />
             <strong>
-              {view === "home"
-                ? "Overview"
-                : view === "pricing"
+              {view === "pricing"
                   ? "Pricing"
                 : view === "knowledge"
                   ? "Knowledge base"
@@ -164,18 +170,6 @@ export default function App() {
               <X size={16} />
             </button>
           </div>
-        )}
-        {view === "home" && (
-          <HomePage
-            session={session}
-            topic={topic}
-            setTopic={setTopic}
-            loading={loading}
-            startProject={startProject}
-            projects={projects}
-            openProject={openProject}
-            deleteProject={deleteProject}
-          />
         )}
         {view === "knowledge" && (session.user.role === "ADMIN" || session.user.plan === "SCHOLAR" || session.user.plan === "MASTER") && (
           <div className="knowledge-page content-width">
@@ -273,8 +267,10 @@ export default function App() {
           </Suspense>
         )}
       </main>
+      </>}
+      {view === "home" && error && <div className="dash-error" role="alert">{error} <button onClick={() => setError("")} aria-label="Dismiss error"><X size={16} /></button></div>}
       {profileOpen && <ProfilePage user={session.user} token={token} initialSection={profileSection} updateProfile={updateProfile} goPricing={goPricing} logout={logout} onClose={() => setProfileOpen(false)} />}
       {creationStage && <CreationOverlay stage={creationStage} topic={creationStage === "questions" ? topic : project?.topic || ""} />}
-    </div>
-  );
+    </div>}
+  </>;
 }

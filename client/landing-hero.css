@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap');
+:root {
+  --landing-body: Inter,sans-serif;
+  --display: 'Space Grotesk',Inter,sans-serif;
+  --landing-button: 600 15px var(--landing-body);
+  --landing-pill: #e6edf0;
+  --landing-ink: #111710;
+}
+.hero .copy h1,.dash-center h1 {font:500 clamp(48px,min(6.6vw,8svh),98px)/.94 var(--display);letter-spacing:-.065em}
+.hero-weather {position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:#455766}
+.hero-weather img,.hero-weather canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-weather img {object-fit:cover;object-position:50% 43%}
+.hero-weather canvas[hidden] {display:none}
+.hero-weather i {position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,#10152352 0%,transparent 22%,#16191b20 45%,#101316b8 78%,#080b0ee8 100%)}
