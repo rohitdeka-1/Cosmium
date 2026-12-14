@@ -6,6 +6,7 @@ export const sourceIdParamSchema = z.object({
 
 export const uploadDocumentSchema = z
   .object({
+    projectId: z.string().uuid("Invalid project ID").optional(),
     title: z.string().trim().min(2, "Title is required").max(120),
     content: z.string().trim().max(250_000).optional(),
     pdfBase64: z.string().trim().max(7_000_000).optional(),
@@ -18,6 +19,7 @@ export const uploadDocumentSchema = z
   );
 
 export const importGithubSchema = z.object({
+  projectId: z.string().uuid("Invalid project ID").optional(),
   repoUrl: z
     .string()
     .trim()

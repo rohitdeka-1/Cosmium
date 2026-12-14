@@ -346,7 +346,7 @@ export const runSetupWorkspaceJob = async (projectId: string, userId: string, an
       );
 
     return withReservedCredits(userId, TUTORIAL_SETUP_COST, "TUTORIAL_SETUP", projectId, async () => {
-      const ragContext = await retrieveRagContext(userId, project.topic, 5);
+      const ragContext = await retrieveRagContext(userId, projectId, project.topic, 5);
       const ai = getAiClient();
       const response = await ai.models.generateContent({
         model: envConfig.GEMINI_MODEL,
@@ -449,6 +449,7 @@ export const streamStuckHelp = async (projectId: string, userId: string, input: 
 
   const ragContext = await retrieveRagContext(
     userId,
+    projectId,
     `${project.topic} ${userQuestion}`,
     5,
   );

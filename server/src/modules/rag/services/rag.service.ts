@@ -141,9 +141,19 @@ const saveSourceWithChunks = async (
   title: string,
   chunks: Array<{ label?: string; content: string }>,
   sourceUrl?: string,
+  projectId?: string,
 ) => {
   if (chunks.length === 0) {
     throw new RagError("No readable text found to index.", 400);
+  }
+  if (projectId) {
+    const owned = await prisma.project.findFirst({
+      where: { id: projectId, userId },
+      select: { id: true },
+    });
+    if (!owned) {
+      throw new RagError("Project not found", 404);
+    }
   }
 
   await ensurePgVectorExtension();
@@ -158,6 +168,7 @@ const saveSourceWithChunks = async (
   const source = await prisma.knowledgeSource.create({
     data: {
       userId,
+      projectId: projectId ?? null,
       type,
       title,
       sourceUrl,
@@ -172,6 +183,7 @@ const saveSourceWithChunks = async (
     },
     select: {
       id: true,
+      projectId: true,
       type: true,
       title: true,
       sourceUrl: true,
@@ -205,7 +217,7 @@ const saveSourceWithChunks = async (
 
 export const uploadDocumentSource = async (
   userId: string,
-  input: { title: string; content?: string; pdfBase64?: string },
+  input: { projectId?: string; title: string; content?: string; pdfBase64?: string },
 ) => {
   await assertRagAccess(userId, KnowledgeSourceType.DOCUMENT);
 
@@ -227,6 +239,8 @@ export const uploadDocumentSource = async (
     KnowledgeSourceType.DOCUMENT,
     input.title,
     chunks,
+    undefined,
+    input.projectId,
   );
 };
 
@@ -251,6 +265,7 @@ const parseGithubRepo = (repoUrl: string) => {
 export const importGithubRepoSource = async (
   userId: string,
   repoUrl: string,
+  projectId?: string,
 ) => {
   await assertRagAccess(userId, KnowledgeSourceType.GITHUB_REPO);
 
@@ -333,6 +348,7 @@ export const importGithubRepoSource = async (
     `${owner}/${repo}`,
     chunks,
     `https://github.com/${owner}/${repo}`,
+    projectId,
   );
 };
 
@@ -408,6 +424,7 @@ interface VectorMatchRow {
  */
 export const retrieveRagContext = async (
   userId: string,
+  projectId: string,
   query: string,
   topK = 5,
 ): Promise<string> => {
@@ -445,6 +462,7 @@ export const retrieveRagContext = async (
     FROM knowledge_chunks c
     JOIN knowledge_sources s ON s.id = c."sourceId"
     WHERE s."userId" = ${userId}
+      AND s."projectId" = ${projectId}
       AND s."isActive" = true
       AND s.type = ANY(${allowedTypes}::"KnowledgeSourceType"[])
       AND c.embedding IS NOT NULL

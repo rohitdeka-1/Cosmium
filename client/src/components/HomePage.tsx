@@ -1,8 +1,18 @@
 import DashboardWeather from "./DashboardWeather";
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUp, BookOpen, Code2, Folder, Home, Menu, Pin, Settings, Sparkles, Trash2, UserRound, X } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { FileText, FolderGit2, Lock, ArrowUp, BookOpen, Code2, Folder, Home, Menu, Pin, Settings, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import { streamHelp, type Project, type User } from "../api";
 import { getError, Spinner } from "./Shared";
+
+import type { ProjectAttachment } from "../hooks/useAppController";
+
+const readFileAsBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
 
 const destinations = [
   ["Home", Home], ["Learn", BookOpen], ["Practice", Code2], ["AI Guide", Sparkles], ["Projects", Folder],
@@ -10,13 +20,51 @@ const destinations = [
 type Destination = typeof destinations[number][0];
 type Props = {
   user: User; token?: string; projects: Project[]; topic: string; setTopic: (value: string) => void;
-  loading?: boolean; startProject?: (event?: FormEvent) => Promise<void>;
+  loading?: boolean; goPricing?: () => void; startProject?: (event?: FormEvent, attachment?: ProjectAttachment | null) => Promise<void>;
   openProject?: (id: string) => Promise<void>; deleteProject?: (id: string) => Promise<boolean>;
   onAccount?: (section: "account" | "notifications") => void; onLogout?: () => Promise<void>;
 };
 
 export default function HomePage({ user, token, projects, topic, setTopic, loading, startProject,
-  openProject, deleteProject, onAccount, onLogout }: Props) {
+  openProject, deleteProject, onAccount, onLogout, goPricing }: Props) {
+  const [attachment, setAttachment] = useState<ProjectAttachment | null>(null);
+  const [showGithubInput, setShowGithubInput] = useState(false);
+  const [githubUrl, setGithubUrl] = useState("");
+
+  const isAdmin = user.role === "ADMIN";
+  const canUseDocs =
+    isAdmin || user.plan === "SCHOLAR" || user.plan === "MASTER";
+  const canUseGithub = isAdmin || user.plan === "MASTER";
+
+  async function handleFileSelect(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    const title = file.name.replace(/\.[^.]+$/, "") || file.name;
+    if (file.name.toLowerCase().endsWith(".pdf")) {
+      const pdfBase64 = await readFileAsBase64(file);
+      setAttachment({ type: "DOCUMENT", title, pdfBase64 });
+    } else {
+      const content = await file.text();
+      setAttachment({ type: "DOCUMENT", title, content });
+    }
+    setShowGithubInput(false);
+    if (!topic.trim()) {
+      setTopic(`Teach me the concepts in ${title}`);
+    }
+  }
+
+  function handleAttachGithub() {
+    const url = githubUrl.trim();
+    if (!url) return;
+    setAttachment({ type: "GITHUB_REPO", repoUrl: url });
+    setShowGithubInput(false);
+    if (!topic.trim()) {
+      const repoName = url.replace(/\/+$/, "").split("/").slice(-2).join("/");
+      setTopic(`Explain how ${repoName} works step by step`);
+    }
+  }
+
   const [page, setPage] = useState<Destination>("Home");
   const [pinned, setPinned] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -96,7 +144,7 @@ export default function HomePage({ user, token, projects, topic, setTopic, loadi
     if (!topic.trim() || asking || loading) return;
     setDismissed(true);
     if (!token) { setNotice("Sign in to use the AI Guide with your project."); return; }
-    if (page === "Learn") { await startProject?.(event); return; }
+    if (page === "Learn") { await startProject?.(event, attachment); return; }
     setPage("AI Guide");
     const id = context || (projects.length === 1 ? projects[0].id : "");
     if (!id) {
@@ -164,6 +212,68 @@ export default function HomePage({ user, token, projects, topic, setTopic, loadi
           </div>
           <button disabled={!topic.trim() || loading || asking} aria-label={page === "Learn" ? "Start learning" : "Send to AI Guide"}>{asking || loading ? <Spinner/> : <ArrowUp size={19}/>}</button>
         </form>
+        {page === "Learn" && token && <>
+          <div className="project-attach-bar">
+            {attachment ? (
+              <span className="project-attach-chip">
+                {attachment.type === "DOCUMENT" ? <FileText size={13} /> : <FolderGit2 size={13} />}
+                <span>
+                  {attachment.type === "DOCUMENT" ? attachment.title : attachment.repoUrl}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Remove attachment"
+                  onClick={() => setAttachment(null)}
+                >
+                  <X size={13} />
+                </button>
+              </span>
+            ) : (
+              <>
+                {canUseDocs ? (
+                  <label className="project-attach-btn">
+                    <FileText size={13} /> Attach Document (.pdf, .md, .txt)
+                    <input
+                      type="file"
+                      accept=".pdf,.txt,.md,.json,.csv,.ts,.tsx,.js,.py"
+                      onChange={(e) => void handleFileSelect(e)}
+                    />
+                  </label>
+                ) : (
+                  <button type="button" className="project-attach-btn locked" onClick={goPricing}>
+                    <Lock size={12} /> Attach Document · Scholar
+                  </button>
+                )}
+                {canUseGithub ? (
+                  <button
+                    type="button"
+                    className="project-attach-btn"
+                    onClick={() => setShowGithubInput((v) => !v)}
+                  >
+                    <FolderGit2 size={13} /> Explain GitHub Repo
+                  </button>
+                ) : (
+                  <button type="button" className="project-attach-btn locked" onClick={goPricing}>
+                    <Lock size={12} /> Explain GitHub Repo · Master
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+          {showGithubInput && !attachment && (
+            <div className="project-github-inline">
+              <input
+                type="url"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                placeholder="https://github.com/owner/repository"
+              />
+              <button type="button" className="primary" onClick={handleAttachGithub} disabled={!githubUrl.trim()}>
+                Attach
+              </button>
+            </div>
+          )}
+        </>}
         {home && !typing && <div className="dash-chips" aria-label="Starter prompts">
           {["A game", "A website", "My first loop"].map(label => <button type="button" key={label} onClick={() => {
             setTopic(label);
